@@ -1,0 +1,56 @@
+/* Base & Scrollbar sesuai code.html */
+@layer base {
+    html, body {
+        margin: 0;
+        padding: 0;
+    }
+    body {
+        overscroll-behavior: none;
+    }
+    main > :first-child {
+        margin-top: 0 !important;
+    }
+    main > :last-child {
+        margin-bottom: 0 !important;
+    }
+}
+
+::-webkit-scrollbar {
+    display: none;
+}
+
+.material-symbols-outlined {
+    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    line-height: 1;
+    user-select: none;
+}
+
+.material-symbols-filled {
+    font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+
+/* Mode Cetak Berita Acara Hak Akses */
+@media print {
+    aside,
+    header,
+    #form-filter,
+    #btn-open-modal,
+    .no-print {
+        display: none !important;
+    }
+
+    #main-shell {
+        padding-left: 0 !important;
+    }
+
+    main {
+        padding-top: 0 !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+        background: #ffffff !important;
+    }
+
+    body {
+        background: #ffffff !important;
+    }
+}
