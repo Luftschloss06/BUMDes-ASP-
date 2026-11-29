@@ -34,10 +34,28 @@
                 <span>Registrasi BUMDes</span>
             </a>
             @endif
+            @if(auth()->user()->role === 'pengelola')
+            <a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg font-body-md text-body-md text-on-primary-container hover:bg-primary/40 hover:text-on-primary transition-colors {{ request()->routeIs('profil-bumdes.*') ? 'bg-primary text-on-primary font-body-semibold' : '' }}"
+               href="{{ route('profil-bumdes.index') }}">
+                <span class="material-symbols-outlined text-[20px]">domain</span>
+                <span>Profil BUMDes</span>
+            </a>
+            <a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg font-body-md text-body-md text-on-primary-container hover:bg-primary/40 hover:text-on-primary transition-colors {{ request()->routeIs('unit-usaha.*') ? 'bg-primary text-on-primary font-body-semibold' : '' }}"
+               href="{{ route('unit-usaha.index') }}">
+                <span class="material-symbols-outlined text-[20px]">storefront</span>
+                <span>Unit Usaha BUMDes</span>
+            </a>
+            <a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg font-body-md text-body-md text-on-primary-container hover:bg-primary/40 hover:text-on-primary transition-colors {{ request()->routeIs('data-master.*') ? 'bg-primary text-on-primary font-body-semibold' : '' }}"
+               href="{{ route('data-master.index') }}">
+                <span class="material-symbols-outlined text-[20px]">dataset</span>
+                <span>Data Master</span>
+            </a>
+            @else
             <a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg font-body-md text-body-md text-on-primary-container hover:bg-primary/40 hover:text-on-primary transition-colors" href="#">
                 <span class="material-symbols-outlined text-[20px]">storefront</span>
                 <span>Unit Usaha BUMDes</span>
             </a>
+            @endif
             <a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg font-body-md text-body-md text-on-primary-container hover:bg-primary/40 hover:text-on-primary transition-colors" href="#">
                 <span class="material-symbols-outlined text-[20px]">account_balance_wallet</span>
                 <span>Transaksi Keuangan</span>

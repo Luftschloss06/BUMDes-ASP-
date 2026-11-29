@@ -78,6 +78,20 @@
                                 <svg class="w-4 h-4 text-forest-sage" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
                                 Dashboard Utama
                             </a>
+                            @if(auth()->user()->role === 'pengelola')
+                            <a href="{{ route('profil-bumdes.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-[13.5px] font-semibold {{ request()->routeIs('profil-bumdes.*') ? 'bg-forest-dark text-white shadow-sm' : 'text-white/80 hover:bg-forest-dark/50 hover:text-white' }} transition">
+                                <svg class="w-4 h-4 text-forest-sage" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                                Profil BUMDes
+                            </a>
+                            <a href="{{ route('unit-usaha.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-[13.5px] font-semibold {{ request()->routeIs('unit-usaha.*') ? 'bg-forest-dark text-white shadow-sm' : 'text-white/80 hover:bg-forest-dark/50 hover:text-white' }} transition">
+                                <svg class="w-4 h-4 text-forest-sage" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+                                Unit Usaha BUMDes
+                            </a>
+                            <a href="{{ route('data-master.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-[13.5px] font-semibold {{ request()->routeIs('data-master.*') ? 'bg-forest-dark text-white shadow-sm' : 'text-white/80 hover:bg-forest-dark/50 hover:text-white' }} transition">
+                                <svg class="w-4 h-4 text-forest-sage" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 7v10c0 2 1.5 3 3.5 3h9c2 0 3.5-1 3.5-3V7c0-2-1.5-3-3.5-3h-9C5.5 4 4 5 4 7zm0 3h16M9 4v16"/></svg>
+                                Data Master
+                            </a>
+                            @endif
                             @if(auth()->user()->role === 'admin')
                             <a href="{{ route('bumdes.create') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-[13.5px] font-semibold {{ request()->routeIs('bumdes.*') ? 'bg-forest-dark text-white shadow-sm' : 'text-white/80 hover:bg-forest-dark/50 hover:text-white' }} transition">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>

@@ -31,4 +31,33 @@ Route::middleware('auth')->group(function () {
         Route::patch('/akun-peran/{pengguna}/toggle-status', [App\Http\Controllers\AkunPeranController::class, 'toggleStatus'])->name('akun-peran.toggle-status');
         Route::get('/akun-peran/ekspor', [App\Http\Controllers\AkunPeranController::class, 'ekspor'])->name('akun-peran.ekspor');
     });
+
+    // Unit Usaha BUMDes — pengelola & admin
+    Route::prefix('unit-usaha')->name('unit-usaha.')->middleware('role:pengelola,admin')->group(function () {
+        Route::get('/', [App\Http\Controllers\UnitUsahaController::class, 'index'])->name('index');
+        Route::get('/tambah', [App\Http\Controllers\UnitUsahaController::class, 'create'])->name('create');
+        Route::post('/', [App\Http\Controllers\UnitUsahaController::class, 'store'])->name('store');
+        Route::put('/{unitUsaha}', [App\Http\Controllers\UnitUsahaController::class, 'update'])->name('update');
+        Route::patch('/{unitUsaha}/toggle-status', [App\Http\Controllers\UnitUsahaController::class, 'toggleStatus'])->name('toggle-status');
+    });
+
+    // Data Master Unit Usaha — pengelola & admin
+    Route::prefix('data-master')->name('data-master.')->middleware('role:pengelola,admin')->group(function () {
+        Route::get('/', [App\Http\Controllers\DataMasterController::class, 'index'])->name('index');
+        Route::post('/pelanggan', [App\Http\Controllers\DataMasterController::class, 'storePelanggan'])->name('pelanggan.store');
+        Route::put('/pelanggan/{id}', [App\Http\Controllers\DataMasterController::class, 'updatePelanggan'])->name('pelanggan.update');
+        Route::patch('/pelanggan/{id}/toggle-status', [App\Http\Controllers\DataMasterController::class, 'togglePelangganStatus'])->name('pelanggan.toggle-status');
+        Route::post('/produk', [App\Http\Controllers\DataMasterController::class, 'storeProduk'])->name('produk.store');
+        Route::put('/produk/{id}', [App\Http\Controllers\DataMasterController::class, 'updateProduk'])->name('produk.update');
+        Route::post('/layanan', [App\Http\Controllers\DataMasterController::class, 'storeLayanan'])->name('layanan.store');
+        Route::put('/layanan/{id}', [App\Http\Controllers\DataMasterController::class, 'updateLayanan'])->name('layanan.update');
+        Route::get('/export/{format}', [App\Http\Controllers\DataMasterController::class, 'export'])->name('export');
+    });
+
+    // Profil BUMDes — pengelola & admin
+    Route::prefix('profil-bumdes')->name('profil-bumdes.')->middleware('role:pengelola,admin')->group(function () {
+        Route::get('/', [App\Http\Controllers\ProfilBumdesController::class, 'index'])->name('index');
+        Route::put('/', [App\Http\Controllers\ProfilBumdesController::class, 'update'])->name('update');
+        Route::get('/cetak-kop', [App\Http\Controllers\ProfilBumdesController::class, 'cetakKop'])->name('cetak-kop');
+    });
 });
