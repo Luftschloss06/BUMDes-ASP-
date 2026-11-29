@@ -54,6 +54,21 @@ Route::middleware('auth')->group(function () {
         Route::get('/export/{format}', [App\Http\Controllers\DataMasterController::class, 'export'])->name('export');
     });
 
+    // Transaksi Keuangan — pengelola & admin
+    Route::prefix('transaksi-keuangan')->name('transaksi-keuangan.')->middleware('role:pengelola,admin')->group(function () {
+        Route::get('/', [App\Http\Controllers\TransaksiKeuanganController::class, 'index'])->name('index');
+        Route::post('/', [App\Http\Controllers\TransaksiKeuanganController::class, 'store'])->name('store');
+        Route::put('/{transaksi}', [App\Http\Controllers\TransaksiKeuanganController::class, 'update'])->name('update');
+        Route::post('/{transaksi}/void', [App\Http\Controllers\TransaksiKeuanganController::class, 'void'])->name('void');
+        Route::get('/export/xls', [App\Http\Controllers\TransaksiKeuanganController::class, 'exportXls'])->name('export.xls');
+        Route::get('/export/pdf', [App\Http\Controllers\TransaksiKeuanganController::class, 'exportPdf'])->name('export.pdf');
+        Route::get('/{nomorTransaksi}', [App\Http\Controllers\TransaksiDetailController::class, 'show'])->name('show');
+        Route::put('/{nomorTransaksi}/koreksi', [App\Http\Controllers\TransaksiDetailController::class, 'update'])->name('detail.update');
+        Route::post('/{nomorTransaksi}/void-detail', [App\Http\Controllers\TransaksiDetailController::class, 'void'])->name('detail.void');
+        Route::get('/{nomorTransaksi}/kuitansi', [App\Http\Controllers\TransaksiDetailController::class, 'kuitansi'])->name('kuitansi');
+        Route::get('/{nomorTransaksi}/lampiran/download', [App\Http\Controllers\TransaksiDetailController::class, 'downloadLampiran'])->name('lampiran.download');
+    });
+
     // Profil BUMDes — pengelola & admin
     Route::prefix('profil-bumdes')->name('profil-bumdes.')->middleware('role:pengelola,admin')->group(function () {
         Route::get('/', [App\Http\Controllers\ProfilBumdesController::class, 'index'])->name('index');

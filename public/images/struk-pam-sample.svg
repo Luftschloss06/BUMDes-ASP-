@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="580" viewBox="0 0 420 580">
+  <rect width="420" height="580" rx="12" fill="#fbfcf8" stroke="#c2c8c1" stroke-width="2"/>
+  <rect x="20" y="20" width="380" height="540" rx="8" fill="#ffffff" stroke="#dae5da" stroke-dasharray="6 4"/>
+  <text x="210" y="64" text-anchor="middle" font-family="monospace" font-size="16" font-weight="bold" fill="#1e3527">BUMDES TIRTA MANDIRI SEJAHTERA</text>
+  <text x="210" y="84" text-anchor="middle" font-family="monospace" font-size="12" fill="#424843">UNIT USAHA PAM TIRTA SEJAHTERA</text>
+  <text x="210" y="102" text-anchor="middle" font-family="monospace" font-size="11" fill="#737973">Balai Desa Sukamaju • ID-5301</text>
+  <line x1="40" y1="120" x2="380" y2="120" stroke="#737973" stroke-dasharray="4 4"/>
+  <text x="40" y="146" font-family="monospace" font-size="12" fill="#141e17">NO. TRX  : TRX-TRT-20241024-001</text>
+  <text x="40" y="168" font-family="monospace" font-size="12" fill="#141e17">KUITANSI : #KWT-0992</text>
+  <text x="40" y="190" font-family="monospace" font-size="12" fill="#141e17">TANGGAL  : 24 OKT 2024 09:15:32 WIB</text>
+  <text x="40" y="212" font-family="monospace" font-size="12" fill="#141e17">PELANGGAN: KEL. BPK. SASTRO WARDOYO</text>
+  <text x="40" y="234" font-family="monospace" font-size="12" fill="#141e17">WILAYAH  : 15 KK RT 02 / RW 01 KRAJAN</text>
+  <line x1="40" y1="252" x2="380" y2="252" stroke="#737973" stroke-dasharray="4 4"/>
+  <text x="40" y="278" font-family="monospace" font-size="12" font-weight="bold" fill="#141e17">URAIAN PEMBAYARAN</text>
+  <text x="40" y="302" font-family="monospace" font-size="12" fill="#424843">Iuran Air Bersih (15 KK)</text>
+  <text x="380" y="302" text-anchor="end" font-family="monospace" font-size="12" fill="#141e17">Rp 1.850.000</text>
+  <text x="40" y="324" font-family="monospace" font-size="12" fill="#424843">Periode: Sep - Okt 2024</text>
+  <text x="380" y="324" text-anchor="end" font-family="monospace" font-size="12" fill="#141e17">LUNAS</text>
+  <line x1="40" y1="344" x2="380" y2="344" stroke="#1e3527" stroke-width="1.5"/>
+  <text x="40" y="372" font-family="monospace" font-size="14" font-weight="bold" fill="#1e3527">TOTAL DITERIMA</text>
+  <text x="380" y="372" text-anchor="end" font-family="monospace" font-size="15" font-weight="bold" fill="#1e3527">Rp 1.850.000</text>
+  <line x1="40" y1="390" x2="380" y2="390" stroke="#737973" stroke-dasharray="4 4"/>
+  <circle cx="295" cy="462" r="44" fill="none" stroke="#1e3527" stroke-width="2" opacity="0.75"/>
+  <circle cx="295" cy="462" r="38" fill="none" stroke="#1e3527" stroke-width="1" stroke-dasharray="3 2" opacity="0.75"/>
+  <text x="295" y="458" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="bold" fill="#1e3527">TERVALIDASI</text>
+  <text x="295" y="472" text-anchor="middle" font-family="sans-serif" font-size="8" fill="#1e3527">BUMDES TIRTA</text>
+  <text x="40" y="442" font-family="monospace" font-size="11" fill="#424843">Kasir Loket Balai Desa,</text>
+  <text x="40" y="492" font-family="monospace" font-size="12" font-weight="bold" fill="#141e17">Bpk. Hartono</text>
+  <text x="40" y="508" font-family="monospace" font-size="10" fill="#737973">ID: USR-PGL-001</text>
+  <text x="210" y="544" text-anchor="middle" font-family="monospace" font-size="10" fill="#737973">STRUK-PAM-20241024-001 • DOKUMEN SAH</text>
+</svg>

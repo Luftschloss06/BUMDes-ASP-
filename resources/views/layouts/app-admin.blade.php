@@ -102,7 +102,7 @@
                                 <svg class="w-4 h-4 text-forest-sage" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
                                 Unit Usaha BUMDes
                             </a>
-                            <a href="#" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-[13.5px] font-medium text-white/80 hover:bg-forest-dark/50 hover:text-white transition">
+                            <a href="{{ route('transaksi-keuangan.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-[13.5px] font-medium {{ request()->routeIs('transaksi-keuangan.*') ? 'bg-forest-dark text-white shadow-sm' : 'text-white/80 hover:bg-forest-dark/50 hover:text-white' }} transition">
                                 <svg class="w-4 h-4 text-forest-sage" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"/></svg>
                                 Transaksi Keuangan
                             </a>

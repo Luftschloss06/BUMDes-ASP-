@@ -56,7 +56,8 @@
                 <span>Unit Usaha BUMDes</span>
             </a>
             @endif
-            <a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg font-body-md text-body-md text-on-primary-container hover:bg-primary/40 hover:text-on-primary transition-colors" href="#">
+            <a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg font-body-md text-body-md text-on-primary-container hover:bg-primary/40 hover:text-on-primary transition-colors {{ request()->routeIs('transaksi-keuangan.*') ? 'bg-primary text-on-primary font-body-semibold' : '' }}"
+               href="{{ route('transaksi-keuangan.index') }}">
                 <span class="material-symbols-outlined text-[20px]">account_balance_wallet</span>
                 <span>Transaksi Keuangan</span>
             </a>

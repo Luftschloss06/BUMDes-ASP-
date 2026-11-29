@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 class UnitUsaha extends Model
@@ -16,13 +17,16 @@ class UnitUsaha extends Model
         'bumdes_kode',
         'kode_unit',
         'nama_unit',
+        'nama_singkat',
         'kategori',
         'keterangan_singkat',
         'deskripsi_operasional',
         'penanggung_jawab',
         'jabatan_pj',
         'ikon',
+        'warna_ikon',
         'status',
+        'status_aktif',
         'use_subscription_template',
         'pasang_struktur_meteran',
         'tanggal_dibuat',
@@ -32,7 +36,13 @@ class UnitUsaha extends Model
         'tanggal_dibuat' => 'date',
         'use_subscription_template' => 'boolean',
         'pasang_struktur_meteran' => 'boolean',
+        'status_aktif' => 'boolean',
     ];
+
+    public function transaksis(): HasMany
+    {
+        return $this->hasMany(TransaksiKeuangan::class);
+    }
 
     /**
      * Mengecek apakah unit usaha berstatus aktif.
