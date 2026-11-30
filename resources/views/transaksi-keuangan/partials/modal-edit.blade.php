@@ -10,7 +10,7 @@
             </button>
         </div>
 
-        <form action="{{ route('transaksi-keuangan.detail.update', $transaksi->nomor_transaksi) }}" method="POST" class="p-6 space-y-4">
+        <form action="{{ route('transaksi-keuangan.koreksi.update', $transaksi->nomor_transaksi) }}" method="POST" class="p-6 space-y-4">
             @csrf
             @method('PUT')
 

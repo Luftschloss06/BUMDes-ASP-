@@ -108,8 +108,13 @@
                 </a>
 
                 @if(!$isVoided)
+                    <a href="{{ route('transaksi-keuangan.koreksi.edit', $transaksi->nomor_transaksi) }}"
+                       class="inline-flex items-center gap-1.5 h-11 px-4 rounded-lg bg-primary text-on-primary font-body-semibold text-body-semibold shadow-sm hover:bg-primary-container transition-colors active:scale-95">
+                        <span class="material-symbols-outlined text-[18px]">edit_note</span>
+                        <span>Koreksi Transaksi</span>
+                    </a>
                     <button onclick="openModal('modal-edit')"
-                            class="inline-flex items-center gap-1.5 h-11 px-4 rounded-lg bg-primary text-on-primary font-body-semibold text-body-semibold shadow-sm hover:bg-primary-container transition-colors active:scale-95"
+                            class="hidden inline-flex items-center gap-1.5 h-11 px-4 rounded-lg bg-primary text-on-primary font-body-semibold text-body-semibold shadow-sm hover:bg-primary-container transition-colors active:scale-95"
                             type="button">
                         <span class="material-symbols-outlined text-[18px]">edit_note</span>
                         <span>Edit / Koreksi</span>

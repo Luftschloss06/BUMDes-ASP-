@@ -42,7 +42,11 @@
                 <span class="material-symbols-outlined text-on-surface-variant text-[18px] pointer-events-none -ml-4">expand_more</span>
             </div>
 
-            <button class="h-11 px-5 rounded-xl bg-primary text-on-primary font-body-semibold text-body-semibold hover:bg-primary-container active:scale-[0.98] transition-all flex items-center gap-2 shadow-sm"
+            <a href="{{ route('data-master.create') }}" class="h-11 px-5 rounded-xl bg-primary text-on-primary font-body-semibold text-body-semibold hover:bg-primary-container active:scale-[0.98] transition-all flex items-center gap-2 shadow-sm">
+                <span class="material-symbols-outlined text-[20px]">add_circle</span>
+                <span>Tambah Data Master</span>
+            </a>
+            <button class="hidden h-11 px-5 rounded-xl bg-primary text-on-primary font-body-semibold text-body-semibold hover:bg-primary-container active:scale-[0.98] transition-all flex items-center gap-2 shadow-sm"
                     id="btnTambahMaster"
                     type="button">
                 <span class="material-symbols-outlined text-[20px]">add_circle</span>

@@ -37,6 +37,8 @@ class TransaksiKeuangan extends Model
         'alasan_pembatalan',
         'dibatalkan_oleh',
         'dibatalkan_pada',
+        'void_reference',
+        'void_reason',
     ];
 
     protected $casts = [
@@ -68,6 +70,11 @@ class TransaksiKeuangan extends Model
     public function auditLogs(): HasMany
     {
         return $this->hasMany(TransaksiAuditLog::class)->orderBy('waktu_kejadian')->orderBy('id');
+    }
+
+    public function koreksis(): HasMany
+    {
+        return $this->hasMany(TransaksiKoreksi::class)->latest();
     }
 
     public function getNominalRupiahAttribute(): string

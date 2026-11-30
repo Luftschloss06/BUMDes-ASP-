@@ -15,7 +15,7 @@ Route::redirect('/', '/login');
 Route::middleware('auth')->group(function () {
     Route::get('/akun', function() { return redirect()->route('akun-peran.index'); })->middleware('role:admin')->name('akun.index');
     Route::view('/dashboard/admin', 'dashboard.show', ['judul' => 'Dashboard Admin'])->middleware('role:admin')->name('dashboard.admin');
-    Route::view('/dashboard/pengelola', 'dashboard.show', ['judul' => 'Dashboard Pengelola BUMDes'])->middleware('role:pengelola')->name('dashboard.pengelola');
+    Route::get('/dashboard/pengelola', [App\Http\Controllers\DashboardPengelolaController::class, 'index'])->middleware('role:pengelola')->name('dashboard.pengelola');
     Route::view('/dashboard/direktur', 'dashboard.show', ['judul' => 'Dashboard Direktur BUMDes'])->middleware('role:direktur')->name('dashboard.direktur');
     Route::view('/dashboard/pemdes', 'dashboard.show', ['judul' => 'Dashboard Pemerintah Desa'])->middleware('role:pemdes')->name('dashboard.pemdes');
 
@@ -52,6 +52,10 @@ Route::middleware('auth')->group(function () {
         Route::post('/layanan', [App\Http\Controllers\DataMasterController::class, 'storeLayanan'])->name('layanan.store');
         Route::put('/layanan/{id}', [App\Http\Controllers\DataMasterController::class, 'updateLayanan'])->name('layanan.update');
         Route::get('/export/{format}', [App\Http\Controllers\DataMasterController::class, 'export'])->name('export');
+        Route::get('/tambah', [App\Http\Controllers\MasterDataFormController::class, 'create'])->name('create');
+        Route::post('/tambah', [App\Http\Controllers\MasterDataFormController::class, 'store'])->name('store');
+        Route::get('/tambah/generate-code', [App\Http\Controllers\MasterDataFormController::class, 'generateCode'])->name('generate-code');
+        Route::get('/tambah/template-import', [App\Http\Controllers\MasterDataFormController::class, 'downloadTemplate'])->name('template-import');
     });
 
     // Transaksi Keuangan — pengelola & admin
@@ -62,11 +66,23 @@ Route::middleware('auth')->group(function () {
         Route::post('/{transaksi}/void', [App\Http\Controllers\TransaksiKeuanganController::class, 'void'])->name('void');
         Route::get('/export/xls', [App\Http\Controllers\TransaksiKeuanganController::class, 'exportXls'])->name('export.xls');
         Route::get('/export/pdf', [App\Http\Controllers\TransaksiKeuanganController::class, 'exportPdf'])->name('export.pdf');
+        Route::get('/tambah', [App\Http\Controllers\FormTransaksiController::class, 'create'])->name('create');
+        Route::post('/tambah', [App\Http\Controllers\FormTransaksiController::class, 'store'])->name('form.store');
         Route::get('/{nomorTransaksi}', [App\Http\Controllers\TransaksiDetailController::class, 'show'])->name('show');
-        Route::put('/{nomorTransaksi}/koreksi', [App\Http\Controllers\TransaksiDetailController::class, 'update'])->name('detail.update');
-        Route::post('/{nomorTransaksi}/void-detail', [App\Http\Controllers\TransaksiDetailController::class, 'void'])->name('detail.void');
+        Route::get('/{nomorTransaksi}/koreksi', [App\Http\Controllers\TransaksiKoreksiController::class, 'edit'])->name('koreksi.edit');
+        Route::put('/{nomorTransaksi}/koreksi', [App\Http\Controllers\TransaksiKoreksiController::class, 'update'])->name('koreksi.update');
+        Route::post('/{nomorTransaksi}/void-detail', [App\Http\Controllers\TransaksiPembatalanController::class, 'store'])->name('detail.void');
         Route::get('/{nomorTransaksi}/kuitansi', [App\Http\Controllers\TransaksiDetailController::class, 'kuitansi'])->name('kuitansi');
         Route::get('/{nomorTransaksi}/lampiran/download', [App\Http\Controllers\TransaksiDetailController::class, 'downloadLampiran'])->name('lampiran.download');
+    });
+
+    // Daftar Akun Keuangan — pengelola & admin
+    Route::prefix('daftar-akun')->name('daftar-akun.')->middleware('role:pengelola,admin')->group(function () {
+        Route::get('/', [App\Http\Controllers\DaftarAkunController::class, 'index'])->name('index');
+        Route::post('/', [App\Http\Controllers\DaftarAkunController::class, 'store'])->name('store');
+        Route::put('/{daftarAkun}', [App\Http\Controllers\DaftarAkunController::class, 'update'])->name('update');
+        Route::patch('/{daftarAkun}/toggle-status', [App\Http\Controllers\DaftarAkunController::class, 'toggleStatus'])->name('toggle-status');
+        Route::get('/export', [App\Http\Controllers\DaftarAkunController::class, 'export'])->name('export');
     });
 
     // Profil BUMDes — pengelola & admin

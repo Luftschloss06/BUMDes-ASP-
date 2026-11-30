@@ -81,12 +81,11 @@
                 </div>
             </div>
 
-            <button onclick="openModal('modal-create')"
-                    class="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-body-semibold text-body-semibold transition-all shadow-md active:scale-[0.98]"
-                    type="button">
+            <a href="{{ route('transaksi-keuangan.create') }}"
+               class="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-body-semibold text-body-semibold transition-all shadow-md active:scale-[0.98]">
                 <span class="material-symbols-outlined text-[20px]">add_circle</span>
                 <span>+ Tambah Transaksi</span>
-            </button>
+            </a>
         </div>
     </div>
 
