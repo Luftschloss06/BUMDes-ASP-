@@ -61,9 +61,9 @@
                 <span class="material-symbols-outlined text-[20px]">account_balance_wallet</span>
                 <span>Transaksi Keuangan</span>
             </a>
-            <a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg font-body-md text-body-md text-on-primary-container hover:bg-primary/40 hover:text-on-primary transition-colors" href="#">
+            <a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg font-body-md text-body-md text-on-primary-container hover:bg-primary/40 hover:text-on-primary transition-colors {{ request()->routeIs('jurnal-otomatis.*') ? 'bg-primary text-on-primary font-body-semibold' : '' }}" href="{{ route('jurnal-otomatis.index') }}">
                 <span class="material-symbols-outlined text-[20px]">receipt_long</span>
-                <span>Laporan &amp; Audit Log</span>
+                <span>Jurnal Otomatis</span>
              </a>
              <a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg font-body-md text-body-md text-on-primary-container hover:bg-primary/40 hover:text-on-primary transition-colors {{ request()->routeIs('daftar-akun.*') ? 'bg-primary text-on-primary font-body-semibold' : '' }}" href="{{ route('daftar-akun.index') }}">
                  <span class="material-symbols-outlined text-[20px]">account_tree</span>

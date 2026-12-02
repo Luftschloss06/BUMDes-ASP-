@@ -85,6 +85,13 @@ Route::middleware('auth')->group(function () {
         Route::get('/export', [App\Http\Controllers\DaftarAkunController::class, 'export'])->name('export');
     });
 
+    // Jurnal Otomatis — pengelola & admin
+    Route::prefix('jurnal-otomatis')->name('jurnal-otomatis.')->middleware('role:pengelola,admin')->group(function () {
+        Route::get('/', [App\Http\Controllers\JurnalOtomatisController::class, 'index'])->name('index');
+        Route::get('/export-xlsx', [App\Http\Controllers\JurnalOtomatisController::class, 'exportXlsx'])->name('export-xlsx');
+        Route::get('/print', [App\Http\Controllers\JurnalOtomatisController::class, 'printPdf'])->name('print');
+    });
+
     // Profil BUMDes — pengelola & admin
     Route::prefix('profil-bumdes')->name('profil-bumdes.')->middleware('role:pengelola,admin')->group(function () {
         Route::get('/', [App\Http\Controllers\ProfilBumdesController::class, 'index'])->name('index');
