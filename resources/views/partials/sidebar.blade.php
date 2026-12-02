@@ -56,6 +56,7 @@
                 <span>Unit Usaha BUMDes</span>
             </a>
             @endif
+            @if(in_array(auth()->user()->role, ['pengelola', 'admin']))
             <a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg font-body-md text-body-md text-on-primary-container hover:bg-primary/40 hover:text-on-primary transition-colors {{ request()->routeIs('transaksi-keuangan.*') ? 'bg-primary text-on-primary font-body-semibold' : '' }}"
                href="{{ route('transaksi-keuangan.index') }}">
                 <span class="material-symbols-outlined text-[20px]">account_balance_wallet</span>
@@ -69,6 +70,7 @@
                  <span class="material-symbols-outlined text-[20px]">account_tree</span>
                  <span>Daftar Akun Desa</span>
             </a>
+            @endif
 
             <div class="pt-space-md pb-1 px-space-sm">
                 <div class="font-caption text-caption text-on-primary-container uppercase tracking-wider">Tata Kelola</div>
@@ -79,6 +81,18 @@
                href="{{ route('akun-peran.index') }}">
                 <span class="material-symbols-outlined text-[20px]">manage_accounts</span>
                 <span>Pengaturan Akun &amp; Peran</span>
+            </a>
+            @endif
+            @if(in_array(auth()->user()->role, ['pengelola', 'admin', 'direktur']))
+            <a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg font-body-md text-body-md text-on-primary-container hover:bg-primary/40 hover:text-on-primary transition-colors {{ request()->routeIs('audit-log.*') ? 'bg-primary text-on-primary font-body-semibold' : '' }}"
+               href="{{ route('audit-log.index') }}">
+                <span class="material-symbols-outlined text-[20px]">history_edu</span>
+                <span>Audit Log</span>
+            </a>
+            <a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg font-body-md text-body-md text-on-primary-container hover:bg-primary/40 hover:text-on-primary transition-colors {{ request()->routeIs('laporan-laba-rugi*') ? 'bg-primary text-on-primary font-body-semibold' : '' }}"
+               href="{{ route('laporan-laba-rugi') }}">
+                <span class="material-symbols-outlined text-[20px]">query_stats</span>
+                <span>Laporan Laba Rugi</span>
             </a>
             @endif
         </nav>

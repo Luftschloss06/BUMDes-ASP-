@@ -16,8 +16,15 @@ Route::middleware('auth')->group(function () {
     Route::get('/akun', function() { return redirect()->route('akun-peran.index'); })->middleware('role:admin')->name('akun.index');
     Route::view('/dashboard/admin', 'dashboard.show', ['judul' => 'Dashboard Admin'])->middleware('role:admin')->name('dashboard.admin');
     Route::get('/dashboard/pengelola', [App\Http\Controllers\DashboardPengelolaController::class, 'index'])->middleware('role:pengelola')->name('dashboard.pengelola');
-    Route::view('/dashboard/direktur', 'dashboard.show', ['judul' => 'Dashboard Direktur BUMDes'])->middleware('role:direktur')->name('dashboard.direktur');
-    Route::view('/dashboard/pemdes', 'dashboard.show', ['judul' => 'Dashboard Pemerintah Desa'])->middleware('role:pemdes')->name('dashboard.pemdes');
+    Route::get('/dashboard/direktur', [App\Http\Controllers\DashboardDirekturController::class, 'index'])->middleware('role:direktur')->name('dashboard.direktur');
+    Route::get('/dashboard-direktur-bumdes', [App\Http\Controllers\DashboardDirekturController::class, 'index'])->middleware('role:direktur')->name('dashboard-direktur-bumdes');
+    Route::get('/dashboard/pemdes', [App\Http\Controllers\DashboardPemdesController::class, 'index'])->middleware('role:pemdes')->name('dashboard.pemdes');
+    Route::get('/dashboard-pemerintah-desa', [App\Http\Controllers\DashboardPemdesController::class, 'index'])->middleware('role:pemdes')->name('dashboard-pemerintah-desa');
+    Route::get('/dashboard-pemerintah-desa/unduh-musdes/{format}', [App\Http\Controllers\DashboardPemdesController::class, 'unduhBerkasMusdes'])->whereIn('format', ['pdf', 'xlsx'])->middleware('role:pemdes')->name('pemdes.unduh-musdes');
+
+    // Alias route pendek untuk navigasi lintas modul
+    Route::get('/dashboard-pengelola', [App\Http\Controllers\DashboardPengelolaController::class, 'index'])->middleware('role:pengelola')->name('dashboard-pengelola');
+    Route::redirect('/ekspor-laporan', '/laporan-keuangan/laba-rugi')->name('ekspor-laporan');
 
     // Registrasi BUMDes — hanya admin
     Route::get('/bumdes/registrasi', [App\Http\Controllers\BumdesController::class, 'create'])->middleware('role:admin')->name('bumdes.create');
@@ -90,6 +97,21 @@ Route::middleware('auth')->group(function () {
         Route::get('/', [App\Http\Controllers\JurnalOtomatisController::class, 'index'])->name('index');
         Route::get('/export-xlsx', [App\Http\Controllers\JurnalOtomatisController::class, 'exportXlsx'])->name('export-xlsx');
         Route::get('/print', [App\Http\Controllers\JurnalOtomatisController::class, 'printPdf'])->name('print');
+    });
+
+    // Audit Log & Jejak Aktivitas — pengelola, direktur (read-only), & admin
+    Route::prefix('audit-log')->name('audit-log.')->middleware('role:pengelola,admin,direktur')->group(function () {
+        Route::get('/', [App\Http\Controllers\AuditLogController::class, 'index'])->name('index');
+        Route::post('/verify-chain', [App\Http\Controllers\AuditLogController::class, 'verifyChain'])->name('verify-chain');
+        Route::get('/export-csv', [App\Http\Controllers\AuditLogController::class, 'exportCsv'])->name('export-csv');
+        Route::get('/print', [App\Http\Controllers\AuditLogController::class, 'printPdf'])->name('print');
+        Route::get('/{auditLog}/proof', [App\Http\Controllers\AuditLogController::class, 'printProof'])->name('proof');
+    });
+
+    // Laporan Laba Rugi — pengelola, direktur (read-only), & admin
+    Route::prefix('laporan-keuangan')->middleware('role:pengelola,admin,direktur')->group(function () {
+        Route::get('/laba-rugi', [App\Http\Controllers\LaporanLabaRugiController::class, 'index'])->name('laporan-laba-rugi');
+        Route::get('/laba-rugi/export-excel', [App\Http\Controllers\LaporanLabaRugiController::class, 'exportExcel'])->name('laporan-laba-rugi.export-excel');
     });
 
     // Profil BUMDes — pengelola & admin
