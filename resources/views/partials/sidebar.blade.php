@@ -83,16 +83,25 @@
                 <span>Pengaturan Akun &amp; Peran</span>
             </a>
             @endif
-            @if(in_array(auth()->user()->role, ['pengelola', 'admin', 'direktur']))
+            @if(in_array(auth()->user()->role, ['pengelola', 'admin', 'direktur', 'pemdes']))
             <a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg font-body-md text-body-md text-on-primary-container hover:bg-primary/40 hover:text-on-primary transition-colors {{ request()->routeIs('audit-log.*') ? 'bg-primary text-on-primary font-body-semibold' : '' }}"
                href="{{ route('audit-log.index') }}">
                 <span class="material-symbols-outlined text-[20px]">history_edu</span>
                 <span>Audit Log</span>
             </a>
+            @endif
+            @if(in_array(auth()->user()->role, ['pengelola', 'admin', 'direktur', 'pemdes']))
             <a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg font-body-md text-body-md text-on-primary-container hover:bg-primary/40 hover:text-on-primary transition-colors {{ request()->routeIs('laporan-laba-rugi*') ? 'bg-primary text-on-primary font-body-semibold' : '' }}"
                href="{{ route('laporan-laba-rugi') }}">
                 <span class="material-symbols-outlined text-[20px]">query_stats</span>
                 <span>Laporan Laba Rugi</span>
+            </a>
+            @endif
+            @if(auth()->user()->role === 'pemdes')
+            <a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg font-body-md text-body-md text-on-primary-container hover:bg-primary/40 hover:text-on-primary transition-colors"
+               href="{{ route('pemdes.unduh-musdes', ['format' => 'xlsx']) }}">
+                <span class="material-symbols-outlined text-[20px]">download_for_offline</span>
+                <span>Ekspor Musdes</span>
             </a>
             @endif
         </nav>

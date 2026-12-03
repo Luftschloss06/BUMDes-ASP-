@@ -12,6 +12,7 @@ class DatabaseSeeder extends Seeder
             PenggunaSeeder::class,
             BumdesProfileSeeder::class,
             UnitUsahaSeeder::class,
+            TransaksiKeuanganSeeder::class,
             DataMasterSeeder::class,
             TransaksiDetailSeeder::class,
         ]);

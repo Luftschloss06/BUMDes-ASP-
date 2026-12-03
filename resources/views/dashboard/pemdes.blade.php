@@ -163,12 +163,12 @@
             <div class="my-3 relative z-10">
                 <div class="font-metric-lg text-metric-lg text-tertiary-fixed tracking-tight">Rp {{ number_format($dividen['pades'], 0, ',', '.') }}</div>
                 <p class="font-caption text-caption text-on-primary-container mt-1">
-                    Kontribusi tunai langsung ke rekening Kas Desa (KASDES) Sukamaju
+                    Proyeksi kontribusi tunai ke rekening Kas Desa (KASDES) berdasarkan surplus pada periode terpilih.
                 </p>
             </div>
             <div class="pt-2 border-t-0 bg-primary/40 rounded px-2 py-1.5 flex items-center justify-between text-tertiary-fixed font-caption text-caption relative z-10">
                 <span>Bahan Pertanggungjawaban:</span>
-                <span class="font-body-semibold underline">Musdes T.A. 2024</span>
+                <span class="font-body-semibold underline">Musdes {{ $selectedPeriod }}</span>
             </div>
         </div>
     </div>
@@ -198,8 +198,8 @@
         <div class="lg:col-span-7 bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col justify-between">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-space-md">
                 <div>
-                    <h2 class="font-headline-sm text-headline-sm text-on-surface">Tren Realisasi Keuangan Desa (Semester II)</h2>
-                    <p class="font-caption text-caption text-on-surface-variant">Perbandingan Pendapatan, Belanja, dan Laba Bersih untuk Sidang Musdes</p>
+                    <h2 class="font-headline-sm text-headline-sm text-on-surface">Tren Realisasi Keuangan Desa</h2>
+                    <p class="font-caption text-caption text-on-surface-variant">Perbandingan pendapatan, beban, dan laba bersih pada {{ $periodRangeLabel }}</p>
                 </div>
                 <div class="flex items-center gap-3 font-caption text-caption">
                     <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-primary"></span> Pendapatan</span>
@@ -208,63 +208,28 @@
                 </div>
             </div>
 
-            <!-- Rich Visual SVG Chart -->
+            <!-- Dynamic SVG Chart -->
             <div class="w-full h-64 relative flex items-end">
-                <svg class="w-full h-full overflow-visible" preserveAspectRatio="none" viewBox="0 0 540 220">
-                    <!-- Grid lines -->
-                    <line class="text-surface-container-high" stroke="currentColor" stroke-dasharray="4 4" stroke-width="1" x1="0" x2="540" y1="40" y2="40"></line>
-                    <line class="text-surface-container-high" stroke="currentColor" stroke-dasharray="4 4" stroke-width="1" x1="0" x2="540" y1="90" y2="90"></line>
-                    <line class="text-surface-container-high" stroke="currentColor" stroke-dasharray="4 4" stroke-width="1" x1="0" x2="540" y1="140" y2="140"></line>
-                    <line class="text-surface-container-highest" stroke="currentColor" stroke-width="1" x1="0" x2="540" y1="190" y2="190"></line>
-
-                    <!-- Group May -->
-                    <g transform="translate(30, 0)">
-                        <rect class="fill-primary/80" height="105" rx="3" width="22" x="0" y="85"></rect>
-                        <rect class="fill-tertiary-fixed-dim" height="45" rx="3" width="22" x="25" y="145"></rect>
-                        <rect class="fill-secondary" height="60" rx="3" width="22" x="50" y="130"></rect>
-                        <text class="font-caption text-[11px] fill-on-surface-variant" text-anchor="middle" x="36" y="210">Mei</text>
-                    </g>
-
-                    <!-- Group Jun -->
-                    <g transform="translate(135, 0)">
-                        <rect class="fill-primary/80" height="120" rx="3" width="22" x="0" y="70"></rect>
-                        <rect class="fill-tertiary-fixed-dim" height="50" rx="3" width="22" x="25" y="140"></rect>
-                        <rect class="fill-secondary" height="70" rx="3" width="22" x="50" y="120"></rect>
-                        <text class="font-caption text-[11px] fill-on-surface-variant" text-anchor="middle" x="36" y="210">Jun</text>
-                    </g>
-
-                    <!-- Group Jul -->
-                    <g transform="translate(240, 0)">
-                        <rect class="fill-primary/80" height="130" rx="3" width="22" x="0" y="60"></rect>
-                        <rect class="fill-tertiary-fixed-dim" height="55" rx="3" width="22" x="25" y="135"></rect>
-                        <rect class="fill-secondary" height="75" rx="3" width="22" x="50" y="115"></rect>
-                        <text class="font-caption text-[11px] fill-on-surface-variant" text-anchor="middle" x="36" y="210">Jul</text>
-                    </g>
-
-                    <!-- Group Aug -->
-                    <g transform="translate(345, 0)">
-                        <rect class="fill-primary/80" height="140" rx="3" width="22" x="0" y="50"></rect>
-                        <rect class="fill-tertiary-fixed-dim" height="60" rx="3" width="22" x="25" y="130"></rect>
-                        <rect class="fill-secondary" height="80" rx="3" width="22" x="50" y="110"></rect>
-                        <text class="font-caption text-[11px] fill-on-surface-variant" text-anchor="middle" x="36" y="210">Agt</text>
-                    </g>
-
-                    <!-- Group Okt (Current) -->
-                    <g transform="translate(450, 0)">
-                        <rect class="fill-primary" height="155" rx="3" width="22" x="0" y="35"></rect>
-                        <rect class="fill-tertiary-fixed-dim" height="65" rx="3" width="22" x="25" y="125"></rect>
-                        <rect class="fill-secondary" height="90" rx="3" width="22" x="50" y="100"></rect>
-                        <text class="font-caption text-[11px] fill-primary font-bold" text-anchor="middle" x="36" y="210">Okt</text>
-                    </g>
-                </svg>
+                <div class="w-full h-full flex items-end justify-between gap-2 px-2">
+                    @foreach($trend as $month)
+                        <div class="flex-1 flex flex-col items-center gap-1.5 {{ $month['active'] ? 'bg-surface-container-low/70 py-1 rounded-lg' : '' }}">
+                            <div class="w-full flex items-end justify-center gap-1 h-52">
+                                <div class="w-1/3 bg-primary rounded-t" style="height: {{ max(1, $month['pemasukan_pct']) }}%" title="Pendapatan Rp {{ number_format($month['pemasukan'], 0, ',', '.') }}"></div>
+                                <div class="w-1/3 bg-tertiary-fixed-dim rounded-t" style="height: {{ max(1, $month['beban_pct']) }}%" title="Beban Rp {{ number_format($month['beban'], 0, ',', '.') }}"></div>
+                                <div class="w-1/3 bg-secondary rounded-t" style="height: {{ max(1, $month['laba_pct']) }}%" title="Laba Rp {{ number_format($month['laba'], 0, ',', '.') }}"></div>
+                            </div>
+                            <span class="font-caption text-[11px] {{ $month['active'] ? 'text-primary font-bold' : 'text-on-surface-variant' }}">{{ $month['label'] }}</span>
+                        </div>
+                    @endforeach
+                </div>
             </div>
 
             <div class="mt-space-md pt-space-sm border-t-0 bg-surface-container-low rounded-lg p-space-sm flex flex-col sm:flex-row items-center justify-between text-on-surface-variant font-caption text-caption gap-2">
                 <span class="flex items-center gap-1.5">
                     <span class="material-symbols-outlined text-[16px] text-primary">insights</span>
-                    Surplus bulanan konsisten di atas 60%, memberikan kontribusi stabil bagi kas APBDes.
+                    Ringkasan transaksi sah pada {{ $periodRangeLabel }}.
                 </span>
-                <span class="font-body-semibold text-primary">Pertumbuhan Rata-rata: +11,4%/bln</span>
+                <span class="font-body-semibold text-primary">Pertumbuhan: {{ $metrics['growth'] }}</span>
             </div>
         </div>
 
@@ -327,7 +292,7 @@
             <div class="mt-3 p-space-sm bg-surface-container-high/50 rounded-lg flex items-center gap-2">
                 <span class="material-symbols-outlined text-secondary text-[20px]">groups</span>
                 <p class="font-caption text-caption text-on-surface-variant leading-tight">
-                    Alokasi 10% Dana Sosial dialokasikan untuk santunan anak yatim dan bantuan modal UMKM rentan di RT 01 - RT 06 Sukamaju.
+                    Alokasi 10% Dana Sosial diproyeksikan untuk santunan anak yatim dan bantuan modal UMKM rentan di wilayah desa.
                 </p>
             </div>
         </div>
@@ -337,7 +302,7 @@
     <div class="flex flex-col mb-space-lg">
         <div class="flex items-center justify-between mb-space-md">
             <div>
-                <h2 class="font-headline-sm text-headline-sm text-on-surface">Evaluasi Performa 4 Unit Usaha BUMDes</h2>
+                <h2 class="font-headline-sm text-headline-sm text-on-surface">Evaluasi Performa Unit Usaha BUMDes</h2>
                 <p class="font-caption text-caption text-on-surface-variant">Kontribusi riil sektor usaha terhadap ketahanan ekonomi dan layanan dasar warga desa</p>
             </div>
             <span class="font-caption text-caption text-on-surface-variant bg-surface-container px-3 py-1 rounded-full">
@@ -413,17 +378,17 @@
             </a>
 
             <!-- Quick Action 2: Rekap Bulanan Transaksi -->
-            <a class="group p-space-md rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors flex items-start gap-space-md" href="{{ route('transaksi-keuangan.index') }}">
+            <a class="group p-space-md rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors flex items-start gap-space-md" href="{{ route('dashboard-pemerintah-desa', ['period' => $selectedPeriod, 'unit' => $selectedUnit]) }}">
                 <div class="w-10 h-10 rounded-lg bg-secondary text-on-secondary flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                     <span class="material-symbols-outlined text-[20px]">receipt_long</span>
                 </div>
                 <div class="flex flex-col min-w-0">
                     <span class="font-title-md text-title-md text-on-surface group-hover:text-primary transition-colors flex items-center gap-1">
-                        Laporan Transaksi Rinci
+                        Ringkasan Transaksi Sah
                         <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
                     </span>
                     <p class="font-caption text-caption text-on-surface-variant mt-0.5 line-clamp-2">
-                        Pantau arus kas per transaksi ({{ $metrics['jumlah_transaksi'] }} pencatatan) lengkap dengan nomor bukti kwitansi sah.
+                        Tinjau {{ $metrics['jumlah_transaksi'] }} transaksi sah pada periode dan unit terpilih.
                     </p>
                 </div>
             </a>
