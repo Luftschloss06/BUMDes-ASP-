@@ -74,6 +74,10 @@
                 <span class="material-symbols-outlined text-[18px] text-secondary">query_stats</span>
                 <span>Laba Rugi</span>
             </a>
+            <a href="{{ route('laporan-transaksi-rinci') }}" class="inline-flex items-center gap-1.5 px-3.5 h-11 rounded-lg bg-surface-container-lowest hover:bg-surface-container-high text-on-surface font-body-semibold text-body-semibold shadow-sm transition-colors">
+                <span class="material-symbols-outlined text-[18px] text-secondary">receipt_long</span>
+                <span>Transaksi Rinci</span>
+            </a>
             <a href="{{ route('transaksi-keuangan.index') }}" class="inline-flex items-center gap-1.5 px-3.5 h-11 rounded-lg bg-surface-container-lowest hover:bg-surface-container-high text-on-surface font-body-semibold text-body-semibold shadow-sm transition-colors">
                 <span class="material-symbols-outlined text-[18px] text-secondary">history_edu</span>
                 <span>Audit Log</span>

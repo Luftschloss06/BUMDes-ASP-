@@ -12,16 +12,24 @@ class MasterPelanggan extends Model
     protected $table = 'master_pelanggans';
 
     protected $fillable = [
+        'unit_usaha_id',
         'bumdes_kode',
         'unit_kode',
         'kode_pelanggan',
         'no_meteran',
         'nama_pelanggan',
         'keterangan_identitas',
+        'nik',
         'inisial',
         'is_institusi_sosial',
         'no_telepon',
         'alamat_domisili',
+        'rt_rw',
+        'dusun_key',
+        'dusun_nama',
+        'meter_akhir',
+        'meter_status',
+        'is_sealed',
         'golongan_kode',
         'golongan_nama',
         'tarif_label',
@@ -30,6 +38,8 @@ class MasterPelanggan extends Model
 
     protected $casts = [
         'is_institusi_sosial' => 'boolean',
+        'meter_akhir' => 'decimal:2',
+        'is_sealed' => 'boolean',
     ];
 
     /**

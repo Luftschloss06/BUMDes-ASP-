@@ -67,6 +67,28 @@ Route::middleware('auth')->group(function () {
         Route::get('/tambah/template-import', [App\Http\Controllers\MasterDataFormController::class, 'downloadTemplate'])->name('template-import');
     });
 
+    // Pengaturan Template Layanan — khusus alur pengelola
+    Route::prefix('template-layanan')->middleware('role:pengelola')->group(function () {
+        Route::get('/', [App\Http\Controllers\TemplateLayananController::class, 'index'])->name('template-layanan');
+        Route::post('/simpan', [App\Http\Controllers\TemplateLayananController::class, 'simpan'])->name('template-layanan.simpan');
+        Route::post('/golongan', [App\Http\Controllers\TemplateLayananController::class, 'tambahGolongan'])->name('template-layanan.golongan.store');
+        Route::get('/unduh-sop', [App\Http\Controllers\TemplateLayananController::class, 'unduhSop'])->name('template-layanan.unduh-sop');
+    });
+
+    // Data Pelanggan Layanan — khusus alur operasional pengelola
+    Route::prefix('pelanggan-layanan')->name('pelanggan-layanan.')->middleware('role:pengelola')->group(function () {
+        Route::get('/', [App\Http\Controllers\DataPelangganLayananController::class, 'index'])->name('index');
+        Route::post('/', [App\Http\Controllers\DataPelangganLayananController::class, 'store'])->name('store');
+        Route::get('/template-impor', [App\Http\Controllers\DataPelangganLayananController::class, 'unduhTemplateImpor'])->name('template-impor');
+    });
+
+    // Input Pemakaian & Penerbitan Tagihan — khusus pengelola
+    Route::prefix('catat-meter-tagihan')->middleware('role:pengelola')->group(function () {
+        Route::get('/', [App\Http\Controllers\InputPemakaianTagihanController::class, 'index'])->name('catat-meter-tagihan');
+        Route::post('/terbitkan', [App\Http\Controllers\InputPemakaianTagihanController::class, 'terbitkan'])->name('catat-meter-tagihan.terbitkan');
+        Route::post('/draf', [App\Http\Controllers\InputPemakaianTagihanController::class, 'simpanDraf'])->name('catat-meter-tagihan.draf');
+    });
+
     // Transaksi Keuangan — pengelola & admin
     Route::prefix('transaksi-keuangan')->name('transaksi-keuangan.')->middleware('role:pengelola,admin')->group(function () {
         Route::get('/', [App\Http\Controllers\TransaksiKeuanganController::class, 'index'])->name('index');
@@ -108,6 +130,12 @@ Route::middleware('auth')->group(function () {
         Route::get('/export-csv', [App\Http\Controllers\AuditLogController::class, 'exportCsv'])->name('export-csv');
         Route::get('/print', [App\Http\Controllers\AuditLogController::class, 'printPdf'])->name('print');
         Route::get('/{auditLog}/proof', [App\Http\Controllers\AuditLogController::class, 'printProof'])->name('proof');
+    });
+
+    // Laporan Transaksi Rinci — khusus alur operasional pengelola
+    Route::prefix('laporan-keuangan')->middleware('role:pengelola')->group(function () {
+        Route::get('/transaksi-rinci', [App\Http\Controllers\LaporanTransaksiRinciController::class, 'index'])->name('laporan-transaksi-rinci');
+        Route::get('/transaksi-rinci/ekspor', [App\Http\Controllers\LaporanTransaksiRinciController::class, 'eksporExcel'])->name('laporan-transaksi-rinci.ekspor');
     });
 
     // Laporan Laba Rugi — pengelola, direktur (read-only), & admin

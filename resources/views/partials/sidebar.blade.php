@@ -50,6 +50,18 @@
                 <span class="material-symbols-outlined text-[20px]">dataset</span>
                 <span>Data Master</span>
             </a>
+            <a href="{{ route('template-layanan') }}" class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg font-body-md text-body-md text-on-primary-container hover:bg-primary/40 hover:text-on-primary transition-colors {{ request()->routeIs('template-layanan*') ? 'bg-primary text-on-primary font-body-semibold' : '' }}">
+                <span class="material-symbols-outlined text-[20px]">tune</span>
+                <span>Template Layanan</span>
+            </a>
+            <a href="{{ route('pelanggan-layanan.index') }}" class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg font-body-md text-body-md text-on-primary-container hover:bg-primary/40 hover:text-on-primary transition-colors {{ request()->routeIs('pelanggan-layanan.*') ? 'bg-primary text-on-primary font-body-semibold' : '' }}">
+                <span class="material-symbols-outlined text-[20px]">group</span>
+                <span>Pelanggan Layanan</span>
+            </a>
+            <a href="{{ route('catat-meter-tagihan') }}" class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg font-body-md text-body-md text-on-primary-container hover:bg-primary/40 hover:text-on-primary transition-colors {{ request()->routeIs('catat-meter-tagihan*') ? 'bg-primary text-on-primary font-body-semibold' : '' }}">
+                <span class="material-symbols-outlined text-[20px]">speed</span>
+                <span>Catat Meter &amp; Tagihan</span>
+            </a>
             @else
             <a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg font-body-md text-body-md text-on-primary-container hover:bg-primary/40 hover:text-on-primary transition-colors" href="#">
                 <span class="material-symbols-outlined text-[20px]">storefront</span>
@@ -95,6 +107,13 @@
                href="{{ route('laporan-laba-rugi') }}">
                 <span class="material-symbols-outlined text-[20px]">query_stats</span>
                 <span>Laporan Laba Rugi</span>
+            </a>
+            @endif
+            @if(auth()->user()->role === 'pengelola')
+            <a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg font-body-md text-body-md text-on-primary-container hover:bg-primary/40 hover:text-on-primary transition-colors {{ request()->routeIs('laporan-transaksi-rinci*') ? 'bg-primary text-on-primary font-body-semibold' : '' }}"
+               href="{{ route('laporan-transaksi-rinci') }}">
+                <span class="material-symbols-outlined text-[20px]">receipt_long</span>
+                <span>Laporan Transaksi Rinci</span>
             </a>
             @endif
             @if(auth()->user()->role === 'pemdes')
