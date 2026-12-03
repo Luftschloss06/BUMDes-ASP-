@@ -218,7 +218,7 @@
 
                 <select name="periode" onchange="this.form.submit()" class="h-11 px-3 rounded-lg bg-surface-container-low text-on-surface font-label-md text-label-md focus:outline-none cursor-pointer">
                     <option value="all" {{ request('periode', 'all') === 'all' ? 'selected' : '' }}>Semua Periode</option>
-                    <option value="month" {{ request('periode') === 'month' ? 'selected' : '' }}>Bulan Ini (Oktober 2024)</option>
+                    <option value="month" {{ request('periode') === 'month' ? 'selected' : '' }}>Bulan Ini ({{ $latestMonthLabel }})</option>
                     <option value="today" {{ request('periode') === 'today' ? 'selected' : '' }}>Hari Ini</option>
                     <option value="7days" {{ request('periode') === '7days' ? 'selected' : '' }}>7 Hari Terakhir</option>
                 </select>
@@ -261,7 +261,7 @@
 
             @if(request('periode') && request('periode') !== 'all')
                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm">
-                    <span>Periode: {{ request('periode') === 'month' ? 'Okt 2024' : ucfirst(request('periode')) }}</span>
+                    <span>Periode: {{ request('periode') === 'month' ? $latestMonthLabel : ucfirst(request('periode')) }}</span>
                     <a href="{{ route('transaksi-keuangan.index', request()->except(['periode', 'page'])) }}" class="hover:text-error flex items-center">
                         <span class="material-symbols-outlined text-[14px]">close</span>
                     </a>
@@ -590,7 +590,7 @@
                 </div>
 
                 <div class="space-y-3 mt-2">
-                    @foreach($distribusiUnit as $item)
+                    @forelse($distribusiUnit as $item)
                         <div class="flex flex-col gap-1">
                             <div class="flex justify-between font-caption text-caption">
                                 <span class="font-semibold text-on-surface">{{ $item['nama'] }}</span>
@@ -600,13 +600,17 @@
                                 <div class="h-full {{ $item['bar'] }} rounded-full" style="width: {{ $item['persen'] }}%"></div>
                             </div>
                         </div>
-                    @endforeach
+                    @empty
+                        <div class="p-4 rounded-lg bg-surface-container-low text-center font-caption text-caption text-outline">
+                            Belum ada pemasukan pada periode data terakhir.
+                        </div>
+                    @endforelse
                 </div>
             </div>
 
             <div class="pt-3 mt-3 flex items-center justify-between">
                 <span class="font-caption text-caption text-on-surface-variant">Siklus tutup buku:</span>
-                <span class="font-caption text-caption font-semibold text-primary">31 Okt 2024 (7 hari lagi)</span>
+                <span class="font-caption text-caption font-semibold text-primary">{{ $tutupBukuLabel }}</span>
             </div>
         </div>
     </div>

@@ -70,7 +70,7 @@
                 <span class="material-symbols-outlined text-[18px] text-secondary">receipt_long</span>
                 <span>Daftar Transaksi ({{ $summary['volume_transaksi'] }})</span>
             </a>
-            <a href="{{ route('transaksi-keuangan.index') }}" class="inline-flex items-center gap-1.5 px-3.5 h-11 rounded-lg bg-surface-container-lowest hover:bg-surface-container-high text-on-surface font-body-semibold text-body-semibold shadow-sm transition-colors">
+            <a href="{{ route('laporan-laba-rugi') }}" class="inline-flex items-center gap-1.5 px-3.5 h-11 rounded-lg bg-surface-container-lowest hover:bg-surface-container-high text-on-surface font-body-semibold text-body-semibold shadow-sm transition-colors">
                 <span class="material-symbols-outlined text-[18px] text-secondary">query_stats</span>
                 <span>Laba Rugi</span>
             </a>
@@ -116,7 +116,7 @@
                     onclick="selectScope('okt_2024')"
                     class="px-3 py-1.5 text-caption font-body-semibold rounded-md transition-colors {{ $selectedScope === 'okt_2024' ? 'bg-surface-container-lowest text-primary shadow-sm' : 'text-on-surface-variant hover:text-on-surface' }}"
                 >
-                    Okt 2024
+                    {{ $monthLabel }}
                 </button>
                 <button
                     type="button"
@@ -241,8 +241,8 @@
         <div class="lg:col-span-7 bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col justify-between">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                 <div>
-                    <h2 class="text-headline-sm font-headline-sm text-on-surface">Tren Keuangan Bulanan (2024)</h2>
-                    <p class="text-caption font-caption text-outline">Komparasi Pemasukan, Beban Pengeluaran, dan Laba Bersih (Mei - Okt)</p>
+                    <h2 class="text-headline-sm font-headline-sm text-on-surface">Tren Keuangan Bulanan</h2>
+                    <p class="text-caption font-caption text-outline">Komparasi Pemasukan, Beban Pengeluaran, dan Laba Bersih (6 Bulan Terakhir)</p>
                 </div>
                 <!-- Legend Strip -->
                 <div class="flex items-center gap-3">
@@ -261,70 +261,26 @@
                 </div>
             </div>
 
-            <!-- High Clarity Scalable Inline SVG Chart -->
+            <!-- Dynamic Monthly Bar Chart -->
             <div class="w-full h-64 relative flex items-end">
-                <svg class="w-full h-full overflow-visible" preserveAspectRatio="none" viewBox="0 0 650 240">
-                    <!-- Background Grid lines -->
-                    <line stroke="#E6F1E5" stroke-dasharray="3,3" stroke-width="1" x1="40" x2="630" y1="30" y2="30"></line>
-                    <line stroke="#E6F1E5" stroke-dasharray="3,3" stroke-width="1" x1="40" x2="630" y1="80" y2="80"></line>
-                    <line stroke="#E6F1E5" stroke-dasharray="3,3" stroke-width="1" x1="40" x2="630" y1="130" y2="130"></line>
-                    <line stroke="#E6F1E5" stroke-dasharray="3,3" stroke-width="1" x1="40" x2="630" y1="180" y2="180"></line>
-                    <line stroke="#DAE5DA" stroke-width="1.5" x1="40" x2="630" y1="210" y2="210"></line>
-
-                    <!-- Y-Axis labels (Millions IDR) -->
-                    <text fill="#737973" font-family="Inter" font-size="10" x="5" y="34">50M</text>
-                    <text fill="#737973" font-family="Inter" font-size="10" x="5" y="84">35M</text>
-                    <text fill="#737973" font-family="Inter" font-size="10" x="5" y="134">20M</text>
-                    <text fill="#737973" font-family="Inter" font-size="10" x="5" y="184">10M</text>
-                    <text fill="#737973" font-family="Inter" font-size="10" x="15" y="214">0</text>
-
-                    <!-- Mei: In 34M, Out 12M, Profit 22M -->
-                    <rect fill="#344C3D" height="122" rx="3" width="16" x="80" y="88"></rect>
-                    <rect fill="#9B7653" height="50" rx="3" width="16" x="100" y="160"></rect>
-                    <text fill="#424843" font-family="Inter" font-size="11" text-anchor="middle" x="94" y="228">Mei</text>
-
-                    <!-- Juni: In 38M, Out 14M, Profit 24M -->
-                    <rect fill="#344C3D" height="136" rx="3" width="16" x="175" y="74"></rect>
-                    <rect fill="#9B7653" height="58" rx="3" width="16" x="195" y="152"></rect>
-                    <text fill="#424843" font-family="Inter" font-size="11" text-anchor="middle" x="189" y="228">Jun</text>
-
-                    <!-- Juli: In 41M, Out 15M, Profit 26M -->
-                    <rect fill="#344C3D" height="148" rx="3" width="16" x="270" y="62"></rect>
-                    <rect fill="#9B7653" height="62" rx="3" width="16" x="290" y="148"></rect>
-                    <text fill="#424843" font-family="Inter" font-size="11" text-anchor="middle" x="284" y="228">Jul</text>
-
-                    <!-- Agustus: In 45M, Out 17M, Profit 28M -->
-                    <rect fill="#344C3D" height="160" rx="3" width="16" x="365" y="50"></rect>
-                    <rect fill="#9B7653" height="70" rx="3" width="16" x="385" y="140"></rect>
-                    <text fill="#424843" font-family="Inter" font-size="11" text-anchor="middle" x="379" y="228">Agu</text>
-
-                    <!-- September: In 43.3M, Out 15.1M, Profit 28.2M -->
-                    <rect fill="#344C3D" height="155" rx="3" width="16" x="460" y="55"></rect>
-                    <rect fill="#9B7653" height="63" rx="3" width="16" x="480" y="147"></rect>
-                    <text fill="#424843" font-family="Inter" font-size="11" text-anchor="middle" x="474" y="228">Sep</text>
-
-                    <!-- Oktober (Current): In 48.65M, Out 16.32M, Profit 32.33M -->
-                    <rect fill="#1E3527" height="172" rx="3" width="16" x="555" y="38"></rect>
-                    <rect fill="#9B7653" height="68" rx="3" width="16" x="575" y="142"></rect>
-                    <text fill="#141E17" font-family="Inter" font-size="11" font-weight="600" text-anchor="middle" x="569" y="228">Okt</text>
-
-                    <!-- Laba Bersih Polyline overlay connecting the points -->
-                    <polyline fill="none" points="98,130 193,122 288,115 383,108 478,107 573,92" stroke="#3D8057" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"></polyline>
-
-                    <!-- Dots for Laba points -->
-                    <circle cx="98" cy="130" fill="#FAF8F2" r="4.5" stroke="#3D8057" stroke-width="2.5"></circle>
-                    <circle cx="193" cy="122" fill="#FAF8F2" r="4.5" stroke="#3D8057" stroke-width="2.5"></circle>
-                    <circle cx="288" cy="115" fill="#FAF8F2" r="4.5" stroke="#3D8057" stroke-width="2.5"></circle>
-                    <circle cx="383" cy="108" fill="#FAF8F2" r="4.5" stroke="#3D8057" stroke-width="2.5"></circle>
-                    <circle cx="478" cy="107" fill="#FAF8F2" r="4.5" stroke="#3D8057" stroke-width="2.5"></circle>
-                    <circle cx="573" cy="92" fill="#3D8057" r="5.5" stroke="#FAF8F2" stroke-width="2"></circle>
-                </svg>
+                <div class="h-56 w-full flex items-end justify-between gap-2 px-2">
+                    @foreach($chart as $item)
+                        <div class="flex-1 flex flex-col items-center gap-1.5 {{ $item['active'] ? 'bg-surface-container-low/70 py-1 rounded-lg' : '' }}">
+                            <div class="w-full flex items-end justify-center gap-1 h-44">
+                                <div class="w-1/3 {{ $item['active'] ? 'bg-[#1E3527]' : 'bg-[#344C3D]/80' }} rounded-t" style="height: {{ $item['masuk_pct'] }}%" title="Pemasukan: {{ $item['masuk_label'] }}"></div>
+                                <div class="w-1/3 {{ $item['active'] ? 'bg-[#9B7653]' : 'bg-[#9B7653]/80' }} rounded-t" style="height: {{ $item['keluar_pct'] }}%" title="Beban: {{ $item['keluar_label'] }}"></div>
+                                <div class="w-1/3 bg-[#3D8057] rounded-t" style="height: {{ $item['laba_pct'] }}%" title="Laba Bersih: {{ $item['laba_label'] }}"></div>
+                            </div>
+                            <span class="{{ $item['active'] ? 'font-body-semibold text-primary' : 'font-caption text-outline' }} text-caption">{{ $item['label'] }}</span>
+                        </div>
+                    @endforeach
+                </div>
             </div>
 
             <div class="mt-3 pt-3 border-t-0 bg-surface-container-low/70 px-space-md py-2.5 rounded-lg flex items-center justify-between text-caption font-caption text-on-surface-variant">
                 <span class="flex items-center gap-1">
                     <span class="material-symbols-outlined text-[16px] text-primary">insights</span>
-                    Margin keuntungan bersih bulan Oktober tercatat rekor tertinggi di <strong>66.5%</strong>.
+                    Margin keuntungan bersih periode ini tercatat <strong>{{ $summary['margin_bersih'] }}</strong>.
                 </span>
                 <a href="{{ route('transaksi-keuangan.index') }}" class="text-primary hover:underline font-body-semibold inline-flex items-center gap-0.5">
                     Lihat Analisis Detail →
@@ -443,8 +399,8 @@
                                 </div>
                             </td>
                             <td class="px-space-md text-center">
-                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#3D8057]/10 text-[#3D8057] text-caption font-body-semibold">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-[#3D8057]"></span>
+                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-caption font-body-semibold {{ $trx['status'] === 'Void' ? 'bg-tertiary-container/10 text-tertiary-container' : 'bg-[#3D8057]/10 text-[#3D8057]' }}">
+                                    <span class="w-1.5 h-1.5 rounded-full {{ $trx['status'] === 'Void' ? 'bg-tertiary-container' : 'bg-[#3D8057]' }}"></span>
                                     {{ $trx['status'] }}
                                 </span>
                             </td>

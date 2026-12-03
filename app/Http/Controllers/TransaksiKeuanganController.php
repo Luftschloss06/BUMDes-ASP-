@@ -20,6 +20,12 @@ class TransaksiKeuanganController extends Controller
         $unitUsahas = UnitUsaha::where('status_aktif', true)->orderBy('id')->get();
         $akunKeuangans = AkunKeuangan::orderBy('kode_akun')->get();
 
+        // Jangkar periode mengikuti tanggal transaksi terakhir yang benar-benar ada.
+        $latestTransactionDate = TransaksiKeuangan::max('tanggal_transaksi');
+        $anchorDate = $latestTransactionDate ? Carbon::parse($latestTransactionDate)->startOfDay() : Carbon::now()->startOfDay();
+        $anchorMonth = $anchorDate->copy()->startOfMonth();
+        Carbon::setLocale('id');
+
         $query = TransaksiKeuangan::with(['unitUsaha', 'akunKeuangan', 'auditLogs'])
             ->orderByDesc('tanggal_transaksi')
             ->orderByDesc('id');
@@ -47,12 +53,12 @@ class TransaksiKeuanganController extends Controller
         // Filter Periode
         $periode = $request->input('periode', 'all');
         if ($periode === 'today') {
-            $query->whereDate('tanggal_transaksi', Carbon::today());
+            $query->whereDate('tanggal_transaksi', $anchorDate->toDateString());
         } elseif ($periode === '7days') {
-            $query->where('tanggal_transaksi', '>=', Carbon::now()->subDays(7));
+            $query->where('tanggal_transaksi', '>=', $anchorDate->copy()->subDays(6)->startOfDay());
         } elseif ($periode === 'month') {
-            $query->whereYear('tanggal_transaksi', 2024)
-                  ->whereMonth('tanggal_transaksi', 10);
+            $query->whereYear('tanggal_transaksi', $anchorMonth->year)
+                  ->whereMonth('tanggal_transaksi', $anchorMonth->month);
         } elseif ($periode === 'custom' && $request->filled(['start_date', 'end_date'])) {
             $query->whereBetween('tanggal_transaksi', [
                 Carbon::parse($request->input('start_date'))->startOfDay(),
@@ -84,19 +90,49 @@ class TransaksiKeuanganController extends Controller
         $voidedCount = TransaksiKeuangan::where('status', 'voided')->count();
 
         $summary = [
-            'total_pemasukan' => $dbIn > 0 ? $dbIn : 48650000,
-            'total_pengeluaran' => $dbOut > 0 ? $dbOut : 16320000,
-            'saldo_bersih' => ($dbIn > 0 || $dbOut > 0) ? ($dbIn - $dbOut) : 32330000,
-            'rasio_beban' => $dbIn > 0 ? round(($dbOut / $dbIn) * 100, 1) : 33.5,
+            'total_pemasukan' => $dbIn,
+            'total_pengeluaran' => $dbOut,
+            'saldo_bersih' => $dbIn - $dbOut,
+            'rasio_beban' => $dbIn > 0 ? round(($dbOut / $dbIn) * 100, 1) : 0.0,
             'total_entri' => $totalCount,
             'total_dibatalkan' => $voidedCount,
         ];
 
-        $distribusiUnit = [
-            ['nama' => 'PAM Tirta Sejahtera', 'persen' => 58, 'nominal' => 'Rp 28.2M', 'bar' => 'bg-primary', 'text' => 'text-primary'],
-            ['nama' => 'Ekowisata Sendang Geulis', 'persen' => 26, 'nominal' => 'Rp 12.6M', 'bar' => 'bg-secondary', 'text' => 'text-secondary'],
-            ['nama' => 'Toko Sembako Berkah', 'persen' => 16, 'nominal' => 'Rp 7.8M', 'bar' => 'bg-tertiary', 'text' => 'text-tertiary'],
+        $distribusiRows = TransaksiKeuangan::query()
+            ->join('unit_usahas', 'unit_usahas.id', '=', 'transaksi_keuangans.unit_usaha_id')
+            ->where('transaksi_keuangans.status', 'success')
+            ->where('transaksi_keuangans.jenis_arus', 'in')
+            ->whereYear('transaksi_keuangans.tanggal_transaksi', $anchorMonth->year)
+            ->whereMonth('transaksi_keuangans.tanggal_transaksi', $anchorMonth->month)
+            ->select('unit_usahas.nama_unit', DB::raw('SUM(transaksi_keuangans.nominal) as nominal'))
+            ->groupBy('unit_usahas.nama_unit')
+            ->orderByDesc('nominal')
+            ->get();
+
+        $distribusiTotal = (float) $distribusiRows->sum('nominal');
+        $distribusiPalette = [
+            ['bar' => 'bg-primary', 'text' => 'text-primary'],
+            ['bar' => 'bg-secondary', 'text' => 'text-secondary'],
+            ['bar' => 'bg-tertiary', 'text' => 'text-tertiary'],
         ];
+        $distribusiUnit = $distribusiRows->take(3)->values()->map(function ($row, $index) use ($distribusiTotal, $distribusiPalette) {
+            $color = $distribusiPalette[$index % count($distribusiPalette)];
+            $persen = $distribusiTotal > 0 ? round(((float) $row->nominal / $distribusiTotal) * 100, 1) : 0;
+
+            return [
+                'nama' => $row->nama_unit,
+                'persen' => $persen,
+                'nominal' => 'Rp ' . number_format(((float) $row->nominal) / 1000000, 1, ',', '.') . 'Jt',
+                'bar' => $color['bar'],
+                'text' => $color['text'],
+            ];
+        })->all();
+
+        $latestMonthLabel = $anchorMonth->copy()->translatedFormat('F Y');
+        $anchorEndOfMonth = $anchorMonth->copy()->endOfMonth();
+        $tutupBukuLabel = $anchorEndOfMonth->isPast()
+            ? $anchorEndOfMonth->translatedFormat('d M Y') . ' (periode data terakhir)'
+            : $anchorEndOfMonth->translatedFormat('d M Y') . ' (' . $anchorEndOfMonth->diffInDays(now()) . ' hari lagi)';
 
         return view('transaksi-keuangan.index', compact(
             'transaksis',
@@ -105,6 +141,8 @@ class TransaksiKeuanganController extends Controller
             'selectedUnit',
             'summary',
             'distribusiUnit',
+            'latestMonthLabel',
+            'tutupBukuLabel',
             'perPage'
         ));
     }
