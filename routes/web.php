@@ -95,6 +95,12 @@ Route::middleware('auth')->group(function () {
         Route::post('/bayar', [App\Http\Controllers\DaftarTagihanController::class, 'prosesPembayaran'])->name('daftar-tagihan.bayar');
     });
 
+    // Pencatatan Pembayaran Tagihan — kasir loket khusus pengelola
+    Route::prefix('catat-pembayaran-tagihan')->middleware('role:pengelola')->group(function () {
+        Route::get('/', [App\Http\Controllers\PencatatanPembayaranTagihanController::class, 'index'])->name('catat-pembayaran-tagihan');
+        Route::post('/simpan', [App\Http\Controllers\PencatatanPembayaranTagihanController::class, 'store'])->name('catat-pembayaran-tagihan.store');
+    });
+
     // Transaksi Keuangan — pengelola & admin
     Route::prefix('transaksi-keuangan')->name('transaksi-keuangan.')->middleware('role:pengelola,admin')->group(function () {
         Route::get('/', [App\Http\Controllers\TransaksiKeuanganController::class, 'index'])->name('index');
