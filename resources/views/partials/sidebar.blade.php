@@ -62,6 +62,10 @@
                 <span class="material-symbols-outlined text-[20px]">speed</span>
                 <span>Catat Meter &amp; Tagihan</span>
             </a>
+            <a href="{{ route('daftar-tagihan') }}" class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg font-body-md text-body-md text-on-primary-container hover:bg-primary/40 hover:text-on-primary transition-colors {{ request()->routeIs('daftar-tagihan*') ? 'bg-primary text-on-primary font-body-semibold' : '' }}">
+                <span class="material-symbols-outlined text-[20px]">receipt_long</span>
+                <span>Daftar Tagihan</span>
+            </a>
             @else
             <a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg font-body-md text-body-md text-on-primary-container hover:bg-primary/40 hover:text-on-primary transition-colors" href="#">
                 <span class="material-symbols-outlined text-[20px]">storefront</span>

@@ -89,6 +89,12 @@ Route::middleware('auth')->group(function () {
         Route::post('/draf', [App\Http\Controllers\InputPemakaianTagihanController::class, 'simpanDraf'])->name('catat-meter-tagihan.draf');
     });
 
+    // Daftar Tagihan Pelanggan — khusus pengelola
+    Route::prefix('daftar-tagihan')->middleware('role:pengelola')->group(function () {
+        Route::get('/', [App\Http\Controllers\DaftarTagihanController::class, 'index'])->name('daftar-tagihan');
+        Route::post('/bayar', [App\Http\Controllers\DaftarTagihanController::class, 'prosesPembayaran'])->name('daftar-tagihan.bayar');
+    });
+
     // Transaksi Keuangan — pengelola & admin
     Route::prefix('transaksi-keuangan')->name('transaksi-keuangan.')->middleware('role:pengelola,admin')->group(function () {
         Route::get('/', [App\Http\Controllers\TransaksiKeuanganController::class, 'index'])->name('index');

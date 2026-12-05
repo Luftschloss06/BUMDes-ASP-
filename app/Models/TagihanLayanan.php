@@ -28,6 +28,11 @@ class TagihanLayanan extends Model
         'created_by',
         'transaksi_keuangan_id',
         'posted_at',
+        'paid_at',
+        'payment_method',
+        'payment_account',
+        'payment_note',
+        'paid_amount',
     ];
 
     protected $casts = [
@@ -41,6 +46,8 @@ class TagihanLayanan extends Model
         'total' => 'decimal:2',
         'jatuh_tempo' => 'date',
         'posted_at' => 'datetime',
+        'paid_at' => 'datetime',
+        'paid_amount' => 'decimal:2',
     ];
 
     public function unitUsaha(): BelongsTo
