@@ -35,6 +35,7 @@ class InputPemakaianTagihanController extends Controller
         $invoice = $existing?->nomor_invoice ?: $this->invoiceNumber($unit, $customer, $period['key'], $config);
 
         return view('tagihan.input', [
+            'returnUrl' => $this->returnUrl($request, $unit),
             'unit' => $unit,
             'profile' => DB::table('bumdes_profiles')->first(),
             'customers' => $customers->map(fn (MasterPelanggan $item) => $this->presentCustomer($item, $unit, $config))->values(),
@@ -364,6 +365,20 @@ class InputPemakaianTagihanController extends Controller
         $units = UnitUsaha::where('status', 'aktif')->where('kategori', 'Air Bersih')->orderBy('id')->get();
         abort_if($units->isEmpty(), 404, 'Belum ada unit layanan aktif.');
         return $units->firstWhere('id', (int) $request->input('unit_id', $units->first()->id)) ?: $units->first();
+    }
+
+    /**
+     * Halaman tujuan setelah pencatatan meter selesai.
+     * Dibatasi pada route yang dikenal untuk menghindari open redirect.
+     */
+    private function returnUrl(Request $request, UnitUsaha $unit): string
+    {
+        return match ((string) $request->query('kembali', '')) {
+            'daftar-tagihan' => route('daftar-tagihan'),
+            'daftar-tunggakan' => route('daftar-tunggakan'),
+            'catat-pembayaran-tagihan' => route('catat-pembayaran-tagihan'),
+            default => route('pelanggan-layanan.index', ['unit_id' => $unit->id]),
+        };
     }
 
     private function customers(UnitUsaha $unit): Collection

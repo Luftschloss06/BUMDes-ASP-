@@ -70,6 +70,10 @@
                 <span class="material-symbols-outlined text-[20px]">point_of_sale</span>
                 <span>Catat Pembayaran</span>
             </a>
+            <a href="{{ route('daftar-tunggakan') }}" class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg font-body-md text-body-md text-on-primary-container hover:bg-primary/40 hover:text-on-primary transition-colors {{ request()->routeIs('daftar-tunggakan*') ? 'bg-primary text-on-primary font-body-semibold' : '' }}">
+                <span class="material-symbols-outlined text-[20px]">report</span>
+                <span>Daftar Tunggakan</span>
+            </a>
             @else
             <a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg font-body-md text-body-md text-on-primary-container hover:bg-primary/40 hover:text-on-primary transition-colors" href="#">
                 <span class="material-symbols-outlined text-[20px]">storefront</span>
@@ -122,6 +126,11 @@
                href="{{ route('laporan-transaksi-rinci') }}">
                 <span class="material-symbols-outlined text-[20px]">receipt_long</span>
                 <span>Laporan Transaksi Rinci</span>
+            </a>
+            <a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg font-body-md text-body-md text-on-primary-container hover:bg-primary/40 hover:text-on-primary transition-colors {{ request()->routeIs('ekspor-laporan*') ? 'bg-primary text-on-primary font-body-semibold' : '' }}"
+               href="{{ route('ekspor-laporan') }}">
+                <span class="material-symbols-outlined text-[20px]">file_download</span>
+                <span>Ekspor Laporan</span>
             </a>
             @endif
             @if(auth()->user()->role === 'pemdes')

@@ -50,7 +50,7 @@
                 <span>Cetak Rekap Invoice</span>
             </button>
 
-            <a class="h-11 px-5 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-body-semibold text-body-semibold flex items-center gap-2 transition-all active:scale-[0.98] shadow-md hover:shadow-lg" href="{{ route('catat-meter-tagihan') }}">
+            <a class="h-11 px-5 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-body-semibold text-body-semibold flex items-center gap-2 transition-all active:scale-[0.98] shadow-md hover:shadow-lg" href="{{ route('catat-meter-tagihan', ['kembali' => 'daftar-tagihan']) }}">
                 <span class="material-symbols-outlined text-[20px]">add_circle</span>
                 <span>Catat Meter &amp; Terbitkan Tagihan</span>
             </a>

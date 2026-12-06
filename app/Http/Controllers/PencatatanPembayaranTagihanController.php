@@ -26,6 +26,7 @@ class PencatatanPembayaranTagihanController extends Controller
     {
         Carbon::setLocale('id');
         $unit = $this->selectedUnit($request);
+        $returnUrl = $this->returnUrl($request);
 
         $bills = TagihanLayanan::query()
             ->with(['pelanggan', 'transaksi'])
@@ -56,6 +57,7 @@ class PencatatanPembayaranTagihanController extends Controller
                 'paymentRecord' => null,
                 'kasir' => null,
                 'invoiceOptions' => $invoiceOptions,
+                'returnUrl' => $returnUrl,
             ]);
         }
 
@@ -69,6 +71,7 @@ class PencatatanPembayaranTagihanController extends Controller
             'paymentRecord' => $paymentRecord,
             'kasir' => $this->cashier($invoice),
             'invoiceOptions' => $invoiceOptions,
+            'returnUrl' => $returnUrl,
         ]);
     }
 
@@ -324,6 +327,19 @@ class PencatatanPembayaranTagihanController extends Controller
         return $account
             ? $account->kode_akun . ' - ' . ($account->nama_akun_jurnal ?: $account->nama_akun)
             : '4-101 - Pendapatan Air Bersih';
+    }
+
+    /**
+     * URL tujuan setelah pembayaran selesai atau dibatalkan.
+     * Dibatasi pada route yang dikenal untuk menghindari open redirect.
+     */
+    private function returnUrl(Request $request): string
+    {
+        return match ((string) $request->query('kembali', '')) {
+            'daftar-tagihan' => route('daftar-tagihan'),
+            'catat-meter-tagihan' => route('catat-meter-tagihan'),
+            default => route('daftar-tunggakan'),
+        };
     }
 
     private function selectedUnit(Request $request): UnitUsaha

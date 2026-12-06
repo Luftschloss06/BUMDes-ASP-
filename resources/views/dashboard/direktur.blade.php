@@ -36,7 +36,7 @@
                 <span class="material-symbols-outlined text-[18px]">verified_user</span>
                 <span>Kepatuhan Kemendesa</span>
             </button>
-            <a href="{{ route('ekspor-laporan') }}" class="flex items-center gap-1.5 px-space-md py-2 rounded-lg bg-primary text-on-primary hover:bg-primary-container transition-colors shadow-sm font-label-md text-label-md">
+            <a href="{{ route('laporan-laba-rugi') }}" class="flex items-center gap-1.5 px-space-md py-2 rounded-lg bg-primary text-on-primary hover:bg-primary-container transition-colors shadow-sm font-label-md text-label-md">
                 <span class="material-symbols-outlined text-[18px]">download</span>
                 <span>Ekspor Ikhtisar Direksi</span>
             </a>
@@ -605,7 +605,7 @@
                     </div>
                 </a>
 
-                <a class="p-space-md rounded-xl bg-surface-container hover:bg-surface-container-high transition-colors group flex flex-col justify-between h-36" href="{{ route('ekspor-laporan') }}">
+                <a class="p-space-md rounded-xl bg-surface-container hover:bg-surface-container-high transition-colors group flex flex-col justify-between h-36" href="{{ route('laporan-laba-rugi') }}">
                     <div class="w-10 h-10 rounded-lg bg-surface-container-lowest text-primary flex items-center justify-center group-hover:scale-105 transition-transform shadow-sm">
                         <span class="material-symbols-outlined text-[22px]">print</span>
                     </div>

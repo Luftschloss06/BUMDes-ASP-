@@ -29,6 +29,19 @@
     font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
 }
 
+/* Angka tabular agar nominal Rupiah & metrik sejajar rapi */
+main,
+table,
+th,
+td,
+input[type="number"],
+.font-metric-lg,
+.font-metric-md,
+.tabular-nums {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1, "cv05" 1;
+}
+
 /* Mode Cetak Berita Acara Hak Akses */
 @media print {
     aside,

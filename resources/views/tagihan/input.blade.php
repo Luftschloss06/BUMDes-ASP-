@@ -40,9 +40,17 @@
             </div>
 
             <div class="flex items-center gap-space-sm self-start md:self-auto">
-                <a href="{{ route('pelanggan-layanan.index', ['unit_id' => $unit->id]) }}" class="h-10 px-4 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface text-body-md font-body-semibold transition-colors flex items-center gap-1.5 shadow-sm">
+                @php
+                    $backLabel = match (request('kembali')) {
+                        'daftar-tagihan' => 'Kembali ke Daftar Tagihan',
+                        'daftar-tunggakan' => 'Kembali ke Daftar Tunggakan',
+                        'catat-pembayaran-tagihan' => 'Kembali ke Kasir Pembayaran',
+                        default => 'Kembali ke Pelanggan',
+                    };
+                @endphp
+                <a href="{{ $returnUrl }}" class="h-10 px-4 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface text-body-md font-body-semibold transition-colors flex items-center gap-1.5 shadow-sm">
                     <span class="material-symbols-outlined text-[18px]">arrow_back</span>
-                    <span>Kembali ke Pelanggan</span>
+                    <span>{{ $backLabel }}</span>
                 </a>
             </div>
         </div>
@@ -466,6 +474,20 @@
                         </a>
                     </div>
 
+                    <div id="successFinishBar" class="hidden flex-col gap-space-sm rounded-xl bg-secondary-container/60 border border-secondary/20 p-space-md">
+                        <div class="flex items-start gap-space-sm">
+                            <span class="material-symbols-outlined text-secondary text-[22px]">task_alt</span>
+                            <div class="min-w-0">
+                                <span class="font-body-semibold text-body-semibold text-on-surface block">Tagihan berhasil diterbitkan</span>
+                                <p class="font-caption text-caption text-on-surface-variant">Invoice {{ $invoiceNumber }} sudah tercatat. Lanjutkan ke halaman berikutnya.</p>
+                            </div>
+                        </div>
+                        <button type="button" onclick="selesaikanPencatatan()" class="w-full h-11 px-space-md bg-primary hover:bg-primary-container text-on-primary rounded-lg font-body-semibold text-body-semibold flex items-center justify-center gap-1.5 transition-colors shadow-md active:scale-[0.98]">
+                            <span class="material-symbols-outlined text-[18px]">check_circle</span>
+                            <span>Selesai &amp; Kembali</span>
+                        </button>
+                    </div>
+
                     <p class="font-caption text-caption text-outline text-center mt-space-xs">
                         Penerbitan resmi akan otomatis mencatat pendapatan ke Buku Kas &amp; Jurnal Akuntansi BUMDes (di luar pendapatan yang sudah tercatat).
                     </p>
@@ -492,12 +514,21 @@
 
 @push('scripts')
 <script>
+    const RETURN_URL = @json($returnUrl);
+
+    function selesaikanPencatatan() {
+        window.location.href = RETURN_URL;
+    }
+
     function gantiPelanggan(rawValue) {
         if (!rawValue) return;
         const code = rawValue.split(' - ')[0].trim();
         const selected = @json($customers).find(row => row.kode === code);
         if (selected) {
-            window.location.href = "{{ route('catat-meter-tagihan') }}?unit_id={{ $unit->id }}&periode={{ $periode['key'] }}&customer_id=" + encodeURIComponent(selected.id);
+            let url = "{{ route('catat-meter-tagihan') }}?unit_id={{ $unit->id }}&periode={{ $periode['key'] }}&customer_id=" + encodeURIComponent(selected.id);
+            const kembali = @json(request('kembali'));
+            if (kembali) url += "&kembali=" + encodeURIComponent(kembali);
+            window.location.href = url;
         }
     }
 
@@ -572,7 +603,7 @@
             }, 4500);
         }
 
-        async function kirimAksi(url, defaultTitle, defaultDesc) {
+        async function kirimAksi(url, defaultTitle, defaultDesc, tampilkanSelesai = false) {
             const akhir = parseInt(meterAkhirInput ? meterAkhirInput.value : meterAwal, 10) || meterAwal;
             try {
                 const res = await fetch(url, {
@@ -599,6 +630,15 @@
                     document.getElementById('invoiceStatusBadge').textContent = data.status_label;
                 }
                 showToast(defaultTitle, data.message || defaultDesc);
+
+                if (tampilkanSelesai) {
+                    const finishBar = document.getElementById('successFinishBar');
+                    if (finishBar) {
+                        finishBar.classList.remove('hidden');
+                        finishBar.classList.add('flex');
+                        finishBar.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    }
+                }
             } catch (err) {
                 showToast(defaultTitle, defaultDesc);
             }
@@ -609,7 +649,8 @@
                 kirimAksi(
                     "{{ route('catat-meter-tagihan.terbitkan') }}",
                     'Tagihan Berhasil Diterbitkan',
-                    'Invoice {{ $invoiceNumber }} terdaftar dan siap cetak/kirim.'
+                    'Invoice {{ $invoiceNumber }} terdaftar dan siap cetak/kirim.',
+                    true
                 );
             });
         }

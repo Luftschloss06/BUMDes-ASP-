@@ -24,9 +24,6 @@ Route::middleware('auth')->group(function () {
 
     // Alias route pendek untuk navigasi lintas modul
     Route::get('/dashboard-pengelola', [App\Http\Controllers\DashboardPengelolaController::class, 'index'])->middleware('role:pengelola')->name('dashboard-pengelola');
-    Route::get('/ekspor-laporan', function () {
-        return redirect()->route('laporan-laba-rugi');
-    })->middleware('role:pengelola,admin,direktur,pemdes')->name('ekspor-laporan');
 
     // Registrasi BUMDes — hanya admin
     Route::get('/bumdes/registrasi', [App\Http\Controllers\BumdesController::class, 'create'])->middleware('role:admin')->name('bumdes.create');
@@ -101,6 +98,14 @@ Route::middleware('auth')->group(function () {
         Route::post('/simpan', [App\Http\Controllers\PencatatanPembayaranTagihanController::class, 'store'])->name('catat-pembayaran-tagihan.store');
     });
 
+    // Daftar Tunggakan Layanan Air — khusus pengelola
+    Route::prefix('daftar-tunggakan')->middleware('role:pengelola')->group(function () {
+        Route::get('/', [App\Http\Controllers\DaftarTunggakanController::class, 'index'])->name('daftar-tunggakan');
+        Route::get('/ekspor', [App\Http\Controllers\DaftarTunggakanController::class, 'export'])->name('daftar-tunggakan.export');
+        Route::post('/kirim-wa', [App\Http\Controllers\DaftarTunggakanController::class, 'sendWhatsapp'])->name('daftar-tunggakan.send-wa');
+        Route::post('/segel', [App\Http\Controllers\DaftarTunggakanController::class, 'issueSeal'])->name('daftar-tunggakan.seal');
+    });
+
     // Transaksi Keuangan — pengelola & admin
     Route::prefix('transaksi-keuangan')->name('transaksi-keuangan.')->middleware('role:pengelola,admin')->group(function () {
         Route::get('/', [App\Http\Controllers\TransaksiKeuanganController::class, 'index'])->name('index');
@@ -154,6 +159,13 @@ Route::middleware('auth')->group(function () {
     Route::prefix('laporan-keuangan')->middleware('role:pengelola,admin,direktur,pemdes')->group(function () {
         Route::get('/laba-rugi', [App\Http\Controllers\LaporanLabaRugiController::class, 'index'])->name('laporan-laba-rugi');
         Route::get('/laba-rugi/export-excel', [App\Http\Controllers\LaporanLabaRugiController::class, 'exportExcel'])->name('laporan-laba-rugi.export-excel');
+    });
+
+    // Ekspor Laporan Keuangan & Operasional (Modul 28) — khusus alur pengelola
+    Route::prefix('ekspor-laporan')->middleware('role:pengelola')->group(function () {
+        Route::get('/', [App\Http\Controllers\EksporLaporanController::class, 'index'])->name('ekspor-laporan');
+        Route::get('/pratinjau', [App\Http\Controllers\EksporLaporanController::class, 'preview'])->name('ekspor-laporan.preview');
+        Route::get('/unduh', [App\Http\Controllers\EksporLaporanController::class, 'download'])->name('ekspor-laporan.download');
     });
 
     // Profil BUMDes — pengelola & admin

@@ -712,7 +712,7 @@
 
     function handleCancel() {
         if (confirm('Batalkan pengisian formulir transaksi ini? Data yang belum disimpan akan hilang.')) {
-            window.location.href = @json(route('transaksi-keuangan.create'));
+            window.location.href = @json(route('transaksi-keuangan.index'));
         }
     }
 

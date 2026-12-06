@@ -28,7 +28,7 @@
                 </p>
             </div>
             <div class="flex flex-wrap items-center justify-center gap-space-sm">
-                <a href="{{ route('catat-meter-tagihan') }}" class="h-11 px-5 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-body-semibold text-body-semibold flex items-center gap-2 transition-all">
+                <a href="{{ route('catat-meter-tagihan', ['kembali' => 'catat-pembayaran-tagihan']) }}" class="h-11 px-5 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-body-semibold text-body-semibold flex items-center gap-2 transition-all">
                     <span class="material-symbols-outlined text-[20px]">add_circle</span>
                     Catat Meter &amp; Terbitkan Tagihan
                 </a>
@@ -74,6 +74,9 @@
         <div class="flex flex-wrap items-center gap-space-sm self-start md:self-auto">
             @if($invoice && $invoiceOptions->count() > 1)
                 <form method="GET" action="{{ route('catat-pembayaran-tagihan') }}" class="flex items-center gap-2">
+                    @if(request()->filled('kembali'))
+                        <input type="hidden" name="kembali" value="{{ request('kembali') }}">
+                    @endif
                     <select name="invoice_no" onchange="this.form.submit()" class="h-11 pl-3.5 pr-8 bg-surface-container-low text-on-surface font-body-semibold text-body-semibold rounded-lg appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all max-w-[280px]">
                         @foreach($invoiceOptions as $option)
                             <option value="{{ $option['invoice_no'] }}" {{ $invoice['invoice_no'] === $option['invoice_no'] ? 'selected' : '' }}>
@@ -84,7 +87,7 @@
                     <span class="material-symbols-outlined text-[20px] text-on-surface-variant">expand_more</span>
                 </form>
             @endif
-            <a class="inline-flex items-center gap-1.5 px-4 h-11 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface-variant hover:text-on-surface text-body-semibold font-body-semibold transition-colors" href="{{ route('daftar-tagihan') }}">
+            <a class="inline-flex items-center gap-1.5 px-4 h-11 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface-variant hover:text-on-surface text-body-semibold font-body-semibold transition-colors" href="{{ $returnUrl ?? route('daftar-tunggakan') }}">
                 <span class="material-symbols-outlined text-[18px]">arrow_back</span>
                 Batal &amp; Kembali
             </a>
@@ -466,7 +469,7 @@
                     <span class="material-symbols-outlined text-[18px]">print</span>
                     Cetak Struk Thermal
                 </button>
-                <button class="h-11 px-4 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-body-semibold text-body-semibold flex items-center justify-center gap-2 transition-colors" onclick="closeSuccessModal()" type="button">
+                <button class="h-11 px-4 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-body-semibold text-body-semibold flex items-center justify-center gap-2 transition-colors" onclick="selesaikanPembayaran()" type="button">
                     <span class="material-symbols-outlined text-[18px]">done_all</span>
                     Selesai &amp; Kembali
                 </button>
@@ -487,6 +490,7 @@
     const previewKembalian = document.getElementById('previewKembalian');
     const modalKembalian = document.getElementById('modalKembalian');
     const successModal = document.getElementById('paymentSuccessModal');
+    const RETURN_URL = @json($returnUrl ?? route('daftar-tunggakan'));
 
     function formatIDR(number) {
         return 'Rp ' + Number(number).toLocaleString('id-ID');
@@ -578,6 +582,11 @@
 
     function closeSuccessModal() {
         successModal.classList.add('hidden');
+    }
+
+    function selesaikanPembayaran() {
+        successModal.classList.add('hidden');
+        window.location.href = RETURN_URL;
     }
 </script>
 @endpush
