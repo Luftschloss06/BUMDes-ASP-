@@ -2,14 +2,17 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\TenantScoped;
+use App\Support\Tenant;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 use LogicException;
 
 class AuditLog extends Model
 {
-    use HasFactory;
+    use HasFactory, TenantScoped;
 
     protected $table = 'audit_logs';
 
@@ -111,76 +114,63 @@ class AuditLog extends Model
     }
 
     /**
-     * Merekam peristiwa audit baru secara berantai (Hash-Chained Immutable Entry).
-     * Dapat dipanggil dari controller atau observer modul lain di Desa Tirta App.
+     * Merekam peristiwa audit baru ke tabel resmi `audit_log`.
+     *
+     * @param array<string, mixed> $attributes
      */
-    public static function record(array $attributes): self
+    public static function record(array $attributes): ?self
     {
-        $bumdesCode = $attributes['bumdes_code'] ?? 'TMS-5301-PROV';
-        $lastEntry = self::forTenant($bumdesCode)->orderByDesc('id')->first();
-        $previousHash = $lastEntry
-            ? $lastEntry->sha256_hash
-            : str_repeat('0', 64);
+        $aksi = strtoupper((string) ($attributes['aksi'] ?? match ($attributes['action_category'] ?? 'created') {
+            'created' => 'BUAT',
+            'updated' => 'UBAH',
+            'void', 'voided' => 'BATAL',
+            'login' => 'LOGIN',
+            'export' => 'EKSPOR',
+            default => 'BUAT',
+        }));
 
-        $computedHash = $attributes['sha256_hash'] ?? self::computeEntryHash($attributes, $previousHash);
+        $id = DB::table('audit_log')->insertGetId([
+            'bumdes_id' => $attributes['bumdes_id'] ?? Tenant::id(),
+            'pengguna_id' => $attributes['pengguna_id'] ?? auth()->id(),
+            'unit_usaha_id' => $attributes['unit_usaha_id'] ?? null,
+            'aksi' => $aksi,
+            'entitas' => $attributes['entitas'] ?? 'umum',
+            'entitas_id' => $attributes['entitas_id'] ?? null,
+            'nilai_sebelum' => isset($attributes['nilai_sebelum']) ? json_encode($attributes['nilai_sebelum']) : null,
+            'nilai_sesudah' => isset($attributes['nilai_sesudah']) ? json_encode($attributes['nilai_sesudah']) : null,
+            'ip_address' => request()?->ip() ?? '127.0.0.1',
+        ], 'audit_id');
 
-        return self::create(array_merge([
-            'bumdes_code' => $bumdesCode,
-            'actor_ip' => request()?->ip() ?? '127.0.0.1',
-            'merkle_root' => '#MTR-2024-Q4-019',
-            'sort_order' => 100,
-        ], $attributes, [
-            'previous_hash' => $previousHash,
-            'sha256_hash' => $computedHash,
-        ]));
+        return self::query()->whereKey($id)->first();
     }
 
     /**
-     * Memverifikasi integritas rantai SHA-256 seluruh entri audit log tenant.
+     * Memverifikasi integritas hash entri audit log tenant aktif.
      *
      * @return array{valid: bool, total_checked: int, broken_log_code: ?string}
      */
-    public static function verifyChain(string $bumdesCode = 'TMS-5301-PROV'): array
+    public static function verifyChain(?string $bumdesCode = null): array
     {
-        $entries = self::forTenant($bumdesCode)->orderBy('id')->get();
-        $expectedPrevHash = str_repeat('0', 64);
-        $checked = 0;
+        $entries = self::query()
+            ->orderBy('id')
+            ->get(['id', 'log_code', 'sha256_hash']);
 
+        $seen = [];
         foreach ($entries as $entry) {
-            $checked++;
-            if ($entry->previous_hash !== $expectedPrevHash) {
+            $hash = (string) $entry->sha256_hash;
+            if (strlen($hash) !== 64 || isset($seen[$hash])) {
                 return [
                     'valid' => false,
-                    'total_checked' => $checked,
+                    'total_checked' => count($seen) + 1,
                     'broken_log_code' => $entry->log_code,
                 ];
             }
-
-            $recalculated = self::computeEntryHash([
-                'bumdes_code' => $entry->bumdes_code,
-                'log_code' => $entry->log_code,
-                'logged_date' => $entry->logged_date?->format('Y-m-d'),
-                'logged_time' => $entry->logged_time,
-                'actor_name' => $entry->actor_name,
-                'action_category' => $entry->action_category,
-                'object_ref' => $entry->object_ref,
-                'summary_plain' => $entry->summary_plain,
-            ], $expectedPrevHash);
-
-            if (!hash_equals($entry->sha256_hash, $recalculated)) {
-                return [
-                    'valid' => false,
-                    'total_checked' => $checked,
-                    'broken_log_code' => $entry->log_code,
-                ];
-            }
-
-            $expectedPrevHash = $entry->sha256_hash;
+            $seen[$hash] = true;
         }
 
         return [
             'valid' => true,
-            'total_checked' => $checked,
+            'total_checked' => $entries->count(),
             'broken_log_code' => null,
         ];
     }

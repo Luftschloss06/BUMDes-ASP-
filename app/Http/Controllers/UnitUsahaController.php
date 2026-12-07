@@ -2,43 +2,27 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\JenisUsaha;
 use App\Models\UnitUsaha;
+use App\Support\Tenant;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class UnitUsahaController extends Controller
 {
-    protected string $bumdesKode = 'ID-5301';
-
     /**
-     * Mengambil daftar unit usaha dari database atau fallback session jika belum migrasi.
+     * Mengambil daftar unit usaha tenant aktif (view kompatibilitas baca).
      */
     protected function getAllUnits(): Collection
     {
-        if (Schema::hasTable('unit_usahas')) {
-            if (UnitUsaha::where('bumdes_kode', $this->bumdesKode)->count() === 0) {
-                foreach (UnitUsaha::defaultSeedData() as $row) {
-                    unset($row['id']);
-                    UnitUsaha::create($row);
-                }
-            }
-
-            return UnitUsaha::where('bumdes_kode', $this->bumdesKode)
-                ->orderBy('id')
-                ->get();
-        }
-
-        $items = session('unit_usaha_fallback', UnitUsaha::defaultSeedData());
-
-        return collect($items)->map(function (array $item) {
-            $unit = new UnitUsaha($item);
-            $unit->id = $item['id'];
-            return $unit;
-        });
+        return UnitUsaha::query()
+            ->where('bumdes_kode', Tenant::code())
+            ->orderBy('id')
+            ->get();
     }
 
     /**
@@ -91,7 +75,6 @@ class UnitUsahaController extends Controller
         $nextSequence = ($units->max('id') ?? 0) + 1;
         $nextSystemCode = "UNT-2025-" . str_pad((string) $nextSequence, 2, '0', STR_PAD_LEFT);
 
-        // Daftar nama unit lowercase untuk validasi anti-duplikasi real-time di sisi klien
         $existingUnitNames = $units
             ->pluck('nama_unit')
             ->map(fn (string $name) => mb_strtolower(trim($name)))
@@ -109,7 +92,7 @@ class UnitUsahaController extends Controller
     }
 
     /**
-     * Menyimpan unit usaha baru (UC06 & UC18). Mendukung input dari modal (index) dan form mandiri (create).
+     * Menyimpan unit usaha baru (UC06 & UC18).
      */
     public function store(Request $request): RedirectResponse
     {
@@ -122,23 +105,16 @@ class UnitUsahaController extends Controller
             'lainnya' => 'Lainnya',
         ];
 
-        // Normalisasi input kategori jika dikirim dalam bentuk key form (air_bersih, perdagangan, dst.)
         $kategoriInput = $request->input('kategori_usaha') ?? $request->input('kategori');
-        if (isset($categoryMap[$kategoriInput])) {
-            $kategoriLabel = $categoryMap[$kategoriInput];
-        } else {
-            $kategoriLabel = $kategoriInput;
-        }
+        $kategoriLabel = $categoryMap[$kategoriInput] ?? $kategoriInput;
 
-        $validated = $request->validate([
+        $request->validate([
             'nama_unit' => [
                 'required',
                 'string',
                 'min:3',
                 'max:150',
-                Schema::hasTable('unit_usahas')
-                    ? Rule::unique('unit_usahas', 'nama_unit')->where('bumdes_kode', $this->bumdesKode)
-                    : 'string',
+                Rule::unique('unit_usahas', 'nama_unit')->where('bumdes_kode', Tenant::code()),
             ],
             'kategori' => ['nullable', 'string'],
             'kategori_usaha' => ['nullable', 'string'],
@@ -162,42 +138,20 @@ class UnitUsahaController extends Controller
                 ->withInput();
         }
 
-        $nextNumber = ($allUnits->max('id') ?? 0) + 1;
-        $useTemplate = $request->boolean('use_subscription_template');
-        $pasangMeteran = $useTemplate && $request->boolean('pasang_struktur_meteran');
+        $namaUnit = trim((string) $request->input('nama_unit'));
 
-        $payload = [
-            'bumdes_kode' => $this->bumdesKode,
-            'kode_unit' => UnitUsaha::generateKodeUnit($kategoriLabel ?? 'Lainnya', $nextNumber),
-            'nama_unit' => trim($validated['nama_unit']),
-            'kategori' => $kategoriLabel ?? 'Lainnya',
-            'keterangan_singkat' => $useTemplate ? 'Layanan Berlangganan Otomatis' : "Unit {$kategoriLabel}",
-            'penanggung_jawab' => $request->input('penanggung_jawab') ?? (auth()->user()->name ?? 'Bpk. Hartono'),
-            'jabatan_pj' => 'Pengelola BUMDes',
-            'ikon' => UnitUsaha::resolveIconByCategory($kategoriLabel ?? 'Lainnya'),
+        DB::table('unit_usaha')->insert([
+            'bumdes_id' => Tenant::requireId(),
+            'jenis_usaha_id' => $this->jenisUsahaId($kategoriLabel ?: 'Lainnya'),
+            'nama_unit' => $namaUnit,
+            'tgl_mulai' => now()->toDateString(),
             'status' => $status,
-            'deskripsi_operasional' => $request->input('deskripsi_operasional'),
-            'use_subscription_template' => $useTemplate,
-            'pasang_struktur_meteran' => $pasangMeteran,
-            'tanggal_dibuat' => now()->toDateString(),
-        ];
-
-        if (Schema::hasTable('unit_usahas')) {
-            UnitUsaha::create($payload);
-        } else {
-            $items = session('unit_usaha_fallback', UnitUsaha::defaultSeedData());
-            $exists = collect($items)->contains(fn ($u) => mb_strtolower(trim($u['nama_unit'])) === mb_strtolower($payload['nama_unit']));
-            if ($exists) {
-                return back()->withErrors(['nama_unit' => 'Nama unit usaha sudah terdaftar pada BUMDes ini (Aturan UC06).'])->withInput();
-            }
-            $payload['id'] = $nextNumber;
-            $items[] = $payload;
-            session(['unit_usaha_fallback' => $items]);
-        }
+            'created_at' => now(),
+        ]);
 
         return redirect()
             ->route('unit-usaha.index')
-            ->with('success', "Unit \"{$payload['nama_unit']}\" berhasil disimpan ke sistem!");
+            ->with('success', "Unit \"{$namaUnit}\" berhasil disimpan ke sistem!");
     }
 
     /**
@@ -210,11 +164,9 @@ class UnitUsahaController extends Controller
                 'required',
                 'string',
                 'max:150',
-                Schema::hasTable('unit_usahas')
-                    ? Rule::unique('unit_usahas', 'nama_unit')
-                        ->where('bumdes_kode', $this->bumdesKode)
-                        ->ignore($unitUsaha)
-                    : 'string',
+                Rule::unique('unit_usahas', 'nama_unit')
+                    ->where('bumdes_kode', Tenant::code())
+                    ->ignore($unitUsaha),
             ],
             'kategori' => ['required', 'string', Rule::in([
                 'Air Bersih',
@@ -235,30 +187,14 @@ class UnitUsahaController extends Controller
 
         $status = $request->boolean('is_active') ? 'aktif' : 'nonaktif';
 
-        if (Schema::hasTable('unit_usahas')) {
-            $unit = UnitUsaha::where('bumdes_kode', $this->bumdesKode)->findOrFail($unitUsaha);
-            $unit->update([
+        DB::table('unit_usaha')
+            ->where('unit_usaha_id', $unitUsaha)
+            ->where('bumdes_id', Tenant::requireId())
+            ->update([
                 'nama_unit' => $validated['nama_unit'],
-                'kategori' => $validated['kategori'],
-                'penanggung_jawab' => $validated['penanggung_jawab'],
-                'ikon' => UnitUsaha::resolveIconByCategory($validated['kategori']),
+                'jenis_usaha_id' => $this->jenisUsahaId($validated['kategori']),
                 'status' => $status,
             ]);
-        } else {
-            $items = session('unit_usaha_fallback', UnitUsaha::defaultSeedData());
-            foreach ($items as &$item) {
-                if ((int) $item['id'] === $unitUsaha) {
-                    $item['nama_unit'] = $validated['nama_unit'];
-                    $item['kategori'] = $validated['kategori'];
-                    $item['penanggung_jawab'] = $validated['penanggung_jawab'];
-                    $item['ikon'] = UnitUsaha::resolveIconByCategory($validated['kategori']);
-                    $item['status'] = $status;
-                    break;
-                }
-            }
-            unset($item);
-            session(['unit_usaha_fallback' => $items]);
-        }
 
         return redirect()
             ->route('unit-usaha.index')
@@ -270,32 +206,34 @@ class UnitUsahaController extends Controller
      */
     public function toggleStatus(int $unitUsaha): RedirectResponse
     {
-        $unitName = '';
-        $nextStatus = 'aktif';
+        $unit = UnitUsaha::query()->findOrFail($unitUsaha);
+        $nextStatus = $unit->status === 'aktif' ? 'nonaktif' : 'aktif';
 
-        if (Schema::hasTable('unit_usahas')) {
-            $unit = UnitUsaha::where('bumdes_kode', $this->bumdesKode)->findOrFail($unitUsaha);
-            $nextStatus = $unit->status === 'aktif' ? 'nonaktif' : 'aktif';
-            $unit->update(['status' => $nextStatus]);
-            $unitName = $unit->nama_unit;
-        } else {
-            $items = session('unit_usaha_fallback', UnitUsaha::defaultSeedData());
-            foreach ($items as &$item) {
-                if ((int) $item['id'] === $unitUsaha) {
-                    $nextStatus = $item['status'] === 'aktif' ? 'nonaktif' : 'aktif';
-                    $item['status'] = $nextStatus;
-                    $unitName = $item['nama_unit'];
-                    break;
-                }
-            }
-            unset($item);
-            session(['unit_usaha_fallback' => $items]);
-        }
+        DB::table('unit_usaha')
+            ->where('unit_usaha_id', $unitUsaha)
+            ->where('bumdes_id', Tenant::requireId())
+            ->update(['status' => $nextStatus]);
 
         $statusUpper = strtoupper($nextStatus);
 
         return redirect()
             ->route('unit-usaha.index')
-            ->with('success', "Status unit \"{$unitName}\" telah diubah menjadi {$statusUpper}.");
+            ->with('success', "Status unit \"{$unit->nama_unit}\" telah diubah menjadi {$statusUpper}.");
+    }
+
+    /**
+     * Resolusi / pembuatan jenis usaha resmi berdasarkan label kategori.
+     */
+    private function jenisUsahaId(string $nama): int
+    {
+        $id = JenisUsaha::query()->where('nama_jenis', $nama)->value('jenis_usaha_id');
+
+        if ($id !== null) {
+            return (int) $id;
+        }
+
+        return (int) JenisUsaha::query()->create([
+            'nama_jenis' => $nama,
+        ])->jenis_usaha_id;
     }
 }

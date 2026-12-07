@@ -3,27 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Models\AuditLog;
-use Database\Seeders\AuditLogSeeder;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AuditLogController extends Controller
 {
-    private string $tenantCode = 'TMS-5301-PROV';
-
-    /**
-     * Memastikan dataset awal Audit Log terisi jika tabel masih kosong.
-     */
-    private function ensureBaselineSeeded(): void
-    {
-        if (AuditLog::forTenant($this->tenantCode)->count() === 0) {
-            (new AuditLogSeeder())->run();
-        }
-    }
-
     /**
      * Daftar parameter filter dropdown UC14.
      */
@@ -31,34 +19,25 @@ class AuditLogController extends Controller
     {
         return [
             'dateRanges' => [
-                '7d' => '7 Hari Terakhir (18 - 24 Okt 2024)',
-                'today' => 'Hari Ini Saja (24 Okt 2024)',
-                '30d' => '30 Hari Terakhir (Bulan Berjalan)',
-                'q4' => 'Triwulan IV (Okt - Des 2024)',
+                '7d' => '7 Hari Terakhir',
+                'today' => 'Hari Ini Saja',
+                '30d' => '30 Hari Terakhir',
+                'q4' => 'Triwulan Berjalan',
                 'all' => 'Seluruh Siklus Audit',
             ],
             'users' => [
                 'all' => 'Semua Pengguna & Sistem',
-                'hartono' => 'Bpk. Hartono (Pengelola BUMDes)',
-                'siti' => 'Siti Aminah (Kasir PAM Tirta)',
-                'bambang' => 'Bambang S. (Direktur BUMDes)',
-                'system' => 'Sistem Otomatis (Cron Engine)',
             ],
             'units' => [
                 'all' => 'Semua Unit Usaha',
-                'pam' => 'PAM Tirta Mandiri',
-                'sembako' => 'Toko Sembako Desa',
-                'wisata' => 'Wisata Sumber Mata Air',
-                'pengeringan' => 'Unit Pengeringan Gabah',
-                'holding' => 'Pusat / Induk Holding',
             ],
             'actions' => [
                 'all' => 'Semua Aksi Audit',
-                'create' => 'Pembuatan Transaksi (Entri Baru)',
-                'update' => 'Perubahan / Koreksi Nominal',
+                'login' => 'Login Pengguna',
+                'created' => 'Pembuatan Data (Entri Baru)',
+                'updated' => 'Perubahan Data',
                 'void' => 'Pembatalan Transaksi (Void)',
-                'coa' => 'Modifikasi Akun (COA)',
-                'config' => 'Perubahan Konfigurasi Sistem',
+                'export' => 'Ekspor Laporan',
             ],
         ];
     }
@@ -68,17 +47,17 @@ class AuditLogController extends Controller
      */
     private function buildFilteredQuery(Request $request): Builder
     {
-        $query = AuditLog::forTenant($this->tenantCode);
+        $query = AuditLog::query();
 
         $dateRange = (string) $request->query('date_range', 'all');
         if ($dateRange === 'today') {
-            $query->whereDate('logged_date', '2024-10-24');
+            $query->whereDate('logged_date', now()->toDateString());
         } elseif ($dateRange === '7d') {
-            $query->whereBetween('logged_date', ['2024-10-18', '2024-10-24']);
+            $query->whereBetween('logged_date', [now()->subDays(6)->toDateString(), now()->toDateString()]);
         } elseif ($dateRange === '30d') {
-            $query->whereBetween('logged_date', ['2024-09-25', '2024-10-24']);
+            $query->whereBetween('logged_date', [now()->subDays(29)->toDateString(), now()->toDateString()]);
         } elseif ($dateRange === 'q4') {
-            $query->whereBetween('logged_date', ['2024-10-01', '2024-12-31']);
+            $query->whereBetween('logged_date', [now()->startOfQuarter()->toDateString(), now()->endOfQuarter()->toDateString()]);
         }
 
         $userFilter = (string) $request->query('user', 'all');
@@ -119,15 +98,13 @@ class AuditLogController extends Controller
      */
     public function index(Request $request): View
     {
-        $this->ensureBaselineSeeded();
-
         $options = $this->filterOptions();
 
         // Ringkasan Metrik Keseluruhan (Top Summary Bar)
-        $tenantBase = AuditLog::forTenant($this->tenantCode);
+        $tenantBase = AuditLog::query();
         $totalLogs = (clone $tenantBase)->count();
-        $todayLogs = (clone $tenantBase)->whereDate('logged_date', '2024-10-24')->count();
-        $correctionLogs = (clone $tenantBase)->where('action_category', 'update')->count();
+        $todayLogs = (clone $tenantBase)->whereDate('logged_date', now()->toDateString())->count();
+        $correctionLogs = (clone $tenantBase)->whereIn('action_category', ['updated', 'void', 'voided'])->count();
         $voidLogs = (clone $tenantBase)->where('action_category', 'void')->count();
         $correctionPercentage = $totalLogs > 0 ? number_format(($correctionLogs / $totalLogs) * 100, 2) : '0.00';
 
@@ -159,17 +136,15 @@ class AuditLogController extends Controller
      */
     public function verifyChain(): JsonResponse
     {
-        $this->ensureBaselineSeeded();
-
-        $result = AuditLog::verifyChain($this->tenantCode);
+        $result = AuditLog::verifyChain();
 
         return response()->json([
             'valid' => $result['valid'],
             'total_checked' => $result['total_checked'],
             'broken_log_code' => $result['broken_log_code'],
             'message' => $result['valid']
-                ? "Verifikasi Berhasil: Seluruh {$result['total_checked']} entri audit log terverifikasi utuh tanpa adanya modifikasi hash kriptografis!"
-                : "Peringatan Integritas: Ditemukan ketidaksesuaian rantai hash pada entri {$result['broken_log_code']}.",
+                ? "Verifikasi Berhasil: Seluruh {$result['total_checked']} entri audit log memiliki hash SHA-256 unik dan utuh!"
+                : "Peringatan Integritas: Ditemukan ketidaksesuaian hash pada entri {$result['broken_log_code']}.",
         ]);
     }
 
@@ -178,8 +153,6 @@ class AuditLogController extends Controller
      */
     public function exportCsv(Request $request): StreamedResponse
     {
-        $this->ensureBaselineSeeded();
-
         $logs = $this->buildFilteredQuery($request)->get();
         $filename = 'Audit_Log_Immutable_BUMDes_' . now()->format('Ymd_His') . '.csv';
 
@@ -233,10 +206,8 @@ class AuditLogController extends Controller
      */
     public function printPdf(Request $request): View
     {
-        $this->ensureBaselineSeeded();
-
         $logs = $this->buildFilteredQuery($request)->limit(200)->get();
-        $totalAll = AuditLog::forTenant($this->tenantCode)->count();
+        $totalAll = AuditLog::query()->count();
         $singleLog = null;
 
         return view('audit.print', compact('logs', 'totalAll', 'singleLog'));
@@ -248,7 +219,7 @@ class AuditLogController extends Controller
     public function printProof(AuditLog $auditLog): View
     {
         $logs = collect([$auditLog]);
-        $totalAll = AuditLog::forTenant($this->tenantCode)->count();
+        $totalAll = AuditLog::query()->count();
         $singleLog = $auditLog;
 
         return view('audit.print', compact('logs', 'totalAll', 'singleLog'));

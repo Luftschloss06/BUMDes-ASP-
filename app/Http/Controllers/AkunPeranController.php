@@ -30,9 +30,9 @@ class AkunPeranController extends Controller
         ];
 
         $distribusi = [
-            'unit' => Pengguna::where('peran', 'pengelola')->count(),
-            'direktur' => Pengguna::where('peran', 'direktur')->count(),
-            'pemdes' => Pengguna::where('peran', 'pemdes')->count(),
+            'unit' => $this->countPeran('PENGELOLA'),
+            'direktur' => $this->countPeran('DIREKTUR'),
+            'pemdes' => $this->countPeran('PEMERINTAH_DESA'),
         ];
 
         return view('akun-peran.index', [
@@ -49,40 +49,36 @@ class AkunPeranController extends Controller
             return back()->withErrors(['kapasitas' => 'Kapasitas tenancy sudah penuh (maks. ' . self::KAPASITAS_TENANCY . ' akun).']);
         }
 
-        // Bersihkan awalan '@' jika pengguna mengetikkannya
+        // Bersihkan awalan '@' jika pengguna mengetikkannya.
         if ($request->filled('username')) {
             $request->merge(['username' => ltrim(trim($request->username), '@')]);
         }
 
         $data = $request->validate([
-            'nama' => ['required', 'string', 'max:120'],
-            'nik' => ['nullable', 'digits:16', 'unique:pengguna,nik'],
-            'username' => ['required', 'regex:/^[a-zA-Z0-9._-]+$/', 'max:60', 'unique:pengguna,username'],
+            'nama' => ['required', 'string', 'max:100'],
+            'nik' => ['nullable', 'digits:16'],
+            'username' => ['required', 'regex:/^[a-zA-Z0-9._-]+$/', 'max:40', 'unique:pengguna,username'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
             'peran' => ['required', Rule::in(array_keys(Pengguna::PERAN))],
-            'jabatan' => ['nullable', 'string', 'max:120'],
             'status' => ['nullable', Rule::in(['aktif', 'nonaktif'])],
         ], [
             'username.regex' => 'Username hanya boleh berisi huruf, angka, titik, garis bawah, atau tanda hubung.',
             'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
         ]);
 
-        $peran = $data['peran'];
+        $peranId = $this->peranId($data['peran']);
 
         Pengguna::create([
-            'nama' => $data['nama'],
-            'nik' => $data['nik'] ?: null,
+            'bumdes_id' => auth()->user()?->bumdes_id,
+            'peran_id' => $peranId,
+            'nama_lengkap' => $data['nama'],
             'username' => $data['username'],
-            'password' => Hash::make($data['password']),
-            'peran' => $peran,
-            'label_peran' => Pengguna::PERAN[$peran],
-            'jabatan' => !empty($data['jabatan']) ? $data['jabatan'] : Pengguna::DEFAULT_JABATAN[$peran],
-            'ikon' => Pengguna::IKON_PERAN[$peran],
+            'email' => $data['username'] . '@desatirta.example.id',
+            'password_hash' => Hash::make($data['password']),
             'status' => $data['status'] ?? 'aktif',
-            'tanggal_dibuat' => now(),
         ]);
 
-        return redirect()->route('akun-peran.index')->with('sukses', 'Pengguna baru berhasil didaftarkan ke tenancy BUMDes Tirta Mandiri.');
+        return redirect()->route('akun-peran.index')->with('sukses', 'Pengguna baru berhasil didaftarkan.');
     }
 
     public function update(Request $request, Pengguna $pengguna)
@@ -92,32 +88,26 @@ class AkunPeranController extends Controller
         }
 
         $data = $request->validate([
-            'nama' => ['required', 'string', 'max:120'],
-            'nik' => ['nullable', 'digits:16', Rule::unique('pengguna', 'nik')->ignore($pengguna->id)],
-            'username' => ['required', 'regex:/^[a-zA-Z0-9._-]+$/', 'max:60', Rule::unique('pengguna', 'username')->ignore($pengguna->id)],
+            'nama' => ['required', 'string', 'max:100'],
+            'nik' => ['nullable', 'digits:16'],
+            'username' => ['required', 'regex:/^[a-zA-Z0-9._-]+$/', 'max:40', Rule::unique('pengguna', 'username')->ignore($pengguna->pengguna_id, 'pengguna_id')],
+            'password' => ['nullable', 'string', 'min:8', 'confirmed'],
             'peran' => ['required', Rule::in(array_keys(Pengguna::PERAN))],
-            'label_peran' => ['nullable', 'string', 'max:120'],
-            'jabatan' => ['nullable', 'string', 'max:120'],
             'status' => ['required', Rule::in(['aktif', 'nonaktif'])],
         ]);
 
-        $peran = $data['peran'];
-        $peranBerubah = $pengguna->peran !== $peran;
-
-        $pengguna->update([
-            'nama' => $data['nama'],
-            'nik' => $data['nik'] ?: null,
+        $payload = [
+            'nama_lengkap' => $data['nama'],
             'username' => $data['username'],
-            'peran' => $peran,
-            'label_peran' => !empty($data['label_peran'])
-                ? $data['label_peran']
-                : ($peranBerubah ? Pengguna::PERAN[$peran] : $pengguna->label_peran),
-            'jabatan' => !empty($data['jabatan'])
-                ? $data['jabatan']
-                : Pengguna::DEFAULT_JABATAN[$peran],
-            'ikon' => $peranBerubah ? Pengguna::IKON_PERAN[$peran] : $pengguna->ikon,
+            'peran_id' => $this->peranId($data['peran']),
             'status' => $data['status'],
-        ]);
+        ];
+
+        if (!empty($data['password'])) {
+            $payload['password_hash'] = Hash::make($data['password']);
+        }
+
+        $pengguna->update($payload);
 
         return redirect()->route('akun-peran.index', $request->only(['q', 'peran', 'status', 'page']))
             ->with('sukses', 'Data & otorisasi pengguna ' . $pengguna->nama . ' berhasil diperbarui.');
@@ -142,33 +132,52 @@ class AkunPeranController extends Controller
 
         return response()->streamDownload(function () use ($rows) {
             $out = fopen('php://output', 'w');
-            fputcsv($out, ['Nama', 'NIK', 'Username', 'Peran', 'Kewenangan', 'Status', 'Tanggal Dibuat']);
+            fputcsv($out, ['Nama', 'Username', 'Email', 'Peran', 'Status', 'Tanggal Dibuat']);
             foreach ($rows as $p) {
                 fputcsv($out, [
                     $p->nama,
-                    $p->nik ?? '-',
                     '@' . $p->username,
+                    $p->email,
                     $p->label_peran,
-                    $p->jabatan,
                     ucfirst($p->status),
-                    $p->tanggal_dibuat->format('Y-m-d'),
+                    optional($p->tanggal_dibuat)->format('Y-m-d'),
                 ]);
             }
             fclose($out);
         }, 'akun-otorisasi-' . now()->format('Ymd') . '.csv', ['Content-Type' => 'text/csv']);
     }
 
+    private function countPeran(string $kodePeran): int
+    {
+        return Pengguna::query()
+            ->whereHas('peran', fn ($q) => $q->where('kode_peran', $kodePeran))
+            ->count();
+    }
+
+    private function peranId(string $slug): int
+    {
+        $kode = Pengguna::KODE_PERAN[$slug] ?? 'PENGELOLA';
+
+        return (int) \App\Models\Peran::query()->where('kode_peran', $kode)->value('peran_id');
+    }
+
     private function query(Request $request)
     {
         return Pengguna::query()
+            ->with('peran')
             ->when($request->filled('q'), function ($b) use ($request) {
                 $s = ltrim(trim($request->q), '@');
-                $b->where(fn ($w) => $w->where('nama', 'like', "%{$s}%")
+                $b->where(fn ($w) => $w->where('nama_lengkap', 'like', "%{$s}%")
                     ->orWhere('username', 'like', "%{$s}%")
-                    ->orWhere('nik', 'like', "%{$s}%"));
+                    ->orWhere('email', 'like', "%{$s}%"));
             })
-            ->when($request->filled('peran'), fn ($b) => $b->where('peran', $request->peran))
+            ->when($request->filled('peran'), function ($b) use ($request) {
+                $kode = Pengguna::KODE_PERAN[$request->peran] ?? null;
+                if ($kode) {
+                    $b->whereHas('peran', fn ($q) => $q->where('kode_peran', $kode));
+                }
+            })
             ->when($request->filled('status'), fn ($b) => $b->where('status', $request->status))
-            ->orderBy('id');
+            ->orderBy('pengguna_id');
     }
 }

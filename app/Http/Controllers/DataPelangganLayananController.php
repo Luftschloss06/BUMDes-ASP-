@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\KategoriPelanggan;
 use App\Models\MasterPelanggan;
+use App\Models\Pelanggan;
 use App\Models\UnitUsaha;
+use App\Support\Tenant;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -14,12 +17,9 @@ use Illuminate\View\View;
 
 class DataPelangganLayananController extends Controller
 {
-    protected string $bumdesKode = 'ID-5301';
-
     public function index(Request $request): View
     {
         $unit = $this->selectedUnit($request);
-        $this->ensureCustomers($unit);
         $search = trim((string) $request->input('q', ''));
         $kategori = (string) $request->input('kategori', '');
         $dusun = (string) $request->input('dusun', '');
@@ -101,7 +101,7 @@ class DataPelangganLayananController extends Controller
         $unit = $this->selectedUnit($request);
         $validated = $request->validate([
             'unit_id' => ['required', 'integer', Rule::in([$unit->id])],
-            'no_pelanggan' => ['required', 'string', 'max:30', 'unique:master_pelanggans,kode_pelanggan'],
+            'no_pelanggan' => ['required', 'string', 'max:25', 'unique:pelanggan,kode_pelanggan'],
             'no_meter' => ['required', 'string', 'max:50'],
             'nama' => ['required', 'string', 'max:120'],
             'nik' => ['nullable', 'digits:16'],
@@ -112,37 +112,21 @@ class DataPelangganLayananController extends Controller
             'alamat' => ['nullable', 'string', 'max:255'],
         ]);
 
-        $duplicateMeter = MasterPelanggan::where('unit_usaha_id', $unit->id)
-            ->where('no_meteran', trim($validated['no_meter']))
-            ->exists();
-        if ($duplicateMeter) {
-            return back()->withErrors(['no_meter' => 'Nomor meter sudah terdaftar pada unit ini.'])->withInput();
-        }
-
-        $category = $this->kategoriOptions()[$validated['kategori']];
         $dusun = $this->dusunOptions()[$validated['dusun']];
-        MasterPelanggan::create([
+        $alamat = trim(implode(', ', array_filter([
+            $validated['alamat'] ?? null,
+            $validated['rt_rw'],
+            $dusun['nama'],
+        ])));
+
+        Pelanggan::create([
+            'bumdes_id' => Tenant::requireId(),
             'unit_usaha_id' => $unit->id,
-            'bumdes_kode' => $this->bumdesKode,
-            'unit_kode' => $this->unitKey($unit),
+            'kategori_pelanggan_id' => $this->kategoriPelangganId($unit, $validated['kategori']),
             'kode_pelanggan' => trim($validated['no_pelanggan']),
-            'no_meteran' => trim($validated['no_meter']),
             'nama_pelanggan' => trim($validated['nama']),
-            'nik' => $validated['nik'] ?? null,
-            'keterangan_identitas' => $validated['nik'] ? 'NIK: ' . $validated['nik'] : null,
-            'inisial' => MasterPelanggan::makeInitials($validated['nama']),
-            'is_institusi_sosial' => $validated['kategori'] === 'F1',
+            'alamat' => $alamat,
             'no_telepon' => trim($validated['kontak']),
-            'alamat_domisili' => trim(implode(', ', array_filter([$validated['alamat'] ?? null, $validated['rt_rw'], $dusun['nama']]))),
-            'rt_rw' => trim($validated['rt_rw']),
-            'dusun_key' => $validated['dusun'],
-            'dusun_nama' => $dusun['nama'],
-            'golongan_kode' => $category['kode'],
-            'golongan_nama' => $category['label'],
-            'tarif_label' => $category['tarif'],
-            'meter_akhir' => 0,
-            'meter_status' => 'Baru',
-            'is_sealed' => false,
             'status' => 'aktif',
         ]);
 
@@ -173,38 +157,37 @@ class DataPelangganLayananController extends Controller
 
     private function serviceUnits(): Collection
     {
-        return UnitUsaha::where('bumdes_kode', $this->bumdesKode)
+        return UnitUsaha::where('bumdes_kode', Tenant::code())
             ->where('status', 'aktif')
             ->where('kategori', 'Air Bersih')
             ->orderBy('id')
             ->get();
     }
 
-    private function ensureCustomers(UnitUsaha $unit): void
+    /**
+     * Memetakan kode kategori UI ke kategori_pelanggan resmi pada unit terkait.
+     */
+    private function kategoriPelangganId(UnitUsaha $unit, string $key): ?int
     {
-        $unitKey = $this->unitKey($unit);
-        $query = MasterPelanggan::where('bumdes_kode', $this->bumdesKode)->where('unit_kode', $unitKey);
-        if ($query->exists()) {
-            MasterPelanggan::where('unit_kode', $unitKey)->whereNull('unit_usaha_id')->update(['unit_usaha_id' => $unit->id]);
-            return;
+        $nama = match ($key) {
+            'R2' => 'Rumah Tangga Warga Desa Lain',
+            'N1' => 'Usaha Kecil',
+            'F1' => 'Fasilitas Umum',
+            default => 'Rumah Tangga Warga Setempat',
+        };
+
+        $id = KategoriPelanggan::query()
+            ->where('unit_usaha_id', $unit->id)
+            ->where('nama_kategori', $nama)
+            ->value('kategori_pelanggan_id');
+
+        if ($id !== null) {
+            return (int) $id;
         }
 
-        if ($unitKey !== 'pam') {
-            return;
-        }
-
-        foreach (MasterPelanggan::defaultSeedData() as $row) {
-            unset($row['id']);
-            $row['unit_usaha_id'] = $unit->id;
-            $row['nik'] = null;
-            $row['rt_rw'] = null;
-            $row['dusun_key'] = null;
-            $row['dusun_nama'] = null;
-            $row['meter_akhir'] = 0;
-            $row['meter_status'] = $row['status'] === 'aktif' ? 'Normal' : 'Terkunci';
-            $row['is_sealed'] = $row['status'] !== 'aktif';
-            MasterPelanggan::create($row);
-        }
+        return KategoriPelanggan::query()
+            ->where('unit_usaha_id', $unit->id)
+            ->value('kategori_pelanggan_id');
     }
 
     private function presentCustomer(MasterPelanggan $customer): array

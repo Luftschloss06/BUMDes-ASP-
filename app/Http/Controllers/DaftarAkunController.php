@@ -4,8 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreDaftarAkunRequest;
 use App\Http\Requests\UpdateDaftarAkunRequest;
+use App\Models\Akun;
 use App\Models\DaftarAkun;
-use Database\Seeders\DaftarAkunSeeder;
+use App\Support\Tenant;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -15,30 +16,16 @@ use ZipArchive;
 
 class DaftarAkunController extends Controller
 {
-    private string $tenantCode = 'TMS-5301-PROV';
-
-    /**
-     * Memastikan dataset baseline SAK-ETAP tersedia saat aplikasi pertama kali diakses.
-     */
-    private function ensureBaselineSeeded(): void
-    {
-        if (DaftarAkun::forTenant($this->tenantCode)->count() === 0) {
-            (new DaftarAkunSeeder())->run();
-        }
-    }
-
     /**
      * Menampilkan halaman Daftar Akun Keuangan (Chart of Accounts).
      */
     public function index(Request $request): View
     {
-        $this->ensureBaselineSeeded();
-
         $activeCategory = (string) $request->query('category', 'ALL');
         $activeStatus = strtoupper((string) $request->query('status', 'SEMUA'));
         $searchQuery = trim((string) $request->query('search', ''));
 
-        $baseTenantQuery = DaftarAkun::forTenant($this->tenantCode);
+        $baseTenantQuery = DaftarAkun::query();
 
         // Statistik metrik utama
         $totalAccounts = (clone $baseTenantQuery)->count();
@@ -58,7 +45,7 @@ class DaftarAkunController extends Controller
         ];
 
         // Query filter tabel
-        $filteredQuery = DaftarAkun::forTenant($this->tenantCode)
+        $filteredQuery = DaftarAkun::query()
             ->orderBy('sort_order')
             ->orderBy('code');
 
@@ -84,7 +71,7 @@ class DaftarAkunController extends Controller
         }
 
         $accounts = $filteredQuery->paginate(7)->withQueryString();
-        $bumdesCode = $this->tenantCode;
+        $bumdesCode = Tenant::code();
 
         return view('akun.index', compact(
             'accounts',
@@ -106,26 +93,21 @@ class DaftarAkunController extends Controller
     public function store(StoreDaftarAkunRequest $request): RedirectResponse
     {
         $validated = $request->validated();
-        $code = $validated['full_code'];
+        $code = preg_replace('/[^0-9]/', '', $validated['full_code']);
+        $category = (int) $validated['category'];
 
-        $akun = DaftarAkun::create([
-            'bumdes_code' => $this->tenantCode,
-            'category' => $validated['category'],
-            'code' => $code,
-            'name' => $validated['name'],
-            'sub_category' => DaftarAkun::defaultSubCategory($validated['category']),
-            'normal_balance' => $validated['normal_balance'],
-            'journal_usage_count' => 0,
-            'status' => $validated['status'],
-            'is_system_locked' => false,
-            'is_kemendesa_compliant' => true,
-            'description' => $validated['description'] ?? null,
-            'sort_order' => ((int) $validated['category']) * 100 + (int) $validated['sub_code'],
+        $akun = Akun::create([
+            'bumdes_id' => Tenant::requireId(),
+            'kategori_akun_id' => $category,
+            'kode_akun' => $code,
+            'nama_akun' => $validated['name'],
+            'akun_kas' => false,
+            'status' => strtolower($validated['status']) === 'aktif' ? 'aktif' : 'nonaktif',
         ]);
 
         return redirect()
             ->route('daftar-akun.index')
-            ->with('toast_message', "Akun {$akun->code} - {$akun->name} berhasil disimpan!");
+            ->with('toast_message', "Akun {$akun->kode_akun} - {$akun->nama_akun} berhasil disimpan!");
     }
 
     /**
@@ -134,26 +116,21 @@ class DaftarAkunController extends Controller
     public function update(UpdateDaftarAkunRequest $request, DaftarAkun $daftarAkun): RedirectResponse
     {
         $validated = $request->validated();
-        $newCode = $daftarAkun->is_system_locked ? $daftarAkun->code : $validated['full_code'];
-        $newCategory = $daftarAkun->is_system_locked ? $daftarAkun->category : $validated['category'];
+        $akun = Akun::query()->findOrFail($daftarAkun->id);
 
-        $status = $daftarAkun->is_system_locked ? 'AKTIF' : $validated['status'];
+        $category = (int) $validated['category'];
+        $kode = preg_replace('/[^0-9]/', '', $validated['full_code']);
 
-        $daftarAkun->update([
-            'category' => $newCategory,
-            'code' => $newCode,
-            'name' => $validated['name'],
-            'sub_category' => $daftarAkun->is_system_locked
-                ? $daftarAkun->sub_category
-                : DaftarAkun::defaultSubCategory($newCategory),
-            'normal_balance' => $validated['normal_balance'],
-            'status' => $status,
-            'description' => $validated['description'] ?? null,
+        $akun->update([
+            'kategori_akun_id' => $category,
+            'kode_akun' => $kode,
+            'nama_akun' => $validated['name'],
+            'status' => strtolower($validated['status']) === 'aktif' ? 'aktif' : 'nonaktif',
         ]);
 
         return redirect()
             ->route('daftar-akun.index', request()->only(['category', 'status', 'search', 'page']))
-            ->with('toast_message', "Akun {$daftarAkun->code} - {$daftarAkun->name} berhasil diperbarui!");
+            ->with('toast_message', "Akun {$akun->kode_akun} - {$akun->nama_akun} berhasil diperbarui!");
     }
 
     /**
@@ -161,18 +138,19 @@ class DaftarAkunController extends Controller
      */
     public function toggleStatus(DaftarAkun $daftarAkun): RedirectResponse
     {
-        if ($daftarAkun->is_system_locked) {
+        if ((bool) $daftarAkun->is_system_locked) {
             return redirect()
                 ->back()
                 ->with('toast_message', "Akun {$daftarAkun->code} terkunci sistem (Akun Standar Inti) dan tidak dapat dinonaktifkan.");
         }
 
-        $nextStatus = $daftarAkun->status === 'AKTIF' ? 'NONAKTIF' : 'AKTIF';
-        $daftarAkun->update(['status' => $nextStatus]);
+        $akun = Akun::query()->findOrFail($daftarAkun->id);
+        $nextStatus = strtoupper((string) $daftarAkun->status) === 'AKTIF' ? 'nonaktif' : 'aktif';
+        $akun->update(['status' => $nextStatus]);
 
-        $message = $nextStatus === 'AKTIF'
-            ? "Akun {$daftarAkun->code} diaktifkan kembali."
-            : "Akun {$daftarAkun->code} dinonaktifkan (Arsip SAK-ETAP).";
+        $message = $nextStatus === 'aktif'
+            ? "Akun {$akun->kode_akun} diaktifkan kembali."
+            : "Akun {$akun->kode_akun} dinonaktifkan (Arsip SAK-ETAP).";
 
         return redirect()
             ->back()
@@ -184,13 +162,11 @@ class DaftarAkunController extends Controller
      */
     public function export(): BinaryFileResponse|StreamedResponse
     {
-        $this->ensureBaselineSeeded();
-
-        $accounts = DaftarAkun::forTenant($this->tenantCode)
+        $accounts = DaftarAkun::query()
             ->orderBy('code')
             ->get();
 
-        $filename = 'COA_SAK_ETAP_' . $this->tenantCode . '_' . now()->format('Ymd') . '.xlsx';
+        $filename = 'COA_SAK_ETAP_' . Tenant::code() . '_' . now()->format('Ymd') . '.xlsx';
 
         if (class_exists(ZipArchive::class)) {
             $tempPath = tempnam(sys_get_temp_dir(), 'coa_xlsx_');

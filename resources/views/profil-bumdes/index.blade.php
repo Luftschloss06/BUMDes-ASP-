@@ -275,11 +275,11 @@
                         </div>
 
                         <div class="flex flex-col space-y-1.5">
-                            <label class="font-label-md text-label-md text-on-surface" for="input-direktur">Nama Lengkap Direktur BUMDes *</label>
+                            <label class="font-label-md text-label-md text-on-surface" for="input-direktur">Nama Lengkap Direktur BUMDes (otomatis dari akun direktur)</label>
                             <input class="h-[46px] px-4 rounded-lg bg-surface-container-lowest text-on-surface font-body-md text-body-md focus:bg-surface-container-low focus:outline-none focus:ring-2 focus:ring-primary/20 shadow-sm @error('direktur_utama') ring-2 ring-error @enderror"
                                    id="input-direktur"
                                    name="direktur_utama"
-                                   required
+                                   readonly
                                    type="text"
                                    value="{{ old('direktur_utama', $profil->direktur_utama) }}"/>
                             @error('direktur_utama')
@@ -302,12 +302,11 @@
                         </div>
 
                         <div class="flex flex-col space-y-1.5">
-                            <label class="font-label-md text-label-md text-on-surface" for="input-kecamatan">Kecamatan *</label>
+                            <label class="font-label-md text-label-md text-on-surface" for="input-kecamatan">Kecamatan (mengikuti data wilayah desa)</label>
                             <input class="h-[46px] px-4 rounded-lg bg-surface-container-lowest text-on-surface font-body-md text-body-md focus:bg-surface-container-low focus:outline-none focus:ring-2 focus:ring-primary/20 shadow-sm @error('kecamatan') ring-2 ring-error @enderror"
                                    id="input-kecamatan"
                                    name="kecamatan"
-                                   oninput="syncLiveKopPreview()"
-                                   required
+                                   readonly
                                    type="text"
                                    value="{{ old('kecamatan', $profil->kecamatan) }}"/>
                             @error('kecamatan')
@@ -343,12 +342,11 @@
                         </div>
 
                         <div class="col-span-1 md:col-span-2 flex flex-col space-y-1.5">
-                            <label class="font-label-md text-label-md text-on-surface" for="input-alamat">Alamat Kantor / Balai BUMDes *</label>
+                            <label class="font-label-md text-label-md text-on-surface" for="input-alamat">Alamat Kantor / Balai BUMDes (otomatis dari data desa)</label>
                             <textarea class="p-4 rounded-lg bg-surface-container-lowest text-on-surface font-body-md text-body-md focus:bg-surface-container-low focus:outline-none focus:ring-2 focus:ring-primary/20 shadow-sm @error('alamat') ring-2 ring-error @enderror"
                                       id="input-alamat"
                                       name="alamat"
-                                      oninput="syncLiveKopPreview()"
-                                      required
+                                      readonly
                                       rows="3">{{ old('alamat', $profil->alamat) }}</textarea>
                             @error('alamat')
                                 <span class="font-caption text-caption text-error">{{ $message }}</span>

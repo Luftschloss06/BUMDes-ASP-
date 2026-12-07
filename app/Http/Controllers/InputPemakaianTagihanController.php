@@ -2,20 +2,18 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\AkunKeuangan;
 use App\Models\MasterData;
 use App\Models\MasterPelanggan;
 use App\Models\TagihanLayanan;
 use App\Models\TemplateLayananConfig;
-use App\Models\TransaksiAuditLog;
-use App\Models\TransaksiJurnal;
-use App\Models\TransaksiKeuangan;
 use App\Models\UnitUsaha;
+use App\Services\TagihanService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
+use Throwable;
 
 class InputPemakaianTagihanController extends Controller
 {
@@ -56,17 +54,17 @@ class InputPemakaianTagihanController extends Controller
         ]);
     }
 
-    public function terbitkan(Request $request)
+    public function terbitkan(Request $request, TagihanService $service)
     {
-        return $this->save($request, 'posted');
+        return $this->save($request, 'posted', $service);
     }
 
-    public function simpanDraf(Request $request)
+    public function simpanDraf(Request $request, TagihanService $service)
     {
-        return $this->save($request, 'draft');
+        return $this->save($request, 'draft', $service);
     }
 
-    private function save(Request $request, string $status)
+    private function save(Request $request, string $status, TagihanService $service)
     {
         $validated = $request->validate([
             'unit_id' => ['required', 'integer', 'exists:unit_usahas,id'],
@@ -92,60 +90,69 @@ class InputPemakaianTagihanController extends Controller
         }
 
         $existing = $this->existingBill($customer, $period['key']);
-        if ($existing?->status === 'posted') {
+        if ($existing && $existing->paid_at) {
+            return $this->errorResponse($request, 'Tagihan periode ini sudah lunas dan tidak dapat dicatat ulang.');
+        }
+        if ($existing) {
             return $this->errorResponse($request, 'Tagihan periode ini sudah terbit dan tidak boleh diubah dari halaman ini.');
         }
 
         $calc = $this->calculate($customer, $meterAwal, $meterAkhir, $unit, $config, $period);
-        $invoice = $existing?->nomor_invoice ?: $this->invoiceNumber($unit, $customer, $period['key'], $config);
 
-        $tagihan = DB::transaction(function () use ($customer, $unit, $period, $meterAwal, $meterAkhir, $calc, $status, $invoice): TagihanLayanan {
-            $tagihan = TagihanLayanan::updateOrCreate(
-                ['master_pelanggan_id' => $customer->id, 'periode' => $period['key']],
-                [
-                    'unit_usaha_id' => $unit->id,
-                    'nomor_invoice' => $invoice,
-                    'meter_awal' => $meterAwal,
-                    'meter_akhir' => $meterAkhir,
-                    'volume' => $calc['volume'],
-                    'blok1_total' => $calc['blok1_total'],
-                    'blok2_total' => $calc['blok2_total'],
-                    'beban_tetap' => $calc['beban_tetap'],
-                    'denda' => $calc['denda'],
-                    'total' => $calc['total'],
-                    'jatuh_tempo' => $period['jatuh_tempo_iso'],
-                    'status' => $status,
-                    'created_by' => auth()->id(),
-                    'posted_at' => $status === 'posted' ? now() : null,
-                ]
-            );
+        // Skema resmi tidak menyimpan draf tagihan: simpan sementara di sesi.
+        if ($status === 'draft') {
+            session(["tagihan_draft.{$customer->id}.{$period['key']}" => [
+                'meter_awal' => $meterAwal,
+                'meter_akhir' => $meterAkhir,
+                'saved_at' => now()->toDateTimeString(),
+            ]]);
 
-            if ($status === 'posted') {
-                $customer->update([
-                    'meter_akhir' => $meterAkhir,
-                    'meter_status' => 'Tercatat ' . $period['nama'],
+            $message = "Draf pencatatan meter {$customer->kode_pelanggan} berhasil disimpan.";
+
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'status' => 'success',
+                    'invoice_number' => null,
+                    'total_formatted' => $calc['total_formatted'],
+                    'status_label' => 'Draf Tersimpan',
+                    'transaksi_nomor' => null,
+                    'message' => $message,
                 ]);
-
-                if (! $tagihan->transaksi_keuangan_id) {
-                    $transaksi = $this->postToLedger($tagihan, $customer, $unit, $period, $calc);
-                    $tagihan->update(['transaksi_keuangan_id' => $transaksi->id]);
-                }
             }
 
-            return $tagihan->fresh();
-        });
+            return redirect()->route('catat-meter-tagihan', [
+                'unit_id' => $unit->id,
+                'customer_id' => $customer->id,
+                'periode' => $period['key'],
+            ])->with('success', $message);
+        }
 
-        $message = $status === 'posted'
-            ? "Invoice {$invoice} terbit, tersimpan, dan tercatat di Buku Kas Besar."
-            : "Draf pencatatan meter {$customer->kode_pelanggan} berhasil disimpan.";
+        try {
+            $periodeId = $service->periodeId((int) $unit->id, $period['key'], $period['jatuh_tempo_iso']);
+            $tagihanId = $service->catatPemakaian(
+                (int) $customer->id,
+                $periodeId,
+                (int) round($meterAwal),
+                (int) round($meterAkhir)
+            );
+        } catch (Throwable $e) {
+            return $this->errorResponse($request, $service->pesanError($e));
+        }
+
+        session()->forget("tagihan_draft.{$customer->id}.{$period['key']}");
+
+        $tagihan = DB::table('tagihan')->where('tagihan_id', $tagihanId)->first();
+        $invoice = $tagihan->nomor_tagihan ?? $this->invoiceNumber($unit, $customer, $period['key'], $config);
+        $total = (float) ($tagihan->jumlah_tagihan ?? $calc['total']);
+        $message = "Invoice {$invoice} terbit, tersimpan, dan tercatat di Buku Kas Besar.";
 
         if ($request->expectsJson()) {
             return response()->json([
                 'status' => 'success',
                 'invoice_number' => $invoice,
-                'total_formatted' => $calc['total_formatted'],
-                'status_label' => $status === 'posted' ? 'Terbit (Posted)' : 'Draf Tersimpan',
-                'transaksi_nomor' => $tagihan->transaksi_keuangan_id ? optional($tagihan->transaksi)->nomor_transaksi : null,
+                'total_formatted' => $this->rupiah($total),
+                'status_label' => 'Terbit (Posted)',
+                'transaksi_nomor' => null,
                 'message' => $message,
             ]);
         }
@@ -155,80 +162,6 @@ class InputPemakaianTagihanController extends Controller
             'customer_id' => $customer->id,
             'periode' => $period['key'],
         ])->with('success', $message);
-    }
-
-    private function postToLedger(TagihanLayanan $tagihan, MasterPelanggan $customer, UnitUsaha $unit, array $period, array $calc): TransaksiKeuangan
-    {
-        $tanggal = now();
-        $sequence = TransaksiKeuangan::whereDate('tanggal_transaksi', $tanggal->toDateString())->count() + 1;
-        $nomorTransaksi = sprintf('TRX-TRT-%s-%03d', $tanggal->format('Ymd'), $sequence);
-        $nomorJurnal = 'JRN-' . $tanggal->format('Ymd') . '-' . str_pad((string) $sequence, 4, '0', STR_PAD_LEFT);
-
-        $pendapatan = AkunKeuangan::where('kode_akun', '4-101')->first()
-            ?: AkunKeuangan::where('jenis_arus', 'in')->orderBy('kode_akun')->firstOrFail();
-
-        $nominal = (float) $tagihan->total;
-        $uraian = 'Tagihan ' . $tagihan->nomor_invoice . ' - ' . $customer->nama_pelanggan . ' (' . $period['nama'] . ', ' . $calc['volume'] . ' m³)';
-
-        $transaksi = TransaksiKeuangan::create([
-            'nomor_transaksi' => $nomorTransaksi,
-            'nomor_jurnal' => $nomorJurnal,
-            'nomor_kuitansi' => 'KWT-' . $tanggal->format('Ymd') . '-' . str_pad((string) $sequence, 4, '0', STR_PAD_LEFT),
-            'tanggal_transaksi' => $tanggal,
-            'unit_usaha_id' => $unit->id,
-            'akun_keuangan_id' => $pendapatan->id,
-            'jenis_arus' => 'in',
-            'metode_pembayaran' => 'Tagihan Layanan',
-            'pelanggan_nama' => $customer->nama_pelanggan,
-            'pelanggan_kode' => $customer->kode_pelanggan,
-            'uraian' => $uraian,
-            'nominal' => $nominal,
-            'pencatat_nama' => auth()->user()?->name ?? 'Pengelola BUMDes',
-            'pencatat_jabatan' => 'Pengelola BUMDes',
-            'pencatat_kode' => 'USR-PGL-' . str_pad((string) (auth()->id() ?? 1), 3, '0', STR_PAD_LEFT),
-            'pencatat_lokasi' => DB::table('bumdes_profiles')->value('nama_desa') ?: 'Desa',
-            'badan_usaha' => DB::table('bumdes_profiles')->value('nama_bumdes') ?: 'BUMDes',
-            'status' => 'success',
-        ]);
-
-        TransaksiJurnal::create([
-            'transaksi_keuangan_id' => $transaksi->id,
-            'urutan' => 1,
-            'posisi' => 'debit',
-            'kode_akun' => '1-101',
-            'nama_akun' => 'Kas di Tangan',
-            'sub_keterangan' => $uraian,
-            'debit' => $nominal,
-            'kredit' => 0,
-        ]);
-
-        TransaksiJurnal::create([
-            'transaksi_keuangan_id' => $transaksi->id,
-            'urutan' => 2,
-            'posisi' => 'kredit',
-            'kode_akun' => $pendapatan->kode_akun,
-            'nama_akun' => $pendapatan->nama_akun_jurnal ?: $pendapatan->nama_akun,
-            'sub_keterangan' => $uraian,
-            'debit' => 0,
-            'kredit' => $nominal,
-        ]);
-
-        TransaksiAuditLog::create([
-            'transaksi_keuangan_id' => $transaksi->id,
-            'aksi' => 'CREATED',
-            'judul' => 'Penerbitan tagihan layanan',
-            'ikon' => 'receipt_long',
-            'warna_badge' => 'primary',
-            'aktor_nama' => $transaksi->pencatat_nama,
-            'aktor_kode' => $transaksi->pencatat_kode,
-            'aktor_peran' => 'Pengelola BUMDes',
-            'catatan' => 'Tagihan ' . $tagihan->nomor_invoice . ' terbit melalui Modul Catat Pemakaian & Tagihan.',
-            'status_label' => 'Terverifikasi',
-            'waktu_kejadian' => now(),
-            'data_baru' => $transaksi->toArray(),
-        ]);
-
-        return $transaksi;
     }
 
     private function calculate(MasterPelanggan $customer, float $meterAwal, float $meterAkhir, UnitUsaha $unit, ?TemplateLayananConfig $config, array $period): array

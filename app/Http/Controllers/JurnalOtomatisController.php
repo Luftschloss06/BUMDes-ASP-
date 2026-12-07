@@ -3,9 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\JurnalOtomatis;
-use Database\Seeders\JurnalOtomatisSeeder;
+use App\Support\Tenant;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -13,44 +14,56 @@ use ZipArchive;
 
 class JurnalOtomatisController extends Controller
 {
-    private string $tenantCode = 'TMS-5301-PROV';
-
     /**
-     * Memastikan dataset Jurnal Otomatis SAK-ETAP tersedia saat pertama kali dibuka.
-     */
-    private function ensureBaselineSeeded(): void
-    {
-        if (JurnalOtomatis::forTenant($this->tenantCode)->count() === 0) {
-            (new JurnalOtomatisSeeder())->run();
-        }
-    }
-
-    /**
-     * Daftar opsi periode laporan yang tersedia.
+     * Daftar opsi periode laporan yang tersedia (diambil dari data riil).
      */
     private function availablePeriods(): array
     {
-        return [
-            '2024-10' => 'Bulan Ini (Oktober 2024)',
-            '2024-09' => 'September 2024',
-            '2024-08' => 'Agustus 2024',
-            'Q3-2024' => 'Kuartal III 2024',
-            'ALL' => 'Semua Periode',
-        ];
+        $periods = JurnalOtomatis::query()
+            ->select('period_code')
+            ->distinct()
+            ->orderByDesc('period_code')
+            ->pluck('period_code')
+            ->filter()
+            ->values();
+
+        $options = [];
+        foreach ($periods as $code) {
+            $label = $code;
+            if (preg_match('/^(\d{4})-(\d{2})$/', (string) $code, $m)) {
+                $label = Carbon::create((int) $m[1], (int) $m[2], 1)->translatedFormat('F Y');
+            }
+            $options[(string) $code] = $label;
+        }
+
+        if ($options === []) {
+            $options[now()->format('Y-m')] = now()->translatedFormat('F Y');
+        }
+
+        $options['ALL'] = 'Semua Periode';
+
+        return $options;
     }
 
     /**
-     * Daftar opsi unit usaha BUMDes.
+     * Daftar opsi unit usaha BUMDes (diambil dari data riil).
      */
     private function availableUnits(): array
     {
-        return [
-            'ALL' => 'Semua Unit Usaha',
-            'Unit PAM Tirta Mandiri' => 'PAM Tirta Sejahtera',
-            'Unit Toko Sembako' => 'Toko Sembako Desa',
-            'Unit Pengolahan Pupuk' => 'Unit Pengolahan Pupuk',
-            'Pariwisata & Outbound' => 'Pariwisata & Outbound',
-        ];
+        $units = JurnalOtomatis::query()
+            ->select('unit_usaha')
+            ->distinct()
+            ->orderBy('unit_usaha')
+            ->pluck('unit_usaha')
+            ->filter()
+            ->values();
+
+        $options = ['ALL' => 'Semua Unit Usaha'];
+        foreach ($units as $unit) {
+            $options[(string) $unit] = (string) $unit;
+        }
+
+        return $options;
     }
 
     /**
@@ -58,11 +71,9 @@ class JurnalOtomatisController extends Controller
      */
     private function scopedBaseQuery(string $period, string $unit): Builder
     {
-        $query = JurnalOtomatis::forTenant($this->tenantCode);
+        $query = JurnalOtomatis::query();
 
-        if ($period === 'Q3-2024') {
-            $query->whereIn('period_code', ['2024-08', '2024-09', '2024-10']);
-        } elseif ($period !== 'ALL') {
+        if ($period !== 'ALL') {
             $query->where('period_code', $period);
         }
 
@@ -78,14 +89,12 @@ class JurnalOtomatisController extends Controller
      */
     public function index(Request $request): View
     {
-        $this->ensureBaselineSeeded();
-
         $periods = $this->availablePeriods();
         $units = $this->availableUnits();
 
-        $activePeriod = (string) $request->query('period', '2024-10');
+        $activePeriod = (string) $request->query('period', array_key_first($periods));
         if (!array_key_exists($activePeriod, $periods)) {
-            $activePeriod = '2024-10';
+            $activePeriod = array_key_first($periods);
         }
 
         $activeUnit = (string) $request->query('unit', 'ALL');
@@ -183,9 +192,7 @@ class JurnalOtomatisController extends Controller
      */
     public function exportXlsx(Request $request): BinaryFileResponse|StreamedResponse
     {
-        $this->ensureBaselineSeeded();
-
-        $activePeriod = (string) $request->query('period', '2024-10');
+        $activePeriod = (string) $request->query('period', 'ALL');
         $activeUnit = (string) $request->query('unit', 'ALL');
         $activeStatus = strtoupper((string) $request->query('status', 'ALL'));
         $searchQuery = trim((string) $request->query('search', ''));
@@ -252,10 +259,8 @@ class JurnalOtomatisController extends Controller
      */
     public function printPdf(Request $request): View
     {
-        $this->ensureBaselineSeeded();
-
         $periods = $this->availablePeriods();
-        $activePeriod = (string) $request->query('period', '2024-10');
+        $activePeriod = (string) $request->query('period', 'ALL');
         $activeUnit = (string) $request->query('unit', 'ALL');
         $activeStatus = strtoupper((string) $request->query('status', 'ALL'));
 

@@ -3,34 +3,27 @@
 namespace App\Http\Controllers;
 
 use App\Models\BumdesProfile;
+use App\Support\Tenant;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class ProfilBumdesController extends Controller
 {
     /**
-     * Mengambil data profil BUMDes dari database atau session/default fallback.
+     * Mengambil data profil BUMDes dari view kompatibilitas baca.
      */
     protected function resolveProfile(): BumdesProfile
     {
-        if (Schema::hasTable('bumdes_profiles')) {
-            $profil = BumdesProfile::first();
-            if ($profil) {
-                return $profil;
-            }
+        $profil = BumdesProfile::query()->first();
 
-            return BumdesProfile::create(BumdesProfile::defaultAttributes());
+        if ($profil) {
+            return $profil;
         }
 
-        // Fallback berbasis session jika migrasi database belum dijalankan
-        $sessionData = session('bumdes_profile_fallback', BumdesProfile::defaultAttributes());
-        $profil = new BumdesProfile($sessionData);
-        $profil->updated_at = now()->setDate(2025, 1, 14)->setTime(8, 30);
-
-        return $profil;
+        return new BumdesProfile(BumdesProfile::defaultAttributes());
     }
 
     /**
@@ -50,46 +43,33 @@ class ProfilBumdesController extends Controller
     {
         $validated = $request->validate([
             'nama_bumdes' => ['required', 'string', 'max:150'],
-            'direktur_utama' => ['required', 'string', 'max:150'],
             'nama_desa' => ['required', 'string', 'max:100'],
-            'kecamatan' => ['required', 'string', 'max:100'],
             'kabupaten' => ['required', 'string', 'max:100'],
             'kontak' => ['nullable', 'string', 'max:100'],
-            'alamat' => ['required', 'string', 'max:500'],
             'logo' => ['nullable', 'file', 'mimes:png,svg,jpg,jpeg', 'max:2048'],
         ], [
             'nama_bumdes.required' => 'Nama resmi BUMDes wajib diisi.',
-            'direktur_utama.required' => 'Nama lengkap Direktur BUMDes wajib diisi.',
             'nama_desa.required' => 'Nama desa induk wajib diisi.',
-            'kecamatan.required' => 'Nama kecamatan wajib diisi.',
             'kabupaten.required' => 'Nama kabupaten/kota wajib diisi.',
-            'alamat.required' => 'Alamat kantor/balai BUMDes wajib diisi.',
             'logo.mimes' => 'Format logo harus berupa PNG, SVG, JPG, atau JPEG.',
             'logo.max' => 'Ukuran berkas logo maksimal 2MB.',
         ]);
 
         $profil = $this->resolveProfile();
 
+        // Logo hanya disimpan sebagai berkas; skema resmi `bumdes` belum memiliki kolom logo.
         if ($request->hasFile('logo')) {
-            if ($profil->logo_path && Storage::disk('public')->exists($profil->logo_path)) {
-                Storage::disk('public')->delete($profil->logo_path);
-            }
-            $validated['logo_path'] = $request->file('logo')->store('bumdes/logo', 'public');
+            $request->file('logo')->store('bumdes/logo', 'public');
         }
 
-        unset($validated['logo']);
-        $validated['updated_by'] = auth()->user()->name ?? 'Pengelola BUMDes';
-
-        if (Schema::hasTable('bumdes_profiles')) {
-            $profil->fill($validated);
-            $profil->save();
-        } else {
-            $merged = array_merge(
-                session('bumdes_profile_fallback', BumdesProfile::defaultAttributes()),
-                $validated
-            );
-            session(['bumdes_profile_fallback' => $merged]);
-        }
+        DB::table('bumdes')
+            ->where('bumdes_id', $profil->id ?: Tenant::requireId())
+            ->update([
+                'nama_bumdes' => $validated['nama_bumdes'],
+                'desa' => $validated['nama_desa'],
+                'kabupaten' => $validated['kabupaten'],
+                'no_telepon' => $validated['kontak'] ?? null,
+            ]);
 
         return redirect()
             ->route('profil-bumdes.index')

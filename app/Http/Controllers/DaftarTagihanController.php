@@ -2,19 +2,17 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\AkunKeuangan;
 use App\Models\DaftarAkun;
 use App\Models\MasterPelanggan;
 use App\Models\TagihanLayanan;
-use App\Models\TransaksiAuditLog;
-use App\Models\TransaksiJurnal;
-use App\Models\TransaksiKeuangan;
 use App\Models\UnitUsaha;
+use App\Services\TagihanService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
+use Throwable;
 
 class DaftarTagihanController extends Controller
 {
@@ -104,7 +102,7 @@ class DaftarTagihanController extends Controller
      * diterbitkan. Agar tidak terjadi pencatatan ganda, pembayaran di modul ini
      * memutakhirkan transaksi yang sama (tanggal & metode) lalu menambah audit log.
      */
-    public function prosesPembayaran(Request $request)
+    public function prosesPembayaran(Request $request, TagihanService $service)
     {
         $validated = $request->validate([
             'invoice_no' => ['required', 'string', 'max:80'],
@@ -126,46 +124,23 @@ class DaftarTagihanController extends Controller
             return $this->errorResponse($request, 'Tagihan ini sudah lunas dan tidak dapat dibayar ulang.', 422);
         }
 
-        $methodLabel = $this->methodLabel($validated['pay_method']);
+        try {
+            $service->catatPembayaran((int) $tagihan->id, now()->toDateString(), $validated['cash_account']);
+        } catch (Throwable $e) {
+            return $this->errorResponse($request, $service->pesanError($e), 422);
+        }
 
-        DB::transaction(function () use ($tagihan, $validated, $methodLabel): void {
-            $tagihan->update([
-                'paid_at' => now(),
-                'paid_amount' => $tagihan->total,
-                'payment_method' => $validated['pay_method'],
-                'payment_account' => $validated['cash_account'],
-                'payment_note' => $validated['notes'] ?? null,
-            ]);
-
-            $transaksi = $tagihan->transaksi;
-
-            if ($transaksi) {
-                // Jangan mengubah nominal/tanggal transaksi yang sudah dibukukan Modul 24.
-                // Pembayaran hanya dicatat sebagai jejak audit pada transaksi terkait.
-                $this->writeAuditLog(
-                    $transaksi,
-                    'UPDATED',
-                    'Pembayaran tagihan layanan',
-                    'payments',
-                    'secondary',
-                    'Pembayaran ' . $tagihan->nomor_invoice . ' via ' . $methodLabel . ' pada ' . now()->format('d M Y H:i') . ' WIB.',
-                    null
-                );
-            } else {
-                $transaksi = $this->createLedgerEntry($tagihan, $methodLabel, $validated['cash_account']);
-                $tagihan->update(['transaksi_keuangan_id' => $transaksi->id]);
-            }
-        });
-
-        $fresh = $tagihan->fresh(['pelanggan', 'unitUsaha']);
+        $fresh = TagihanLayanan::with(['pelanggan', 'unitUsaha'])
+            ->where('nomor_invoice', $validated['invoice_no'])
+            ->firstOrFail();
 
         $payload = [
             'status' => 'success',
-            'message' => 'Pembayaran tagihan ' . $tagihan->nomor_invoice . ' berhasil divalidasi. Status tagihan menjadi Lunas dan jejak pembayaran telah dicatat pada transaksi keuangan terkait.',
+            'message' => 'Pembayaran tagihan ' . $fresh->nomor_invoice . ' berhasil divalidasi. Status tagihan menjadi Lunas dan jurnal kas telah dicatat.',
             'invoice' => $this->present($fresh),
             'summary' => $this->summary(
-                TagihanLayanan::where('unit_usaha_id', $tagihan->unit_usaha_id)
-                    ->where('periode', $tagihan->periode)
+                TagihanLayanan::where('unit_usaha_id', $fresh->unit_usaha_id)
+                    ->where('periode', $fresh->periode)
                     ->where('status', 'posted')
             ),
         ];
@@ -176,8 +151,8 @@ class DaftarTagihanController extends Controller
 
         return redirect()
             ->route('daftar-tagihan', [
-                'unit_id' => $tagihan->unit_usaha_id,
-                'periode' => $tagihan->periode,
+                'unit_id' => $fresh->unit_usaha_id,
+                'periode' => $fresh->periode,
             ])
             ->with('success', $payload['message']);
     }
@@ -422,107 +397,6 @@ class DaftarTagihanController extends Controller
         };
 
         return $label ?? ($nullable ? null : 'Lunas Loket');
-    }
-
-    /**
-     * Cadangan bila tagihan posted belum memiliki transaksi keuangan terkait.
-     */
-    private function createLedgerEntry(TagihanLayanan $tagihan, string $methodLabel, string $cashAccount): TransaksiKeuangan
-    {
-        $tanggal = now();
-        $sequence = TransaksiKeuangan::whereDate('tanggal_transaksi', $tanggal->toDateString())->count() + 1;
-        $nomorTransaksi = sprintf('TRX-TRT-%s-%03d', $tanggal->format('Ymd'), $sequence);
-        $nomorJurnal = 'JRN-' . $tanggal->format('Ymd') . '-' . str_pad((string) $sequence, 4, '0', STR_PAD_LEFT);
-
-        $pendapatan = AkunKeuangan::where('kode_akun', '4-101')->first()
-            ?: AkunKeuangan::where('jenis_arus', 'in')->orderBy('kode_akun')->firstOrFail();
-
-        $customer = $tagihan->pelanggan;
-        $unit = $tagihan->unitUsaha;
-        $nominal = (float) $tagihan->total;
-        $uraian = 'Pembayaran ' . $tagihan->nomor_invoice . ' - ' . ($customer?->nama_pelanggan ?? '-')
-            . ' (' . $methodLabel . ')';
-
-        $transaksi = TransaksiKeuangan::create([
-            'nomor_transaksi' => $nomorTransaksi,
-            'nomor_jurnal' => $nomorJurnal,
-            'nomor_kuitansi' => 'KWT-' . $tanggal->format('Ymd') . '-' . str_pad((string) $sequence, 4, '0', STR_PAD_LEFT),
-            'tanggal_transaksi' => $tanggal,
-            'unit_usaha_id' => $tagihan->unit_usaha_id,
-            'akun_keuangan_id' => $pendapatan->id,
-            'jenis_arus' => 'in',
-            'metode_pembayaran' => $methodLabel,
-            'pelanggan_nama' => $customer?->nama_pelanggan,
-            'pelanggan_kode' => $customer?->kode_pelanggan,
-            'uraian' => $uraian,
-            'nominal' => $nominal,
-            'pencatat_nama' => auth()->user()?->name ?? 'Pengelola BUMDes',
-            'pencatat_jabatan' => 'Pengelola BUMDes',
-            'pencatat_kode' => 'USR-PGL-' . str_pad((string) (auth()->id() ?? 1), 3, '0', STR_PAD_LEFT),
-            'pencatat_lokasi' => DB::table('bumdes_profiles')->value('nama_desa') ?: 'Desa',
-            'badan_usaha' => DB::table('bumdes_profiles')->value('nama_bumdes') ?: 'BUMDes',
-            'status' => 'success',
-        ]);
-
-        TransaksiJurnal::create([
-            'transaksi_keuangan_id' => $transaksi->id,
-            'urutan' => 1,
-            'posisi' => 'debit',
-            'kode_akun' => $cashAccount ?: '1-101',
-            'nama_akun' => 'Kas di Tangan',
-            'sub_keterangan' => $uraian,
-            'debit' => $nominal,
-            'kredit' => 0,
-        ]);
-
-        TransaksiJurnal::create([
-            'transaksi_keuangan_id' => $transaksi->id,
-            'urutan' => 2,
-            'posisi' => 'kredit',
-            'kode_akun' => $pendapatan->kode_akun,
-            'nama_akun' => $pendapatan->nama_akun_jurnal ?: $pendapatan->nama_akun,
-            'sub_keterangan' => $uraian,
-            'debit' => 0,
-            'kredit' => $nominal,
-        ]);
-
-        $this->writeAuditLog(
-            $transaksi,
-            'CREATED',
-            'Pembayaran tagihan layanan',
-            'payments',
-            'primary',
-            'Tagihan ' . $tagihan->nomor_invoice . ' dibayar melalui ' . $methodLabel . '.',
-            null
-        );
-
-        return $transaksi;
-    }
-
-    private function writeAuditLog(
-        TransaksiKeuangan $transaksi,
-        string $aksi,
-        string $judul,
-        string $ikon,
-        string $warna,
-        string $catatan,
-        ?array $oldState
-    ): void {
-        TransaksiAuditLog::create([
-            'transaksi_keuangan_id' => $transaksi->id,
-            'aksi' => $aksi,
-            'judul' => $judul,
-            'ikon' => $ikon,
-            'warna_badge' => $warna,
-            'aktor_nama' => auth()->user()?->name ?? 'Pengelola BUMDes',
-            'aktor_kode' => 'USR-PGL-' . str_pad((string) (auth()->id() ?? 1), 3, '0', STR_PAD_LEFT),
-            'aktor_peran' => 'Pengelola BUMDes',
-            'catatan' => $catatan,
-            'status_label' => 'Terverifikasi',
-            'waktu_kejadian' => now(),
-            'data_lama' => $oldState,
-            'data_baru' => $transaksi->fresh()?->toArray(),
-        ]);
     }
 
     private function errorResponse(Request $request, string $message, int $statusCode = 422)

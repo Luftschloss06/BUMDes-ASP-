@@ -2,21 +2,25 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\KategoriPelanggan;
 use App\Models\MasterLayanan;
 use App\Models\MasterPelanggan;
 use App\Models\MasterProduk;
+use App\Models\Pelanggan;
+use App\Models\ProdukLayanan;
+use App\Models\UnitUsaha;
+use App\Support\Tenant;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class DataMasterController extends Controller
 {
-    protected string $bumdesKode = 'ID-5301';
-
     /**
      * Daftar unit usaha tersedia untuk pemilih konteks ruang data.
      */
@@ -35,30 +39,10 @@ class DataMasterController extends Controller
      */
     protected function getPelanggans(string $unitKode): Collection
     {
-        if (Schema::hasTable('master_pelanggans')) {
-            if (MasterPelanggan::where('bumdes_kode', $this->bumdesKode)->where('unit_kode', 'pam')->count() === 0) {
-                foreach (MasterPelanggan::defaultSeedData() as $row) {
-                    unset($row['id']);
-                    MasterPelanggan::create($row);
-                }
-            }
-
-            return MasterPelanggan::where('bumdes_kode', $this->bumdesKode)
-                ->where('unit_kode', $unitKode)
-                ->orderBy('id')
-                ->get();
-        }
-
-        $items = session('data_master_pelanggans_fallback', MasterPelanggan::defaultSeedData());
-
-        return collect($items)
+        return MasterPelanggan::where('bumdes_kode', Tenant::code())
             ->where('unit_kode', $unitKode)
-            ->values()
-            ->map(function (array $item) {
-                $model = new MasterPelanggan($item);
-                $model->id = $item['id'];
-                return $model;
-            });
+            ->orderBy('id')
+            ->get();
     }
 
     /**
@@ -66,30 +50,10 @@ class DataMasterController extends Controller
      */
     protected function getProduks(string $unitKode): Collection
     {
-        if (Schema::hasTable('master_produks')) {
-            if (MasterProduk::where('bumdes_kode', $this->bumdesKode)->where('unit_kode', 'pam')->count() === 0) {
-                foreach (MasterProduk::defaultSeedData() as $row) {
-                    unset($row['id']);
-                    MasterProduk::create($row);
-                }
-            }
-
-            return MasterProduk::where('bumdes_kode', $this->bumdesKode)
-                ->where('unit_kode', $unitKode)
-                ->orderBy('id')
-                ->get();
-        }
-
-        $items = session('data_master_produks_fallback', MasterProduk::defaultSeedData());
-
-        return collect($items)
+        return MasterProduk::where('bumdes_kode', Tenant::code())
             ->where('unit_kode', $unitKode)
-            ->values()
-            ->map(function (array $item) {
-                $model = new MasterProduk($item);
-                $model->id = $item['id'];
-                return $model;
-            });
+            ->orderBy('id')
+            ->get();
     }
 
     /**
@@ -97,30 +61,10 @@ class DataMasterController extends Controller
      */
     protected function getLayanans(string $unitKode): Collection
     {
-        if (Schema::hasTable('master_layanans')) {
-            if (MasterLayanan::where('bumdes_kode', $this->bumdesKode)->where('unit_kode', 'pam')->count() === 0) {
-                foreach (MasterLayanan::defaultSeedData() as $row) {
-                    unset($row['id']);
-                    MasterLayanan::create($row);
-                }
-            }
-
-            return MasterLayanan::where('bumdes_kode', $this->bumdesKode)
-                ->where('unit_kode', $unitKode)
-                ->orderBy('id')
-                ->get();
-        }
-
-        $items = session('data_master_layanans_fallback', MasterLayanan::defaultSeedData());
-
-        return collect($items)
+        return MasterLayanan::where('bumdes_kode', Tenant::code())
             ->where('unit_kode', $unitKode)
-            ->values()
-            ->map(function (array $item) {
-                $model = new MasterLayanan($item);
-                $model->id = $item['id'];
-                return $model;
-            });
+            ->orderBy('id')
+            ->get();
     }
 
     /**
@@ -211,40 +155,29 @@ class DataMasterController extends Controller
         ]);
 
         $unitKode = $validated['unit_kode'];
-        $pelanggans = $this->getPelanggans($unitKode);
-        $nextId = ($pelanggans->max('id') ?? 0) + 1;
-        $kodePelanggan = 'CUST-TRT-' . str_pad((string) $nextId, 3, '0', STR_PAD_LEFT);
+        $unitId = $this->unitIdFor($unitKode);
         $golongan = $golonganMap[$validated['golongan_tarif']];
+        $bumdesId = Tenant::requireId();
 
-        $payload = [
-            'bumdes_kode' => $this->bumdesKode,
-            'unit_kode' => $unitKode,
+        $nextId = (int) Pelanggan::query()->where('bumdes_id', $bumdesId)->max('pelanggan_id') + 1;
+        $kodePelanggan = 'CUST-TRT-' . str_pad((string) $nextId, 3, '0', STR_PAD_LEFT);
+
+        $namaPelanggan = trim($validated['nama_pelanggan']);
+
+        Pelanggan::create([
+            'bumdes_id' => $bumdesId,
+            'unit_usaha_id' => $unitId,
+            'kategori_pelanggan_id' => $this->kategoriPelangganIdFor($unitId, $golongan['kode']),
             'kode_pelanggan' => $kodePelanggan,
-            'no_meteran' => trim($validated['no_meteran']),
-            'nama_pelanggan' => trim($validated['nama_pelanggan']),
-            'keterangan_identitas' => $validated['keterangan_identitas'] ?: 'Pelanggan Baru Terdaftar',
-            'inisial' => MasterPelanggan::makeInitials($validated['nama_pelanggan']),
-            'is_institusi_sosial' => $golongan['kode'] === 'sosial',
+            'nama_pelanggan' => $namaPelanggan,
+            'alamat' => trim($validated['alamat_domisili']),
             'no_telepon' => trim($validated['no_telepon']),
-            'alamat_domisili' => trim($validated['alamat_domisili']),
-            'golongan_kode' => $golongan['kode'],
-            'golongan_nama' => $golongan['nama'],
-            'tarif_label' => $golongan['tarif'],
             'status' => 'aktif',
-        ];
-
-        if (Schema::hasTable('master_pelanggans')) {
-            MasterPelanggan::create($payload);
-        } else {
-            $items = session('data_master_pelanggans_fallback', MasterPelanggan::defaultSeedData());
-            $payload['id'] = (collect($items)->max('id') ?? 0) + 1;
-            $items[] = $payload;
-            session(['data_master_pelanggans_fallback' => $items]);
-        }
+        ]);
 
         return redirect()
             ->route('data-master.index', ['unit' => $unitKode, 'tab' => 'pelanggan'])
-            ->with('success', "Pelanggan {$payload['nama_pelanggan']} ({$kodePelanggan}) berhasil didaftarkan dan disinkronkan!");
+            ->with('success', "Pelanggan {$namaPelanggan} ({$kodePelanggan}) berhasil didaftarkan dan disinkronkan!");
     }
 
     /**
@@ -257,7 +190,7 @@ class DataMasterController extends Controller
         $validated = $request->validate([
             'unit_kode' => ['required', 'string'],
             'no_meteran' => ['required', 'string', 'max:50'],
-            'nama_pelanggan' => ['required', 'string', 'max:120'],
+            'nama_pelanggan' => ['required', 'string', 'max:100'],
             'keterangan_identitas' => ['nullable', 'string', 'max:120'],
             'no_telepon' => ['required', 'string', 'max:30'],
             'golongan_tarif' => ['required', 'string', Rule::in(array_keys($golonganMap))],
@@ -267,39 +200,16 @@ class DataMasterController extends Controller
         $unitKode = $validated['unit_kode'];
         $golongan = $golonganMap[$validated['golongan_tarif']];
 
-        if (Schema::hasTable('master_pelanggans')) {
-            $pelanggan = MasterPelanggan::findOrFail($id);
-            $pelanggan->update([
-                'no_meteran' => trim($validated['no_meteran']),
-                'nama_pelanggan' => trim($validated['nama_pelanggan']),
-                'keterangan_identitas' => $validated['keterangan_identitas'] ?: $pelanggan->keterangan_identitas,
-                'inisial' => MasterPelanggan::makeInitials($validated['nama_pelanggan']),
-                'is_institusi_sosial' => $golongan['kode'] === 'sosial',
-                'no_telepon' => trim($validated['no_telepon']),
-                'alamat_domisili' => trim($validated['alamat_domisili']),
-                'golongan_kode' => $golongan['kode'],
-                'golongan_nama' => $golongan['nama'],
-                'tarif_label' => $golongan['tarif'],
-            ]);
-        } else {
-            $items = session('data_master_pelanggans_fallback', MasterPelanggan::defaultSeedData());
-            foreach ($items as &$item) {
-                if ((int) $item['id'] === $id) {
-                    $item['no_meteran'] = trim($validated['no_meteran']);
-                    $item['nama_pelanggan'] = trim($validated['nama_pelanggan']);
-                    $item['keterangan_identitas'] = $validated['keterangan_identitas'] ?: $item['keterangan_identitas'];
-                    $item['inisial'] = MasterPelanggan::makeInitials($validated['nama_pelanggan']);
-                    $item['is_institusi_sosial'] = $golongan['kode'] === 'sosial';
-                    $item['no_telepon'] = trim($validated['no_telepon']);
-                    $item['alamat_domisili'] = trim($validated['alamat_domisili']);
-                    $item['golongan_kode'] = $golongan['kode'];
-                    $item['golongan_nama'] = $golongan['nama'];
-                    $item['tarif_label'] = $golongan['tarif'];
-                }
-            }
-            unset($item);
-            session(['data_master_pelanggans_fallback' => $items]);
-        }
+        $pelanggan = Pelanggan::query()
+            ->where('bumdes_id', Tenant::requireId())
+            ->findOrFail($id);
+
+        $pelanggan->update([
+            'nama_pelanggan' => trim($validated['nama_pelanggan']),
+            'alamat' => trim($validated['alamat_domisili']),
+            'no_telepon' => trim($validated['no_telepon']),
+            'kategori_pelanggan_id' => $this->kategoriPelangganIdFor($pelanggan->unit_usaha_id, $golongan['kode']),
+        ]);
 
         return redirect()
             ->route('data-master.index', ['unit' => $unitKode, 'tab' => 'pelanggan'])
@@ -312,31 +222,17 @@ class DataMasterController extends Controller
     public function togglePelangganStatus(Request $request, int $id): RedirectResponse
     {
         $unitKode = $request->input('unit_kode', 'pam');
-        $nama = 'Pelanggan';
-        $newStatusLabel = 'Aktif';
 
-        if (Schema::hasTable('master_pelanggans')) {
-            $pelanggan = MasterPelanggan::findOrFail($id);
-            $newStatus = $pelanggan->status === 'aktif' ? 'nonaktif' : 'aktif';
-            $pelanggan->update(['status' => $newStatus]);
-            $nama = $pelanggan->nama_pelanggan;
-            $newStatusLabel = ucfirst($newStatus);
-        } else {
-            $items = session('data_master_pelanggans_fallback', MasterPelanggan::defaultSeedData());
-            foreach ($items as &$item) {
-                if ((int) $item['id'] === $id) {
-                    $item['status'] = $item['status'] === 'aktif' ? 'nonaktif' : 'aktif';
-                    $nama = $item['nama_pelanggan'];
-                    $newStatusLabel = ucfirst($item['status']);
-                }
-            }
-            unset($item);
-            session(['data_master_pelanggans_fallback' => $items]);
-        }
+        $pelanggan = Pelanggan::query()
+            ->where('bumdes_id', Tenant::requireId())
+            ->findOrFail($id);
+
+        $newStatus = $pelanggan->status === 'aktif' ? 'nonaktif' : 'aktif';
+        $pelanggan->update(['status' => $newStatus]);
 
         return redirect()
             ->route('data-master.index', ['unit' => $unitKode, 'tab' => 'pelanggan'])
-            ->with('success', "Status {$nama} berhasil diubah menjadi {$newStatusLabel}. Perubahan ini tercatat di audit log BUMDes.");
+            ->with('success', "Status {$pelanggan->nama_pelanggan} berhasil diubah menjadi " . ucfirst($newStatus) . ". Perubahan ini tercatat di audit log BUMDes.");
     }
 
     /**
@@ -346,7 +242,7 @@ class DataMasterController extends Controller
     {
         $validated = $request->validate([
             'unit_kode' => ['required', 'string'],
-            'nama_produk' => ['required', 'string', 'max:150'],
+            'nama_produk' => ['required', 'string', 'max:120'],
             'spesifikasi' => ['nullable', 'string', 'max:150'],
             'kategori_komoditas' => ['required', 'string', 'max:100'],
             'harga_satuan' => ['required', 'integer', 'min:0'],
@@ -355,35 +251,24 @@ class DataMasterController extends Controller
         ]);
 
         $unitKode = $validated['unit_kode'];
-        $produks = $this->getProduks($unitKode);
-        $nextId = ($produks->max('id') ?? 0) + 1;
+        $bumdesId = Tenant::requireId();
+        $nextId = (int) ProdukLayanan::query()->where('bumdes_id', $bumdesId)->max('produk_id') + 1;
         $kodeProduk = 'PRD-PAM-' . str_pad((string) $nextId, 3, '0', STR_PAD_LEFT);
 
-        $payload = [
-            'bumdes_kode' => $this->bumdesKode,
-            'unit_kode' => $unitKode,
+        ProdukLayanan::create([
+            'bumdes_id' => $bumdesId,
+            'unit_usaha_id' => $this->unitIdFor($unitKode),
             'kode_produk' => $kodeProduk,
             'nama_produk' => trim($validated['nama_produk']),
-            'spesifikasi' => $validated['spesifikasi'] ?: 'Standar Operasional BUMDes',
-            'kategori_komoditas' => trim($validated['kategori_komoditas']),
-            'harga_satuan' => (int) $validated['harga_satuan'],
-            'stok_gudang' => (int) $validated['stok_gudang'],
+            'jenis' => 'barang',
             'satuan' => trim($validated['satuan']),
+            'harga_standar' => (int) $validated['harga_satuan'],
             'status' => 'aktif',
-        ];
-
-        if (Schema::hasTable('master_produks')) {
-            MasterProduk::create($payload);
-        } else {
-            $items = session('data_master_produks_fallback', MasterProduk::defaultSeedData());
-            $payload['id'] = (collect($items)->max('id') ?? 0) + 1;
-            $items[] = $payload;
-            session(['data_master_produks_fallback' => $items]);
-        }
+        ]);
 
         return redirect()
             ->route('data-master.index', ['unit' => $unitKode, 'tab' => 'produk'])
-            ->with('success', "Komoditas produk {$payload['nama_produk']} ({$kodeProduk}) berhasil ditambahkan.");
+            ->with('success', "Komoditas produk {$validated['nama_produk']} ({$kodeProduk}) berhasil ditambahkan.");
     }
 
     /**
@@ -393,7 +278,7 @@ class DataMasterController extends Controller
     {
         $validated = $request->validate([
             'unit_kode' => ['required', 'string'],
-            'nama_produk' => ['required', 'string', 'max:150'],
+            'nama_produk' => ['required', 'string', 'max:120'],
             'spesifikasi' => ['nullable', 'string', 'max:150'],
             'kategori_komoditas' => ['required', 'string', 'max:100'],
             'harga_satuan' => ['required', 'integer', 'min:0'],
@@ -403,19 +288,16 @@ class DataMasterController extends Controller
 
         $unitKode = $validated['unit_kode'];
 
-        if (Schema::hasTable('master_produks')) {
-            $produk = MasterProduk::findOrFail($id);
-            $produk->update($validated);
-        } else {
-            $items = session('data_master_produks_fallback', MasterProduk::defaultSeedData());
-            foreach ($items as &$item) {
-                if ((int) $item['id'] === $id) {
-                    $item = array_merge($item, $validated);
-                }
-            }
-            unset($item);
-            session(['data_master_produks_fallback' => $items]);
-        }
+        $produk = ProdukLayanan::query()
+            ->where('bumdes_id', Tenant::requireId())
+            ->where('jenis', 'barang')
+            ->findOrFail($id);
+
+        $produk->update([
+            'nama_produk' => trim($validated['nama_produk']),
+            'satuan' => trim($validated['satuan']),
+            'harga_standar' => (int) $validated['harga_satuan'],
+        ]);
 
         return redirect()
             ->route('data-master.index', ['unit' => $unitKode, 'tab' => 'produk'])
@@ -429,40 +311,31 @@ class DataMasterController extends Controller
     {
         $validated = $request->validate([
             'unit_kode' => ['required', 'string'],
-            'nama_layanan' => ['required', 'string', 'max:150'],
+            'nama_layanan' => ['required', 'string', 'max:120'],
             'deskripsi_tarif' => ['nullable', 'string', 'max:200'],
             'skema_tarif' => ['required', 'string', 'max:100'],
             'biaya_administrasi' => ['required', 'string', 'max:100'],
         ]);
 
         $unitKode = $validated['unit_kode'];
-        $layanans = $this->getLayanans($unitKode);
-        $nextId = ($layanans->max('id') ?? 0) + 1;
+        $bumdesId = Tenant::requireId();
+        $nextId = (int) ProdukLayanan::query()->where('bumdes_id', $bumdesId)->max('produk_id') + 1;
         $kodeLayanan = 'SRV-PAM-' . str_pad((string) $nextId, 2, '0', STR_PAD_LEFT);
 
-        $payload = [
-            'bumdes_kode' => $this->bumdesKode,
-            'unit_kode' => $unitKode,
-            'kode_layanan' => $kodeLayanan,
-            'nama_layanan' => trim($validated['nama_layanan']),
-            'deskripsi_tarif' => $validated['deskripsi_tarif'] ?: 'Layanan resmi unit usaha BUMDes',
-            'skema_tarif' => trim($validated['skema_tarif']),
-            'biaya_administrasi' => trim($validated['biaya_administrasi']),
+        ProdukLayanan::create([
+            'bumdes_id' => $bumdesId,
+            'unit_usaha_id' => $this->unitIdFor($unitKode),
+            'kode_produk' => $kodeLayanan,
+            'nama_produk' => trim($validated['nama_layanan']),
+            'jenis' => 'jasa',
+            'satuan' => 'unit',
+            'harga_standar' => (int) preg_replace('/[^0-9]/', '', (string) $validated['skema_tarif']),
             'status' => 'aktif',
-        ];
-
-        if (Schema::hasTable('master_layanans')) {
-            MasterLayanan::create($payload);
-        } else {
-            $items = session('data_master_layanans_fallback', MasterLayanan::defaultSeedData());
-            $payload['id'] = (collect($items)->max('id') ?? 0) + 1;
-            $items[] = $payload;
-            session(['data_master_layanans_fallback' => $items]);
-        }
+        ]);
 
         return redirect()
             ->route('data-master.index', ['unit' => $unitKode, 'tab' => 'layanan'])
-            ->with('success', "Layanan {$payload['nama_layanan']} ({$kodeLayanan}) berhasil ditambahkan ke katalog.");
+            ->with('success', "Layanan {$validated['nama_layanan']} ({$kodeLayanan}) berhasil ditambahkan ke katalog.");
     }
 
     /**
@@ -472,7 +345,7 @@ class DataMasterController extends Controller
     {
         $validated = $request->validate([
             'unit_kode' => ['required', 'string'],
-            'nama_layanan' => ['required', 'string', 'max:150'],
+            'nama_layanan' => ['required', 'string', 'max:120'],
             'deskripsi_tarif' => ['nullable', 'string', 'max:200'],
             'skema_tarif' => ['required', 'string', 'max:100'],
             'biaya_administrasi' => ['required', 'string', 'max:100'],
@@ -480,23 +353,72 @@ class DataMasterController extends Controller
 
         $unitKode = $validated['unit_kode'];
 
-        if (Schema::hasTable('master_layanans')) {
-            $layanan = MasterLayanan::findOrFail($id);
-            $layanan->update($validated);
-        } else {
-            $items = session('data_master_layanans_fallback', MasterLayanan::defaultSeedData());
-            foreach ($items as &$item) {
-                if ((int) $item['id'] === $id) {
-                    $item = array_merge($item, $validated);
-                }
-            }
-            unset($item);
-            session(['data_master_layanans_fallback' => $items]);
-        }
+        $layanan = ProdukLayanan::query()
+            ->where('bumdes_id', Tenant::requireId())
+            ->where('jenis', 'jasa')
+            ->findOrFail($id);
+
+        $layanan->update([
+            'nama_produk' => trim($validated['nama_layanan']),
+            'harga_standar' => (int) preg_replace('/[^0-9]/', '', (string) $validated['skema_tarif']),
+        ]);
 
         return redirect()
             ->route('data-master.index', ['unit' => $unitKode, 'tab' => 'layanan'])
             ->with('success', "Data layanan {$validated['nama_layanan']} berhasil diperbarui.");
+    }
+
+    /**
+     * Resolusi unit usaha resmi dari kode tab kontekstual modul.
+     */
+    private function unitIdFor(string $unitKode): int
+    {
+        $bumdesId = Tenant::requireId();
+
+        $kategori = match ($unitKode) {
+            'sembako' => 'Perdagangan',
+            'wisata' => 'Pariwisata',
+            'traktor' => 'Penyewaan',
+            'pam' => 'Air Bersih',
+            default => null,
+        };
+
+        $query = UnitUsaha::query()->where('bumdes_kode', Tenant::code());
+
+        if ($kategori !== null) {
+            $query->where('kategori', $kategori);
+        }
+
+        $id = $query->value('id');
+
+        if ($id !== null) {
+            return (int) $id;
+        }
+
+        return (int) DB::table('unit_usaha')
+            ->where('bumdes_id', $bumdesId)
+            ->value('unit_usaha_id');
+    }
+
+    /**
+     * Pemetaan golongan tarif UI ke kategori pelanggan resmi pada unit.
+     */
+    private function kategoriPelangganIdFor(int $unitId, string $golonganKode): ?int
+    {
+        $nama = match ($golonganKode) {
+            'niaga' => 'Usaha Kecil',
+            'sosial' => 'Fasilitas Umum',
+            default => 'Rumah Tangga Warga Setempat',
+        };
+
+        $id = KategoriPelanggan::query()
+            ->where('unit_usaha_id', $unitId)
+            ->where('nama_kategori', $nama)
+            ->value('kategori_pelanggan_id');
+
+        return $id !== null
+            ? (int) $id
+            : KategoriPelanggan::query()->where('unit_usaha_id', $unitId)->value('kategori_pelanggan_id');
     }
 
     /**

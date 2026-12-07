@@ -42,9 +42,6 @@
                     @endforeach
                 </select>
             </label>
-            <label class="block text-sm">Metode Pembayaran
-                <input name="metode_pembayaran" value="{{ old('metode_pembayaran', $transaksi->metode_pembayaran) }}" required class="mt-1 w-full rounded-lg border p-2">
-            </label>
             <label class="block text-sm">Nominal
                 <input type="number" name="nominal" min="100" value="{{ old('nominal', $transaksi->nominal) }}" required class="mt-1 w-full rounded-lg border p-2">
             </label>

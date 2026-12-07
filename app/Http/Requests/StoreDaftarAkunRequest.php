@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests;
 
-use App\Models\DaftarAkun;
+use App\Support\Tenant;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -21,20 +21,21 @@ class StoreDaftarAkunRequest extends FormRequest
         $this->merge([
             'category' => $category,
             'sub_code' => $subCode,
-            'full_code' => "{$category}-{$subCode}",
+            // Skema resmi menyimpan kode akun tanpa tanda hubung, mis. 1101.
+            'full_code' => $category . $subCode,
         ]);
     }
 
     public function rules(): array
     {
-        $bumdesCode = 'TMS-5301-PROV';
+        $bumdesId = Tenant::id();
 
         return [
             'category' => ['required', Rule::in(['1', '2', '3', '4', '5'])],
             'sub_code' => ['required', 'digits:3'],
             'full_code' => [
                 'required',
-                Rule::unique('daftar_akuns', 'code')->where(fn ($q) => $q->where('bumdes_code', $bumdesCode)),
+                Rule::unique('akun', 'kode_akun')->where(fn ($q) => $q->where('bumdes_id', $bumdesId)),
             ],
             'name' => ['required', 'string', 'min:3', 'max:150'],
             'normal_balance' => ['required', Rule::in(['DEBIT', 'KREDIT'])],

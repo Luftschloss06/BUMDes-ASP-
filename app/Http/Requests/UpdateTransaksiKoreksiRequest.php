@@ -16,7 +16,7 @@ class UpdateTransaksiKoreksiRequest extends FormRequest
         return [
             'unit_usaha_id' => ['required', 'exists:unit_usahas,id'],
             'akun_keuangan_id' => ['required', 'exists:akun_keuangans,id'],
-            'metode_pembayaran' => ['required', 'string', 'max:120'],
+            'metode_pembayaran' => ['nullable', 'string', 'max:120'],
             'pelanggan_nama' => ['nullable', 'string', 'max:150'],
             'nominal' => ['required', 'numeric', 'min:100'],
             'uraian' => ['required', 'string', 'max:1000'],

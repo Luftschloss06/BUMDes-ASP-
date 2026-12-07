@@ -3,8 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\MasterData;
+use App\Models\ProdukLayanan;
+use App\Models\TemplateLayanan;
 use App\Models\TemplateLayananConfig;
+use App\Models\UnitTemplate;
 use App\Models\UnitUsaha;
+use App\Support\Tenant;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -60,29 +64,36 @@ class TemplateLayananController extends Controller
             'invoice_format' => ['required', 'string', 'max:120'],
         ]);
 
-        $config = TemplateLayananConfig::updateOrCreate(
-            ['unit_usaha_id' => $validated['unit_id']],
-            [
-                'template_key' => $validated['selected_template'],
-                'is_active' => $request->boolean('is_active'),
-                'siklus_catat' => $validated['siklus_catat'],
-                'jatuh_tempo' => $validated['jatuh_tempo'],
-                'denda_keterlambatan' => $validated['denda_keterlambatan'],
-                'invoice_format' => $validated['invoice_format'],
-                'updated_by' => auth()->id(),
-            ]
-        );
+        $bumdesId = Tenant::requireId();
+        $template = TemplateLayanan::query()
+            ->where('kode_template', $this->uiKeyToKode($validated['selected_template']))
+            ->firstOrFail();
 
-        UnitUsaha::whereKey($validated['unit_id'])->update([
-            'use_subscription_template' => $config->is_active,
-            'pasang_struktur_meteran' => $config->is_active,
-        ]);
+        if ($request->boolean('is_active')) {
+            UnitTemplate::query()->updateOrCreate(
+                [
+                    'unit_usaha_id' => $validated['unit_id'],
+                    'template_id' => $template->template_id,
+                ],
+                [
+                    'diaktifkan_oleh' => auth()->id(),
+                    'tgl_aktif' => now()->toDateString(),
+                ]
+            );
+        } else {
+            UnitTemplate::query()
+                ->where('unit_usaha_id', $validated['unit_id'])
+                ->where('template_id', $template->template_id)
+                ->delete();
+        }
+
+        $lastSaved = now();
 
         if ($request->expectsJson()) {
             return response()->json([
                 'status' => 'success',
                 'message' => 'Konfigurasi template layanan tersimpan di server.',
-                'last_saved_at' => $config->updated_at->format('d M Y, H:i') . ' WIB',
+                'last_saved_at' => $lastSaved->format('d M Y, H:i') . ' WIB',
             ]);
         }
 
@@ -105,31 +116,24 @@ class TemplateLayananController extends Controller
         ]);
 
         $code = strtoupper(trim($validated['kode']));
-        $exists = MasterData::withTrashed()
+        $exists = ProdukLayanan::query()
             ->where('unit_usaha_id', $validated['unit_id'])
-            ->where('code', $code)
+            ->where('kode_produk', $code)
             ->exists();
 
         if ($exists) {
             return back()->withErrors(['kode' => 'Kode golongan sudah digunakan pada unit ini.'])->withInput();
         }
 
-        MasterData::create([
-            'bumdes_code' => 'ID-5301',
+        ProdukLayanan::create([
+            'bumdes_id' => Tenant::requireId(),
             'unit_usaha_id' => $validated['unit_id'],
-            'category' => 'layanan',
-            'code' => $code,
-            'name' => trim($validated['nama']),
-            'description' => trim($validated['deskripsi']),
-            'price' => $validated['tarif'],
-            'unit' => 'm³',
-            'service_fee' => $validated['tarif'],
-            'admin_fee' => $validated['beban_adm'],
-            'billing_cycle' => 'Bulanan',
-            'status' => 'active',
-            'is_draft' => $validated['status'] !== 'Aktif',
-            'extra_metadata' => ['skema' => trim($validated['skema']), 'label_status' => $validated['status']],
-            'created_by' => auth()->id(),
+            'kode_produk' => $code,
+            'nama_produk' => trim($validated['nama']),
+            'jenis' => 'jasa',
+            'satuan' => 'm³',
+            'harga_standar' => $validated['tarif'],
+            'status' => $validated['status'] === 'Aktif' ? 'aktif' : 'nonaktif',
         ]);
 
         return redirect()
@@ -171,7 +175,7 @@ class TemplateLayananController extends Controller
     private function configPayload(?TemplateLayananConfig $config, UnitUsaha $unit): array
     {
         return [
-            'template_key' => $config?->template_key ?: 'pam',
+            'template_key' => $this->kodeToUiKey($config?->template_key),
             'is_active' => (bool) ($config?->is_active ?? false),
             'unit_usaha' => $unit->nama_unit,
             'siklus_catat' => $config?->siklus_catat ?: 'Tanggal 1 s.d. 10 setiap bulan',
@@ -184,7 +188,37 @@ class TemplateLayananController extends Controller
 
     private function customerCount(UnitUsaha $unit): int
     {
-        return DB::table('master_data')->where('unit_usaha_id', $unit->id)->where('category', 'pelanggan')->where('status', 'active')->count();
+        return (int) DB::table('master_data')
+            ->where('unit_usaha_id', $unit->id)
+            ->where('category', 'pelanggan')
+            ->where('status', 'aktif')
+            ->count();
+    }
+
+    /**
+     * Peta kunci template UI -> kode_template pada tabel resmi.
+     */
+    private function uiKeyToKode(?string $key): string
+    {
+        return match ($key) {
+            'pam' => 'AIR_BERSIH',
+            'sampah' => 'INTERNET_DESA',
+            'kios' => 'SEWA_ALAT_TANI',
+            default => $key ?: 'AIR_BERSIH',
+        };
+    }
+
+    /**
+     * Peta kode_template tabel resmi -> kunci template UI.
+     */
+    private function kodeToUiKey(?string $kode): string
+    {
+        return match ($kode) {
+            'AIR_BERSIH' => 'pam',
+            'INTERNET_DESA' => 'sampah',
+            'SEWA_ALAT_TANI' => 'kios',
+            default => (string) ($kode ?: 'pam'),
+        };
     }
 
     private function tarifList(UnitUsaha $unit): array

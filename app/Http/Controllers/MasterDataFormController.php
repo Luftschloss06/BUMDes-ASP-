@@ -3,13 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreMasterDataRequest;
+use App\Models\KategoriPelanggan;
 use App\Models\MasterData;
+use App\Models\Pelanggan;
+use App\Models\ProdukLayanan;
 use App\Models\UnitUsaha;
+use App\Support\Tenant;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -28,16 +30,12 @@ class MasterDataFormController extends Controller
      */
     public function create(): View
     {
-        $unitUsahas = collect();
-
-        if (Schema::hasTable('unit_usahas')) {
-            $unitUsahas = UnitUsaha::where('status', 'aktif')->orderBy('id')->get()
-                ->map(function (UnitUsaha $unit) {
-                    $unit->name = $unit->nama_unit;
-                    $unit->sector_label = $unit->kategori;
-                    return $unit;
-                });
-        }
+        $unitUsahas = UnitUsaha::where('status', 'aktif')->orderBy('id')->get()
+            ->map(function (UnitUsaha $unit) {
+                $unit->name = $unit->nama_unit;
+                $unit->sector_label = $unit->kategori;
+                return $unit;
+            });
 
         // Fallback default jika seeder belum dijalankan
         if ($unitUsahas->isEmpty()) {
@@ -87,44 +85,66 @@ class MasterDataFormController extends Controller
     {
         $validated = $request->validated();
         $isDraft = ($validated['save_mode'] ?? 'publish') === 'draft';
-
-        $payload = [
-            'bumdes_code' => 'ID-5301',
-            'unit_usaha_id' => $validated['unit_usaha_id'],
-            'category' => $validated['category'],
-            'code' => $validated['code'],
-            'name' => $validated['name'],
-            'description' => $validated['description'] ?? null,
-            'status' => $isDraft ? 'archived' : $validated['status'],
-            'is_draft' => $isDraft,
-            'created_by' => Auth::id(),
-        ];
+        $bumdesId = Tenant::requireId();
+        $unit = UnitUsaha::query()->findOrFail($validated['unit_usaha_id']);
+        $status = $isDraft ? 'nonaktif' : ($validated['status'] === 'active' ? 'aktif' : 'nonaktif');
 
         if ($validated['category'] === 'pelanggan') {
-            $payload['phone'] = $validated['phone'] ?? null;
-            $payload['tarif_group'] = $validated['tarif_group'] ?? null;
-            $payload['meter_number'] = $validated['meter_number'] ?? null;
-            $payload['address'] = $validated['address'] ?? null;
-        } elseif ($validated['category'] === 'produk') {
-            $payload['price'] = $validated['price'] ?? 0;
-            $payload['unit'] = $validated['unit'] ?? 'Pcs';
-            $payload['min_stock'] = $validated['min_stock'] ?? 0;
-        } elseif ($validated['category'] === 'layanan') {
-            $payload['service_fee'] = $validated['service_fee'] ?? 0;
-            $payload['admin_fee'] = $validated['admin_fee'] ?? 0;
-            $payload['billing_cycle'] = $validated['billing_cycle'] ?? 'per Kubik (m³)';
+            Pelanggan::create([
+                'bumdes_id' => $bumdesId,
+                'unit_usaha_id' => $unit->id,
+                'kategori_pelanggan_id' => $this->kategoriPelangganId($unit->id, (string) ($validated['tarif_group'] ?? '')),
+                'kode_pelanggan' => $validated['code'],
+                'nama_pelanggan' => $validated['name'],
+                'alamat' => $validated['address'] ?? $validated['description'] ?? null,
+                'no_telepon' => $validated['phone'] ?? null,
+                'status' => $status,
+            ]);
+        } else {
+            ProdukLayanan::create([
+                'bumdes_id' => $bumdesId,
+                'unit_usaha_id' => $unit->id,
+                'kode_produk' => $validated['code'],
+                'nama_produk' => $validated['name'],
+                'jenis' => $validated['category'] === 'produk' ? 'barang' : 'jasa',
+                'satuan' => $validated['unit'] ?? 'unit',
+                'harga_standar' => $validated['category'] === 'produk'
+                    ? (float) ($validated['price'] ?? 0)
+                    : (float) ($validated['service_fee'] ?? 0),
+                'status' => $status,
+            ]);
         }
 
-        $masterData = MasterData::create($payload);
-        $unitName = $masterData->unitUsaha?->name ?? 'Unit Usaha Terpilih';
-
         $message = $isDraft
-            ? "Draf Data Master [{$masterData->code}] {$masterData->name} berhasil disimpan."
-            : "Sukses! Data Master [{$masterData->code}] {$masterData->name} berhasil ditambahkan ke database {$unitName}.";
+            ? "Draf Data Master [{$validated['code']}] {$validated['name']} berhasil disimpan."
+            : "Sukses! Data Master [{$validated['code']}] {$validated['name']} berhasil ditambahkan ke database {$unit->nama_unit}.";
 
         return redirect()
             ->route('data-master.create')
             ->with('success', $message);
+    }
+
+    /**
+     * Resolusi kategori pelanggan resmi dari label golongan tarif.
+     */
+    private function kategoriPelangganId(int $unitId, string $tarifGroup): ?int
+    {
+        $nama = match (true) {
+            str_contains(strtolower($tarifGroup), 'sosial') => 'Fasilitas Umum',
+            str_contains(strtolower($tarifGroup), 'usaha'),
+            str_contains(strtolower($tarifGroup), 'umkm'),
+            str_contains(strtolower($tarifGroup), 'industri') => 'Usaha Kecil',
+            default => 'Rumah Tangga Warga Setempat',
+        };
+
+        $id = KategoriPelanggan::query()
+            ->where('unit_usaha_id', $unitId)
+            ->where('nama_kategori', $nama)
+            ->value('kategori_pelanggan_id');
+
+        return $id !== null
+            ? (int) $id
+            : KategoriPelanggan::query()->where('unit_usaha_id', $unitId)->value('kategori_pelanggan_id');
     }
 
     /**
@@ -135,16 +155,7 @@ class MasterDataFormController extends Controller
         $category = $request->query('category', 'pelanggan');
         $unitUsahaId = $request->integer('unit_usaha_id') ?: null;
 
-        if (Schema::hasTable('master_data')) {
-            $code = MasterData::generateUniqueCode($category, $unitUsahaId);
-        } else {
-            $prefix = match ($category) {
-                'produk' => 'PROD-TRT-',
-                'layanan' => 'SRV-TRT-',
-                default => 'CUST-TRT-',
-            };
-            $code = $prefix . random_int(1000, 9999);
-        }
+        $code = MasterData::generateUniqueCode($category, $unitUsahaId);
 
         return response()->json(['code' => $code]);
     }

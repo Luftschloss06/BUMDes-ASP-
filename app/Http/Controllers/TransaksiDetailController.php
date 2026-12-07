@@ -3,14 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Models\AkunKeuangan;
-use App\Models\TransaksiAuditLog;
 use App\Models\TransaksiKeuangan;
 use App\Models\UnitUsaha;
+use App\Services\TransaksiService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Throwable;
 
 class TransaksiDetailController extends Controller
 {
@@ -50,7 +51,7 @@ class TransaksiDetailController extends Controller
         ));
     }
 
-    public function update(Request $request, string $nomorTransaksi): RedirectResponse
+    public function update(Request $request, string $nomorTransaksi, TransaksiService $service): RedirectResponse
     {
         $transaksi = TransaksiKeuangan::with(['akunKeuangan', 'unitUsaha', 'jurnals'])
             ->where('nomor_transaksi', $nomorTransaksi)
@@ -73,70 +74,31 @@ class TransaksiDetailController extends Controller
             'alasan_koreksi' => ['required', 'string', 'min:10', 'max:500'],
         ]);
 
-        DB::transaction(function () use ($transaksi, $validated) {
-            $dataLama = [
-                'unit_usaha' => $transaksi->unitUsaha->nama_unit ?? '-',
-                'akun' => $transaksi->akunKeuangan->label_lengkap ?? '-',
-                'metode_pembayaran' => $transaksi->metode_pembayaran,
-                'nominal' => (float) $transaksi->nominal,
-                'uraian' => $transaksi->uraian,
-            ];
-
-            $transaksi->update([
-                'unit_usaha_id' => $validated['unit_usaha_id'],
-                'akun_keuangan_id' => $validated['akun_keuangan_id'],
-                'metode_pembayaran' => $validated['metode_pembayaran'],
-                'pelanggan_nama' => $validated['pelanggan_nama'] ?? $transaksi->pelanggan_nama,
-                'nominal' => $validated['nominal'],
-                'uraian' => $validated['uraian'],
+        try {
+            $newId = $service->koreksi((int) $transaksi->id, [
+                'unit_usaha_id' => (int) $validated['unit_usaha_id'],
+                'akun_id' => (int) $validated['akun_keuangan_id'],
+                'jenis' => $transaksi->jenis_arus,
+                'jumlah' => (float) $validated['nominal'],
+                'keterangan' => $validated['uraian'],
+                'tanggal' => $transaksi->tanggal_transaksi?->toDateString(),
+                'alasan' => $validated['alasan_koreksi'],
             ]);
-
-            $transaksi->refresh()->load(['akunKeuangan', 'unitUsaha']);
-
-            // Sinkronisasi otomatis nilai jurnal double-entry (UC-11)
-            foreach ($transaksi->jurnals as $jurnal) {
-                if ($jurnal->posisi === 'debit') {
-                    $jurnal->update(['debit' => $validated['nominal']]);
-                } else {
-                    $jurnal->update([
-                        'kode_akun' => $transaksi->akunKeuangan->kode_akun ?? $jurnal->kode_akun,
-                        'nama_akun' => $transaksi->akunKeuangan->nama_akun_jurnal ?? $jurnal->nama_akun,
-                        'kredit' => $validated['nominal'],
-                    ]);
-                }
-            }
-
-            // Catat jejak audit abadi (UC-12)
-            TransaksiAuditLog::create([
-                'transaksi_keuangan_id' => $transaksi->id,
-                'aksi' => 'UPDATED',
-                'judul' => 'Koreksi Data Transaksi & Jurnal Disesuaikan',
-                'ikon' => 'edit_note',
-                'warna_badge' => 'primary',
-                'aktor_nama' => 'Bpk. Hartono',
-                'aktor_kode' => 'USR-PGL-001',
-                'aktor_peran' => 'Pengelola BUMDes',
-                'catatan' => 'Berita Acara Koreksi: ' . $validated['alasan_koreksi'],
-                'status_label' => 'Jurnal Terkoreksi & Seimbang',
-                'waktu_kejadian' => now(),
-                'data_lama' => $dataLama,
-                'data_baru' => [
-                    'unit_usaha' => $transaksi->unitUsaha->nama_unit ?? '-',
-                    'akun' => $transaksi->akunKeuangan->label_lengkap ?? '-',
-                    'metode_pembayaran' => $transaksi->metode_pembayaran,
-                    'nominal' => (float) $transaksi->nominal,
-                    'uraian' => $transaksi->uraian,
-                    'alasan_koreksi' => $validated['alasan_koreksi'],
-                ],
-            ]);
-        });
+            $nomorBaru = DB::table('transaksi')
+                ->where('transaksi_id', $newId)
+                ->value('nomor_transaksi');
+        } catch (Throwable $e) {
+            return back()
+                ->withInput()
+                ->with('error', $service->pesanError($e));
+        }
 
         return redirect()
-            ->route('transaksi-keuangan.show', $transaksi->nomor_transaksi)
-            ->with('success', 'Koreksi transaksi berhasil disimpan, jurnal double-entry telah disesuaikan, dan berita acara tercatat di Audit Log.');
+            ->route('transaksi-keuangan.show', $nomorBaru ?? $transaksi->nomor_transaksi)
+            ->with('success', 'Koreksi transaksi berhasil disimpan. Transaksi lama dibatalkan dan transaksi pengganti telah dicatat di Audit Log.');
     }
 
-    public function void(Request $request, string $nomorTransaksi): RedirectResponse
+    public function void(Request $request, string $nomorTransaksi, TransaksiService $service): RedirectResponse
     {
         $transaksi = TransaksiKeuangan::where('nomor_transaksi', $nomorTransaksi)
             ->orWhere('id', $nomorTransaksi)
@@ -152,33 +114,11 @@ class TransaksiDetailController extends Controller
                 ->with('error', 'Transaksi ini sudah berstatus dibatalkan (Void).');
         }
 
-        DB::transaction(function () use ($transaksi, $validated) {
-            $transaksi->update([
-                'status' => 'voided',
-                'alasan_pembatalan' => $validated['alasan_pembatalan'],
-                'dibatalkan_oleh' => 'Bpk. Hartono',
-                'dibatalkan_pada' => now(),
-            ]);
-
-            TransaksiAuditLog::create([
-                'transaksi_keuangan_id' => $transaksi->id,
-                'aksi' => 'VOIDED',
-                'judul' => 'Transaksi Dibatalkan (Status Void Jurnal)',
-                'ikon' => 'cancel',
-                'warna_badge' => 'error',
-                'aktor_nama' => 'Bpk. Hartono',
-                'aktor_kode' => 'USR-PGL-001',
-                'aktor_peran' => 'Pengelola BUMDes',
-                'catatan' => 'Berita Acara Pembatalan: ' . $validated['alasan_pembatalan'],
-                'status_label' => 'Status: Dibatalkan (Void)',
-                'waktu_kejadian' => now(),
-                'data_lama' => ['status' => 'success'],
-                'data_baru' => [
-                    'status' => 'voided',
-                    'alasan_pembatalan' => $validated['alasan_pembatalan'],
-                ],
-            ]);
-        });
+        try {
+            $service->batalkan((int) $transaksi->id, $validated['alasan_pembatalan']);
+        } catch (Throwable $e) {
+            return back()->with('error', $service->pesanError($e));
+        }
 
         return redirect()
             ->route('transaksi-keuangan.show', $transaksi->nomor_transaksi)
