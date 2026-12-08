@@ -6,14 +6,17 @@
 @section('content')
 @php
     $selectedTxType = old('tx_type', 'income');
-    $selectedUnitUsaha = old('unit_usaha', 'PAM Tirta Sejahtera');
+    $selectedUnitUsaha = old('unit_usaha', $defaultUnitName);
     $selectedDate = old('tx_date', $defaultDate);
     $activeCoaList = $coaOptions[$selectedTxType] ?? $coaOptions['income'];
     $selectedCoa = old('coa_selection', $activeCoaList[0]['value']);
     $rawAmount = old('amount', '1.850.000');
     $notesValue = old('notes', 'Pembayaran tagihan air bulanan 15 KK Dusun Krajan periode Oktober 2024 blok B-C');
-    $customerValue = old('customer_name', 'Kelompok Swadaya Dusun Krajan (CUST-TRT-0421)');
-    $productValue = old('product_service', 'Layanan Distribusi Air Bersih (SR-01 Meteran)');
+    $customerValue = old('customer_name', '');
+    $customerId = old('customer_id', '');
+    $productValue = (string) old('product_id', '');
+    $initialUnitId = $unitUsahas[0]['id'] ?? 0;
+    $initialCustomers = $masterData[$initialUnitId]['customers'] ?? [];
 @endphp
 
 <div class="flex flex-col w-full pb-space-xl">
@@ -136,9 +139,9 @@
                             </span>
                         </div>
                         <div class="relative">
-                            <select class="w-full h-[46px] px-4 pr-10 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary appearance-none cursor-pointer" id="unitUsahaSelect" name="unit_usaha" onchange="updateUnitUsaha(this.value)">
+                            <select class="w-full h-[46px] px-4 pr-10 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary appearance-none cursor-pointer" id="unitUsahaSelect" name="unit_usaha" onchange="updateUnitUsaha(this)">
                                 @foreach ($unitUsahas as $unit)
-                                    <option {{ $selectedUnitUsaha === $unit['value'] ? 'selected' : '' }} value="{{ $unit['value'] }}">
+                                    <option {{ $selectedUnitUsaha === $unit['value'] ? 'selected' : '' }} value="{{ $unit['value'] }}" data-unit-id="{{ $unit['id'] }}">
                                         {{ $unit['label'] }}
                                     </option>
                                 @endforeach
@@ -226,24 +229,32 @@
                         <div>
                             <label class="block font-label-md text-label-md text-on-surface mb-1.5" for="txCustomer">Pelanggan / Pihak Ketiga</label>
                             <div class="relative">
-                                <input class="w-full h-[46px] px-3.5 pr-9 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary" id="txCustomer" name="customer_name" oninput="updateCustomer(this.value)" placeholder="Cari nama warga / kelompok tani..." type="text" value="{{ $customerValue }}"/>
+                                <input autocomplete="off" class="w-full h-[46px] px-3.5 pr-9 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary" id="txCustomer" list="customerOptions" name="customer_name" oninput="updateCustomer(this.value)" placeholder="Pilih data master atau ketik nama bebas..." type="text" value="{{ $customerValue }}"/>
+                                <input id="txCustomerId" name="customer_id" type="hidden" value="{{ $customerId }}"/>
+                                <datalist id="customerOptions">
+                                    @foreach ($initialCustomers as $customer)
+                                        <option value="{{ $customer['label'] }}" data-customer-id="{{ $customer['id'] }}"></option>
+                                    @endforeach
+                                </datalist>
                                 <span class="material-symbols-outlined text-on-surface-variant absolute right-2.5 top-3 text-[18px]">person_search</span>
                             </div>
+                            <span class="font-caption text-caption text-on-surface-variant mt-1 block">Data master pelanggan unit terpilih tampil otomatis; isian bebas tetap diperbolehkan.</span>
                         </div>
 
                         <!-- Produk / Layanan -->
                         <div>
                             <label class="block font-label-md text-label-md text-on-surface mb-1.5" for="txProduct">Katalog Layanan / Produk</label>
                             <div class="relative">
-                                <select class="w-full h-[46px] px-3.5 pr-9 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary appearance-none cursor-pointer" id="txProduct" name="product_service" onchange="updateProduct(this.value)">
+                                <select class="w-full h-[46px] px-3.5 pr-9 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary appearance-none cursor-pointer" id="txProduct" name="product_id" onchange="updateProduct(this.value)">
                                     @foreach ($productOptions as $product)
-                                        <option {{ $productValue === $product['value'] ? 'selected' : '' }} value="{{ $product['value'] }}">
+                                        <option {{ $productValue === (string) $product['value'] ? 'selected' : '' }} value="{{ $product['value'] }}">
                                             {{ $product['label'] }}
                                         </option>
                                     @endforeach
                                 </select>
                                 <span class="material-symbols-outlined text-on-surface-variant absolute right-2.5 top-3 pointer-events-none text-[20px]">inventory_2</span>
                             </div>
+                            <span class="font-caption text-caption text-on-surface-variant mt-1 block">Kode produk/layanan tidak berubah saat dipilih pada transaksi.</span>
                         </div>
                     </div>
 
@@ -497,6 +508,58 @@
     const coaOptionsIncome = coaData.income;
     const coaOptionsExpense = coaData.expense;
 
+    const unitMasterData = @json($masterData);
+
+    function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, ch => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#39;',
+        }[ch]));
+    }
+
+    function selectedUnitId() {
+        const select = document.getElementById('unitUsahaSelect');
+        const option = select.options[select.selectedIndex];
+
+        return option ? (parseInt(option.dataset.unitId, 10) || 0) : 0;
+    }
+
+    function refreshMasterDataOptions(preserveSelection) {
+        const unitId = selectedUnitId();
+        const data = unitMasterData[unitId] || { customers: [], products: [] };
+        const productSelect = document.getElementById('txProduct');
+        const previousProduct = preserveSelection ? productSelect.value : '';
+
+        const productOptions = [{ value: '', label: 'Lainnya / Umum' }].concat(
+            data.products.map(product => ({ value: String(product.id), label: product.label }))
+        );
+
+        productSelect.innerHTML = productOptions
+            .map(option => `<option value="${escapeHtml(option.value)}">${escapeHtml(option.label)}</option>`)
+            .join('');
+
+        if (previousProduct && productOptions.some(option => option.value === previousProduct)) {
+            productSelect.value = previousProduct;
+        }
+
+        const datalist = document.getElementById('customerOptions');
+        datalist.innerHTML = data.customers
+            .map(customer => `<option value="${escapeHtml(customer.label)}" data-customer-id="${customer.id}"></option>`)
+            .join('');
+
+        syncCustomerId(document.getElementById('txCustomer').value);
+    }
+
+    function syncCustomerId(value) {
+        const datalist = document.getElementById('customerOptions');
+        const match = Array.from(datalist.options).find(option => option.value === value);
+
+        document.getElementById('txCustomerId').value = match ? match.dataset.customerId : '';
+    }
+
     function numberToTerbilang(nilai) {
         nilai = Math.floor(Math.abs(Number(nilai) || 0));
         if (nilai === 0) return 'Nol Rupiah';
@@ -621,8 +684,14 @@
         }
     }
 
-    function updateUnitUsaha(val) {
-        document.getElementById('previewUnitUsaha').innerText = val;
+    function updateUnitUsaha(select) {
+        document.getElementById('previewUnitUsaha').innerText = select.value;
+
+        // Data master mengikuti unit yang dipilih; entitas lama dikosongkan
+        // agar tidak tersimpan pada unit yang berbeda.
+        document.getElementById('txCustomer').value = '';
+        document.getElementById('txCustomerId').value = '';
+        refreshMasterDataOptions(false);
     }
 
     function updateDate(val) {
@@ -655,7 +724,7 @@
     }
 
     function updateCustomer(val) {
-        // Optional customer sync hook
+        syncCustomerId(val);
     }
 
     function updateProduct(val) {
@@ -719,6 +788,7 @@
     document.addEventListener('DOMContentLoaded', () => {
         updateDate(document.getElementById('txDate').value);
         formatAndSyncAmount(document.getElementById('txAmount'));
+        refreshMasterDataOptions(true);
 
         @if (session('toast_title'))
             showNotification(@json(session('toast_title')), @json(session('toast_desc')));

@@ -43,7 +43,9 @@ class StoreFormTransaksiRequest extends FormRequest
             'amount_numeric' => ['required', 'integer', 'gt:0'],
             'notes' => ['required', 'string', 'min:5', 'max:2000'],
             'customer_name' => ['nullable', 'string', 'max:255'],
+            'customer_id' => ['nullable', 'integer', 'min:1'],
             'product_service' => ['nullable', 'string', 'max:255'],
+            'product_id' => ['nullable', 'integer', 'min:1'],
             'attachment' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:5120'],
             'action_type' => ['nullable', 'in:posted,draft'],
         ];
