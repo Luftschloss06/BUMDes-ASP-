@@ -42,6 +42,12 @@
         </div>
     @endif
 
+    @if(session('mail_warning'))
+        <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-sm font-medium">
+            {{ session('mail_warning') }}
+        </div>
+    @endif
+
     <!-- Alert Error Validasi Laravel -->
     @if($errors->any())
         <div class="p-4 rounded-xl bg-red-50 border border-red-200 text-red-900 text-sm">

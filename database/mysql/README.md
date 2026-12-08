@@ -16,9 +16,13 @@ bukan lagi `database/database.sqlite`.
 | `06_akun_uji_login.sql` | Menyamakan password akun dummy menjadi `rahasia123` |
 | `07_stored_procedure.sql` | 6 stored procedure transaksi |
 | `08_uji_stored_procedure.sql` | Uji stored procedure |
+| `09_kompatibilitas_view.sql` | View kompatibilitas yang dibaca aplikasi Laravel (wajib) |
 | `backup_mysql.sh` / `restore_mysql.sh` | Skrip backup/restore |
 
 ## Impor ke MySQL/MariaDB
+
+> **Peringatan:** `01_ddl_mysql.sql` menjalankan `DROP DATABASE IF EXISTS desa_tirta;`.
+> Jalankan hanya pada database baru/kosong.
 
 ```bash
 mysql -u root < 01_ddl_mysql.sql
@@ -27,7 +31,13 @@ mysql -u root < 03_trigger_keamanan.sql
 mysql -u root < 05_view_laporan.sql
 mysql -u root < 06_akun_uji_login.sql
 mysql -u root < 07_stored_procedure.sql
+mysql -u root < 09_kompatibilitas_view.sql
 ```
+
+`09_kompatibilitas_view.sql` **wajib** diimpor karena aplikasi membaca view
+kompatibilitas (`transaksi_keuangans`, `unit_usahas`, `bumdes_profiles`, dan
+sebagainya). `06_akun_uji_login.sql` hanya untuk demo/SUS karena menyamakan
+semua password menjadi `rahasia123`.
 
 Atau di Windows (XAMPP):
 
