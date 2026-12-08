@@ -2,339 +2,323 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\LaporanKeuanganService;
+use App\Support\Tenant;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class DashboardDirekturController extends Controller
 {
     /**
-     * Menampilkan Dashboard Eksekutif Direktur BUMDes (Mode Peninjauan Strategis / Read-Only).
+     * Dashboard Eksekutif Direktur BUMDes (read-only) berbasis jurnal resmi.
      */
     public function index(Request $request)
     {
-        $selectedUnit = $request->input('unit', 'all');
-        $selectedPeriod = $request->input('period', 'okt_2024');
-        $dateRange = $request->input('date_range', '01 Okt - 24 Okt 2024');
+        $service = new LaporanKeuanganService();
+        $units = $service->units();
+        $anchor = $service->latestAnchor();
+        $periodLabels = $this->periodLabels($anchor);
 
-        $data = $this->buildExecutiveData($selectedUnit, $selectedPeriod, $dateRange);
+        $unitFilters = ['all' => 'Semua Unit (' . $units->count() . ')'];
+        foreach ($units as $unit) {
+            $unitFilters[(string) $unit->id] = $unit->nama_unit;
+        }
+
+        $selectedUnit = (string) $request->input('unit', 'all');
+        if (! array_key_exists($selectedUnit, $unitFilters)) {
+            $selectedUnit = 'all';
+        }
+
+        $selectedPeriod = (string) $request->input('period', 'bulan_ini');
+        if (! array_key_exists($selectedPeriod, $periodLabels)) {
+            $selectedPeriod = 'bulan_ini';
+        }
+
+        $unitId = $selectedUnit === 'all' ? null : (int) $selectedUnit;
+        [$start, $end] = $this->resolvePeriod($selectedPeriod, $anchor);
+        $dateRange = $start->copy()->translatedFormat('d M Y') . ' – ' . $end->copy()->translatedFormat('d M Y');
+
+        $data = $this->buildExecutiveData(
+            $service,
+            $units,
+            $unitFilters,
+            $unitId,
+            $selectedUnit,
+            $selectedPeriod,
+            $periodLabels,
+            $start,
+            $end,
+            $dateRange
+        );
 
         return view('dashboard.direktur', $data);
     }
 
     /**
-     * Menyusun data KPI konsolidasi, tren 6 bulan, kontribusi laba unit,
-     * matriks performa 5 unit usaha, audit log harian, dan watchlist transaksi signifikan.
+     * @return array<string, string>
      */
-    private function buildExecutiveData(string $selectedUnit, string $selectedPeriod, string $dateRange): array
+    private function periodLabels(Carbon $anchor): array
     {
-        $unitFilters = [
-            'all' => 'Semua Unit (5)',
-            'pam' => 'PAM Tirta Mandiri',
-            'sembako' => 'Toko Sembako Berkah',
-            'wisata' => 'Ekowisata Sumber Agung',
-            'alsintan' => 'Sewa Alsintan Jaya',
+        Carbon::setLocale('id');
+
+        return [
+            'bulan_ini' => $anchor->copy()->translatedFormat('M Y'),
+            'bulan_lalu' => $anchor->copy()->subMonthNoOverflow()->translatedFormat('M Y'),
+            'ytd' => 'YTD ' . $anchor->copy()->format('Y'),
+            'tahun_lalu' => (string) $anchor->copy()->subYearNoOverflow()->format('Y'),
         ];
+    }
 
-        $periodLabels = [
-            'okt_2024' => 'Okt 2024',
-            'q3_2024' => 'Q3 2024',
-            'ytd_2024' => 'YTD 2024',
-        ];
+    /**
+     * @return array{0: Carbon, 1: Carbon}
+     */
+    private function resolvePeriod(string $period, Carbon $anchor): array
+    {
+        switch ($period) {
+            case 'bulan_lalu':
+                $start = $anchor->copy()->startOfMonth()->subMonthNoOverflow();
+                $end = $start->copy()->endOfMonth();
+                break;
 
-        $periodMultiplier = match ($selectedPeriod) {
-            'q3_2024' => 2.75,
-            'ytd_2024' => 8.60,
-            default => 1.0,
-        };
+            case 'ytd':
+                $start = $anchor->copy()->startOfYear();
+                $end = $anchor->copy()->endOfMonth();
+                break;
 
-        $unitBaseData = [
-            'all' => [
-                'pemasukan' => 48650000,
-                'target' => 45000000,
-                'growth_mom' => '12.4%',
-                'beban' => 16320000,
-                'alokasi_operasional' => 20000000,
-                'rasio_beban' => '33.5%',
-                'laba_bersih' => 32330000,
-                'net_margin' => '66.4%',
-                'alokasi_pades' => 12932000,
-                'kesehatan_skor' => '98.4%',
-                'kesehatan_label' => 'Sangat Sehat',
-            ],
-            'pam' => [
-                'pemasukan' => 28450000,
-                'target' => 26000000,
-                'growth_mom' => '14.2%',
-                'beban' => 6830000,
-                'alokasi_operasional' => 8500000,
-                'rasio_beban' => '24.0%',
-                'laba_bersih' => 21620000,
-                'net_margin' => '76.0%',
-                'alokasi_pades' => 8648000,
-                'kesehatan_skor' => '99.1%',
-                'kesehatan_label' => 'Sangat Sehat',
-            ],
-            'wisata' => [
-                'pemasukan' => 12300000,
-                'target' => 11000000,
-                'growth_mom' => '16.8%',
-                'beban' => 4450000,
-                'alokasi_operasional' => 5200000,
-                'rasio_beban' => '36.2%',
-                'laba_bersih' => 7850000,
-                'net_margin' => '63.8%',
-                'alokasi_pades' => 3140000,
-                'kesehatan_skor' => '97.8%',
-                'kesehatan_label' => 'Sangat Sehat',
-            ],
-            'sembako' => [
-                'pemasukan' => 6400000,
-                'target' => 6200000,
-                'growth_mom' => '6.5%',
-                'beban' => 3740000,
-                'alokasi_operasional' => 4500000,
-                'rasio_beban' => '58.4%',
-                'laba_bersih' => 2660000,
-                'net_margin' => '41.5%',
-                'alokasi_pades' => 1064000,
-                'kesehatan_skor' => '94.5%',
-                'kesehatan_label' => 'Sehat',
-            ],
-            'alsintan' => [
-                'pemasukan' => 1500000,
-                'target' => 1800000,
-                'growth_mom' => '2.1%',
-                'beban' => 1300000,
-                'alokasi_operasional' => 1800000,
-                'rasio_beban' => '86.7%',
-                'laba_bersih' => 200000,
-                'net_margin' => '13.3%',
-                'alokasi_pades' => 80000,
-                'kesehatan_skor' => '86.0%',
-                'kesehatan_label' => 'Evaluasi',
-            ],
-        ];
+            case 'tahun_lalu':
+                $start = $anchor->copy()->subYearNoOverflow()->startOfYear();
+                $end = $start->copy()->endOfYear();
+                break;
 
-        $base = $unitBaseData[$selectedUnit] ?? $unitBaseData['all'];
-        $pemasukan = (int) round($base['pemasukan'] * $periodMultiplier);
-        $target = (int) round($base['target'] * $periodMultiplier);
-        $beban = (int) round($base['beban'] * $periodMultiplier);
-        $alokasiOperasional = (int) round($base['alokasi_operasional'] * $periodMultiplier);
-        $labaBersih = (int) round($base['laba_bersih'] * $periodMultiplier);
-        $alokasiPades = (int) round($base['alokasi_pades'] * $periodMultiplier);
+            case 'bulan_ini':
+            default:
+                $start = $anchor->copy()->startOfMonth();
+                $end = $anchor->copy()->endOfMonth();
+                break;
+        }
 
-        $targetAchievement = $target > 0 ? round(($pemasukan / $target) * 100, 1) : 0;
-        $opexUsagePercent = $alokasiOperasional > 0 ? min(100, round(($beban / $alokasiOperasional) * 100, 1)) : 0;
-        $netMarginNumeric = (float) str_replace('%', '', $base['net_margin']);
+        return [$start->startOfDay(), $end->endOfDay()];
+    }
+
+    private function buildExecutiveData(
+        LaporanKeuanganService $service,
+        $units,
+        array $unitFilters,
+        ?int $unitId,
+        string $selectedUnit,
+        string $selectedPeriod,
+        array $periodLabels,
+        Carbon $start,
+        Carbon $end,
+        string $dateRange
+    ): array {
+        Carbon::setLocale('id');
+
+        $laba = $service->labaRugi($unitId, $start, $end);
+
+        $days = max(1, (int) $start->diffInDays($end) + 1);
+        $previousEnd = $start->copy()->subDay()->endOfDay();
+        $previousStart = $previousEnd->copy()->subDays($days - 1)->startOfDay();
+        $previous = $service->labaRugi($unitId, $previousStart, $previousEnd);
+
+        [$growthLabel, $growthDirection] = $this->growth(
+            $laba['total_pendapatan'],
+            $previous['total_pendapatan']
+        );
+
+        $totalPendapatan = $laba['total_pendapatan'];
+        $totalBeban = $laba['total_beban'];
+        $labaBersih = $laba['laba_bersih'];
+        $jumlahTransaksi = $service->jumlahTransaksi($unitId, $start, $end);
+
+        $rasioBeban = $totalPendapatan > 0 ? ($totalBeban / $totalPendapatan) * 100 : 0.0;
+        $netMargin = $totalPendapatan > 0 ? ($labaBersih / $totalPendapatan) * 100 : 0.0;
+
+        $totalJurnal = $laba['total_jurnal_diperiksa'];
+        $jurnalSeimbang = $laba['jumlah_jurnal_seimbang'];
+        $skorSeimbang = $totalJurnal > 0 ? round(($jurnalSeimbang / $totalJurnal) * 100, 1) : 100.0;
 
         $kpi = [
-            'pemasukan' => $pemasukan,
-            'target' => $target,
-            'target_achievement' => $targetAchievement,
-            'target_bar' => min(100, $targetAchievement),
-            'growth_mom' => $base['growth_mom'],
-            'beban' => $beban,
-            'rasio_beban' => $base['rasio_beban'],
-            'beban_juta' => number_format($beban / 1000000, 2, '.', ''),
-            'alokasi_juta' => number_format($alokasiOperasional / 1000000, 2, '.', ''),
-            'opex_usage_percent' => $opexUsagePercent,
+            'pemasukan' => $totalPendapatan,
+            'target' => 0.0,
+            'target_achievement' => 0.0,
+            'target_bar' => 0.0,
+            'growth_mom' => $growthLabel,
+            'growth_mom_arah' => $growthDirection,
+            'beban' => $totalBeban,
+            'rasio_beban' => number_format($rasioBeban, 1, ',', '.') . '%',
+            'rasio_beban_bar' => max(0, min(100, $rasioBeban)),
+            'beban_juta' => null,
+            'alokasi_juta' => null,
+            'opex_usage_percent' => 0.0,
             'laba_bersih' => $labaBersih,
-            'net_margin' => $base['net_margin'],
-            'net_margin_bar' => min(100, $netMarginNumeric),
-            'alokasi_pades' => $alokasiPades,
-            'kesehatan_skor' => $base['kesehatan_skor'],
-            'kesehatan_label' => $base['kesehatan_label'],
-            'kesehatan_bar' => (float) str_replace('%', '', $base['kesehatan_skor']),
+            'net_margin' => number_format($netMargin, 1, ',', '.') . '%',
+            'net_margin_bar' => max(0, min(100, $netMargin)),
+            'alokasi_pades' => (int) round(max(0, $labaBersih) * 0.4),
+            'kesehatan_skor' => number_format($skorSeimbang, 1, ',', '.') . '%',
+            'kesehatan_label' => $skorSeimbang >= 100 ? 'Buku Seimbang' : 'Perlu Diperiksa',
+            'kesehatan_bar' => $skorSeimbang,
+            'jumlah_transaksi' => $jumlahTransaksi,
         ];
 
-        $donutSegments = [
-            [
-                'nama' => 'PAM Tirta Mandiri',
-                'dot_class' => 'bg-primary',
-                'nominal' => 21620000,
-                'persen' => '66.9%',
-            ],
-            [
-                'nama' => 'Ekowisata Sumber Agung',
-                'dot_class' => 'bg-secondary',
-                'nominal' => 7850000,
-                'persen' => '24.3%',
-            ],
-            [
-                'nama' => 'Toko Sembako Berkah',
-                'dot_class' => 'bg-secondary-fixed-dim',
-                'nominal' => 2660000,
-                'persen' => '8.2%',
-            ],
-            [
-                'nama' => 'Sewa Alsintan Jaya',
-                'dot_class' => 'bg-tertiary-fixed-dim',
-                'nominal' => 200000,
-                'persen' => '0.6%',
-            ],
+        $donutSegments = [];
+        $running = 0.0;
+
+        foreach ($service->kontribusiUnit($laba['unit_agg']) as $index => $item) {
+            $persen = (float) $item['persentase'];
+            $dash = round(($persen / 100) * 238.76, 1);
+            $strokeClasses = [
+                'text-primary',
+                'text-secondary',
+                'text-secondary-fixed-dim',
+                'text-tertiary-fixed-dim',
+                'text-outline',
+            ];
+
+            $donutSegments[] = [
+                'nama' => $item['nama'],
+                'dot_class' => $item['dot_color'],
+                'nominal' => $item['nominal'],
+                'persen' => number_format($persen, 1, ',', '.') . '%',
+                'persen_value' => $persen,
+                'stroke_class' => $strokeClasses[$index % count($strokeClasses)],
+                'dash' => $dash,
+                'offset' => -$running,
+            ];
+
+            $running += $dash;
+        }
+
+        $donutTop = $donutSegments[0] ?? null;
+
+        $countsPerUnit = $service->jumlahTransaksiPerUnit($start, $end);
+        $unitMatrix = $this->unitMatrix($service, $units, $selectedUnit, $start, $end, $countsPerUnit);
+
+        $matrixPendapatan = array_sum(array_column($unitMatrix, 'pendapatan'));
+        $matrixBeban = array_sum(array_column($unitMatrix, 'beban'));
+        $matrixLaba = array_sum(array_column($unitMatrix, 'laba'));
+        $matrixTransaksi = array_sum(array_column($unitMatrix, 'jumlah_transaksi'));
+        $unitAktif = count(array_filter($unitMatrix, static fn (array $row): bool => $row['aktif']));
+
+        $trend = $service->trenBulanan($unitId, $end);
+        $trendMax = 1.0;
+        foreach ($trend as $month) {
+            $trendMax = max($trendMax, abs($month['pendapatan']), abs($month['beban']), abs($month['laba']));
+        }
+        $trendChart = $this->trendChart($trend, $trendMax);
+        $chartTicks = array_map(
+            fn (float $ratio): string => $this->shortRupiah($trendMax * $ratio),
+            [1.0, 0.75, 0.5, 0.25]
+        );
+        $trendRangeLabel = $trend ? $trend[0]['label'] . ' – ' . end($trend)['label'] : '-';
+        $trendActiveLabel = '-';
+        foreach ($trend as $month) {
+            if ($month['active']) {
+                $trendActiveLabel = $month['label'];
+                break;
+            }
+        }
+
+        $marginValues = array_filter(array_map(
+            static fn (array $month): ?float => $month['pendapatan'] > 0
+                ? ($month['laba'] / $month['pendapatan']) * 100
+                : null,
+            $trend
+        ), static fn ($value): bool => $value !== null);
+        $averageMargin = $marginValues ? array_sum($marginValues) / count($marginValues) : 0.0;
+
+        $auditLogs = $service->auditTerbaru($unitId, 6)->map(function ($row): array {
+            $aksi = strtoupper((string) $row->aksi);
+            $sesudah = $this->decodeJson($row->nilai_sesudah);
+            $sebelum = $this->decodeJson($row->nilai_sebelum);
+
+            $ringkasan = $sesudah['alasan_pembatalan']
+                ?? $sesudah['keterangan']
+                ?? $sesudah['nomor_transaksi']
+                ?? ($row->entitas . ($row->entitas_id ? ' #' . $row->entitas_id : ''));
+
+            if (is_array($ringkasan)) {
+                $ringkasan = json_encode($ringkasan, JSON_UNESCAPED_UNICODE);
+            }
+
+            $icon = match ($aksi) {
+                'BUAT' => 'add_circle',
+                'UBAH' => 'edit_note',
+                'BATAL' => 'cancel',
+                'LOGIN' => 'login',
+                'EKSPOR' => 'download',
+                default => 'history',
+            };
+
+            $iconClass = match ($aksi) {
+                'BUAT' => 'bg-primary/10 text-primary',
+                'UBAH' => 'bg-secondary-container text-on-secondary-container',
+                'BATAL' => 'bg-tertiary-fixed text-tertiary-container',
+                default => 'bg-surface-container text-on-surface-variant',
+            };
+
+            $waktu = $row->waktu ? Carbon::parse($row->waktu) : null;
+
+            return [
+                'judul' => Str::headline(strtolower($aksi)) . ' ' . str_replace('_', ' ', (string) $row->entitas),
+                'waktu' => $waktu ? $waktu->translatedFormat('d M, H:i') . ' WIB' : '-',
+                'icon' => $icon,
+                'icon_class' => $iconClass,
+                'deskripsi' => 'Oleh ' . ($row->pengguna_nama ?: 'Sistem')
+                    . ($row->nama_unit ? ' • ' . $row->nama_unit : '')
+                    . ' • ' . Str::limit((string) $ringkasan, 120),
+            ];
+        })->all();
+
+        $auditCounters = [
+            'hari_ini' => (int) DB::table('transaksi')
+                ->where('bumdes_id', Tenant::id())
+                ->whereDate('tanggal', Carbon::now()->toDateString())
+                ->where('status', 'aktif')
+                ->count(),
+            'koreksi_valid' => (int) DB::table('audit_log')
+                ->where('bumdes_id', Tenant::id())
+                ->where('entitas', 'transaksi')
+                ->whereIn('aksi', ['UBAH', 'BATAL'])
+                ->whereBetween('waktu', [$start->toDateTimeString(), $end->toDateTimeString()])
+                ->count(),
+            'batal_audit' => (int) DB::table('transaksi')
+                ->where('bumdes_id', Tenant::id())
+                ->where('status', 'dibatalkan')
+                ->whereBetween('tanggal', [$start->toDateString(), $end->toDateString()])
+                ->count(),
         ];
 
-        $unitMatrix = [
-            [
-                'key' => 'pam',
-                'nama' => 'Unit PAM Tirta Mandiri',
-                'pj' => 'Kepala Unit: Bpk. Sugeng Wibowo (350 SR Aktif)',
-                'icon' => 'water_drop',
-                'icon_bg' => 'bg-primary-container text-on-primary',
-                'row_bg' => '',
-                'pendapatan' => 28450000,
-                'beban' => 6830000,
-                'laba' => 21620000,
-                'rasio_label' => '76.0% (Tinggi)',
-                'rasio_class' => 'text-primary bg-primary-fixed/40',
-                'audit_icon' => 'check_circle',
-                'audit_label' => 'Terverifikasi WTP',
-                'audit_class' => 'bg-secondary-container text-on-secondary-container',
-                'aktif' => true,
-            ],
-            [
-                'key' => 'wisata',
-                'nama' => 'Ekowisata Sumber Agung',
-                'pj' => 'Kepala Unit: Ibu Rini Kartika (Wisata & Kolam)',
-                'icon' => 'forest',
-                'icon_bg' => 'bg-secondary text-on-secondary',
-                'row_bg' => 'bg-surface-container-lowest',
-                'pendapatan' => 12300000,
-                'beban' => 4450000,
-                'laba' => 7850000,
-                'rasio_label' => '63.8% (Tinggi)',
-                'rasio_class' => 'text-primary bg-primary-fixed/40',
-                'audit_icon' => 'check_circle',
-                'audit_label' => 'Terverifikasi WTP',
-                'audit_class' => 'bg-secondary-container text-on-secondary-container',
-                'aktif' => true,
-            ],
-            [
-                'key' => 'sembako',
-                'nama' => 'Toko Sembako Berkah',
-                'pj' => 'Kepala Unit: Bpk. Joko Sasongko (Retail Warga)',
-                'icon' => 'storefront',
-                'icon_bg' => 'bg-secondary-container text-on-secondary-container',
-                'row_bg' => '',
-                'pendapatan' => 6400000,
-                'beban' => 3740000,
-                'laba' => 2660000,
-                'rasio_label' => '41.5% (Moderat)',
-                'rasio_class' => 'text-on-surface-variant bg-surface-container',
-                'audit_icon' => 'check_circle',
-                'audit_label' => 'Terverifikasi WTP',
-                'audit_class' => 'bg-secondary-container text-on-secondary-container',
-                'aktif' => true,
-            ],
-            [
-                'key' => 'alsintan',
-                'nama' => 'Sewa Alsintan Jaya',
-                'pj' => 'Kepala Unit: Bpk. Bambang Sutrisno (2 Traktor, 1 Rice Milling)',
-                'icon' => 'agriculture',
-                'icon_bg' => 'bg-tertiary-fixed text-tertiary-container',
-                'row_bg' => 'bg-surface-container-lowest',
-                'pendapatan' => 1500000,
-                'beban' => 1300000,
-                'laba' => 200000,
-                'rasio_label' => '13.3% (Evaluasi)',
-                'rasio_class' => 'text-tertiary-container bg-tertiary-fixed/50',
-                'audit_icon' => 'schedule',
-                'audit_label' => 'Catatan BBM & Servis',
-                'audit_class' => 'bg-tertiary-fixed text-tertiary-container',
-                'aktif' => true,
-            ],
-            [
-                'key' => 'lumbung',
-                'nama' => 'Unit Lumbung Padi Desa',
-                'pj' => 'Status: Penangguhan Operasional Sementara (Revitalisasi Gudang)',
-                'icon' => 'warehouse',
-                'icon_bg' => 'bg-surface-container-high text-outline',
-                'row_bg' => 'opacity-75',
-                'pendapatan' => 0,
-                'beban' => 0,
-                'laba' => 0,
-                'rasio_label' => 'Tidak Aktif',
-                'rasio_class' => 'text-outline',
-                'audit_icon' => 'pause_circle',
-                'audit_label' => 'Nihil Transaksi',
-                'audit_class' => 'bg-surface-container text-on-surface-variant',
-                'aktif' => false,
-            ],
-        ];
+        $significantTransactions = $service->transaksiSignifikan($unitId, $start, $end)->map(function ($row): array {
+            $masuk = $row->jenis === 'pemasukan';
+            $tanggal = Carbon::parse($row->tanggal)->translatedFormat('d M Y');
 
-        $auditLogs = [
-            [
-                'judul' => 'Koreksi Nomor Bukti KAS-084',
-                'waktu' => '14:22 WIB',
-                'icon' => 'edit_note',
-                'icon_class' => 'bg-primary/10 text-primary',
-                'deskripsi' => 'Oleh Bpk. Hartono (Pengelola) • Penyesuaian kode rekening beban klorin PAM Tirta. Disetujui otomatis sesuai toleransi.',
-            ],
-            [
-                'judul' => 'Pembatalan Kwitansi Duplikat #TRX-9941',
-                'waktu' => '11:05 WIB',
-                'icon' => 'cancel',
-                'icon_class' => 'bg-tertiary-fixed text-tertiary-container',
-                'deskripsi' => 'Oleh Ibu Rini (Kasir Ekowisata) • Pembayaran ganda tiket rombongan, telah dibuatkan kwitansi pengganti #TRX-9942.',
-            ],
-            [
-                'judul' => 'Posting Jurnal Otomatis Harian',
-                'waktu' => '08:00 WIB',
-                'icon' => 'sync_alt',
-                'icon_class' => 'bg-secondary-container text-on-secondary-container',
-                'deskripsi' => 'Sistem Desa Tirta • 42 transaksi kas dan bank berhasil dibukukan ke Buku Besar Utama tanpa selisih debet/kredit.',
-            ],
-        ];
+            return [
+                'unit_key' => (string) $row->unit_usaha_id,
+                'judul' => $row->keterangan ?: 'Transaksi ' . $row->nomor_transaksi,
+                'meta' => $row->nama_unit . ' • ' . $tanggal . ' • Ref: ' . $row->nomor_transaksi,
+                'icon' => $masuk ? 'call_received' : 'payments',
+                'icon_class' => $masuk
+                    ? 'bg-secondary-container text-on-secondary-container'
+                    : 'bg-tertiary-fixed text-tertiary-container',
+                'nominal_label' => ($masuk ? '+' : '-') . 'Rp ' . number_format((float) $row->jumlah, 0, ',', '.'),
+                'nominal_class' => $masuk ? 'text-primary' : 'text-tertiary-container',
+                'status_label' => 'Tercatat Aktif',
+                'status_class' => $masuk ? 'text-secondary font-body-semibold' : 'text-on-surface-variant',
+            ];
+        })->all();
 
-        $significantTransactions = [
-            [
-                'unit_key' => 'pam',
-                'judul' => 'Penerimaan Retribusi Air PAM Kolektif RW 01 - RW 04',
-                'meta' => 'Unit PAM Tirta • 19 Okt 2024 • Ref: BKM-PAM-109',
-                'icon' => 'call_received',
-                'icon_class' => 'bg-secondary-container text-on-secondary-container',
-                'nominal_label' => '+Rp 14.850.000',
-                'nominal_class' => 'text-primary',
-                'status_label' => 'Sudah Masuk Kas Bank',
-                'status_class' => 'text-secondary font-body-semibold',
-            ],
-            [
-                'unit_key' => 'sembako',
-                'judul' => 'Pengadaan Kulakan Beras & Minyak Goreng Bulog',
-                'meta' => 'Unit Toko Sembako • 16 Okt 2024 • Ref: BKK-SBK-042',
-                'icon' => 'shopping_cart_checkout',
-                'icon_class' => 'bg-tertiary-fixed text-tertiary-container',
-                'nominal_label' => '-Rp 3.250.000',
-                'nominal_class' => 'text-tertiary-container',
-                'status_label' => 'Faktur & Kwitansi Lengkap',
-                'status_class' => 'text-on-surface-variant',
-            ],
-            [
-                'unit_key' => 'pam',
-                'judul' => 'Perawatan Rutin & Penggantian Filter Pompa Induk',
-                'meta' => 'Unit PAM Tirta • 10 Okt 2024 • Ref: BKK-PAM-088',
-                'icon' => 'build',
-                'icon_class' => 'bg-tertiary-fixed text-tertiary-container',
-                'nominal_label' => '-Rp 3.800.000',
-                'nominal_class' => 'text-tertiary-container',
-                'status_label' => 'Berita Acara Teknisi Valid',
-                'status_class' => 'text-on-surface-variant',
-            ],
-            [
-                'unit_key' => 'wisata',
-                'judul' => 'Penerimaan Sewa Wahana & Tiket Rombongan Disdikpora',
-                'meta' => 'Unit Ekowisata • 06 Okt 2024 • Ref: BKM-WIS-073',
-                'icon' => 'groups',
-                'icon_class' => 'bg-secondary-container text-on-secondary-container',
-                'nominal_label' => '+Rp 4.500.000',
-                'nominal_class' => 'text-primary',
-                'status_label' => 'Lunas & Tervalidasi',
-                'status_class' => 'text-secondary font-body-semibold',
-            ],
-        ];
+        $profile = DB::table('bumdes_profiles')
+            ->where('bumdes_code', Tenant::code())
+            ->first();
 
-        $filteredSignificantTransactions = $selectedUnit === 'all'
-            ? $significantTransactions
-            : array_values(array_filter($significantTransactions, fn($item) => $item['unit_key'] === $selectedUnit));
+        $bumdesNama = $profile->nama_bumdes ?? 'BUMDes';
+        $direkturNama = $profile->direktur_utama ?? auth()->user()?->nama_lengkap ?? '-';
+
+        $sisaHari = (int) Carbon::now()->startOfDay()->diffInDays($end->copy()->endOfMonth(), false);
+        $sisaHariLabel = $sisaHari >= 0 ? $sisaHari . ' hari tersisa' : 'Periode selesai';
 
         return [
             'unitFilters' => $unitFilters,
@@ -342,20 +326,184 @@ class DashboardDirekturController extends Controller
             'selectedUnit' => $selectedUnit,
             'selectedPeriod' => $selectedPeriod,
             'dateRange' => $dateRange,
-            'direkturNama' => 'Drs. H. Mulyadi Pratama',
-            'nikPerangkat' => '33.04.11.0042',
-            'tutupBukuTanggal' => '31 Oktober 2024',
-            'sisaHariTutupBuku' => '7 hari tersisa',
+            'bumdesNama' => $bumdesNama,
+            'direkturNama' => $direkturNama,
+            'nikPerangkat' => '-',
+            'tutupBukuTanggal' => $end->copy()->endOfMonth()->translatedFormat('d F Y'),
+            'sisaHariTutupBuku' => $sisaHariLabel,
             'kpi' => $kpi,
             'donutSegments' => $donutSegments,
+            'donutTop' => $donutTop,
             'unitMatrix' => $unitMatrix,
-            'auditCounters' => [
-                'hari_ini' => 28,
-                'koreksi_valid' => 14,
-                'batal_audit' => 3,
-            ],
+            'totalPendapatan' => $matrixPendapatan,
+            'totalBeban' => $matrixBeban,
+            'totalLaba' => $matrixLaba,
+            'totalTransaksi' => $matrixTransaksi,
+            'jumlahUnit' => count($unitMatrix),
+            'unitAktif' => $unitAktif,
+            'auditCounters' => $auditCounters,
             'auditLogs' => $auditLogs,
-            'significantTransactions' => $filteredSignificantTransactions,
+            'significantTransactions' => $significantTransactions,
+            'trendChart' => $trendChart,
+            'chartTicks' => $chartTicks,
+            'trendRangeLabel' => $trendRangeLabel,
+            'trendActiveLabel' => $trendActiveLabel,
+            'averageMarginLabel' => number_format($averageMargin, 1, ',', '.') . '%',
         ];
+    }
+
+    private function unitMatrix(
+        LaporanKeuanganService $service,
+        $units,
+        string $selectedUnit,
+        Carbon $start,
+        Carbon $end,
+        array $countsPerUnit
+    ): array {
+        $icons = [
+            'Air Bersih' => ['icon' => 'water_drop', 'bg' => 'bg-primary-container text-on-primary'],
+            'Perdagangan' => ['icon' => 'storefront', 'bg' => 'bg-secondary-container text-on-secondary-container'],
+            'Pariwisata' => ['icon' => 'forest', 'bg' => 'bg-secondary text-on-secondary'],
+            'Pertanian' => ['icon' => 'agriculture', 'bg' => 'bg-tertiary-fixed text-tertiary-container'],
+            'Penyewaan' => ['icon' => 'handyman', 'bg' => 'bg-tertiary-fixed text-tertiary-container'],
+            'Lainnya' => ['icon' => 'store', 'bg' => 'bg-surface-container-high text-outline'],
+        ];
+
+        $rows = [];
+        $index = 0;
+
+        foreach ($units as $unit) {
+            if ($selectedUnit !== 'all' && (string) $unit->id !== $selectedUnit) {
+                continue;
+            }
+
+            $unitLaba = $service->labaRugi((int) $unit->id, $start, $end);
+            $pendapatan = $unitLaba['total_pendapatan'];
+            $beban = $unitLaba['total_beban'];
+            $laba = $unitLaba['laba_bersih'];
+            $margin = $pendapatan > 0 ? ($laba / $pendapatan) * 100 : 0.0;
+            $aktif = $unit->status === 'aktif';
+            $meta = $icons[$unit->nama_jenis] ?? $icons['Lainnya'];
+
+            if (! $aktif) {
+                $rasioLabel = 'Tidak Aktif';
+                $rasioClass = 'text-outline';
+            } elseif ($pendapatan <= 0 && $beban <= 0) {
+                $rasioLabel = 'Belum ada transaksi';
+                $rasioClass = 'text-outline';
+            } elseif ($margin >= 50) {
+                $rasioLabel = number_format($margin, 1, ',', '.') . '% (Tinggi)';
+                $rasioClass = 'text-primary bg-primary-fixed/40';
+            } elseif ($margin >= 15) {
+                $rasioLabel = number_format($margin, 1, ',', '.') . '% (Moderat)';
+                $rasioClass = 'text-on-surface-variant bg-surface-container';
+            } else {
+                $rasioLabel = number_format($margin, 1, ',', '.') . '% (Evaluasi)';
+                $rasioClass = 'text-tertiary-container bg-tertiary-fixed/50';
+            }
+
+            $rows[] = [
+                'key' => (string) $unit->id,
+                'nama' => $unit->nama_unit,
+                'pj' => 'Jenis: ' . ($unit->nama_jenis ?: 'Lainnya') . ' • Status: ' . ucfirst((string) $unit->status),
+                'icon' => $meta['icon'],
+                'icon_bg' => $meta['bg'],
+                'row_bg' => $index % 2 === 1 ? 'bg-surface-container-lowest' : '',
+                'pendapatan' => $pendapatan,
+                'beban' => $beban,
+                'laba' => $laba,
+                'rasio_label' => $rasioLabel,
+                'rasio_class' => $rasioClass,
+                'audit_icon' => $aktif ? 'check_circle' : 'pause_circle',
+                'audit_label' => $aktif ? 'Data Tersinkron' : 'Unit Nonaktif',
+                'audit_class' => $aktif
+                    ? 'bg-secondary-container text-on-secondary-container'
+                    : 'bg-surface-container text-on-surface-variant',
+                'aktif' => $aktif,
+                'jumlah_transaksi' => (int) ($countsPerUnit[$unit->id] ?? 0),
+            ];
+
+            $index++;
+        }
+
+        return $rows;
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    private function trendChart(array $trend, float $max): array
+    {
+        $chart = [];
+        foreach (array_values($trend) as $index => $month) {
+            $chart[] = [
+                'x' => 65 + ($index * 100),
+                'bulan' => $month['bulan'] . ($month['active'] ? '*' : ''),
+                'active' => $month['active'],
+                'pendapatan_h' => $this->chartHeight($month['pendapatan'], $max),
+                'beban_h' => $this->chartHeight($month['beban'], $max),
+                'laba_h' => $this->chartHeight($month['laba'], $max),
+            ];
+        }
+
+        return $chart;
+    }
+
+    private function chartHeight(float $value, float $max): int
+    {
+        if ($value <= 0) {
+            return 0;
+        }
+
+        return (int) max(3, round(($value / $max) * 200));
+    }
+
+    private function shortRupiah(float $value): string
+    {
+        $absolute = abs($value);
+        $sign = $value < 0 ? '-' : '';
+
+        if ($absolute >= 1_000_000_000) {
+            return $sign . 'Rp ' . number_format($absolute / 1_000_000_000, 2, ',', '.') . ' M';
+        }
+
+        if ($absolute >= 1_000_000) {
+            return $sign . 'Rp ' . number_format($absolute / 1_000_000, 1, ',', '.') . ' Jt';
+        }
+
+        if ($absolute >= 1_000) {
+            return $sign . 'Rp ' . number_format($absolute / 1_000, 1, ',', '.') . ' Rb';
+        }
+
+        return $sign . 'Rp ' . number_format($absolute, 0, ',', '.');
+    }
+
+    /**
+     * @return array{0: string, 1: string} [label, arah]
+     */
+    private function growth(float $current, float $previous): array
+    {
+        if (abs($previous) < 0.005) {
+            return ['-', 'flat'];
+        }
+
+        $growth = (($current - $previous) / abs($previous)) * 100;
+        $label = ($growth >= 0 ? '+' : '') . number_format($growth, 1, ',', '.') . '%';
+
+        return [$label, $growth > 0 ? 'up' : ($growth < 0 ? 'down' : 'flat')];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function decodeJson(?string $value): array
+    {
+        if (! $value) {
+            return [];
+        }
+
+        $decoded = json_decode($value, true);
+
+        return is_array($decoded) ? $decoded : [];
     }
 }

@@ -24,6 +24,9 @@
                     Otomatis dari Jurnal UC11 (Read-Only)
                 </span>
             </div>
+            <p class="font-caption text-caption text-on-surface-variant mt-1">
+                <strong class="text-on-surface">{{ $bumdesNama }}</strong> • {{ $wilayah }}
+            </p>
         </div>
 
         <!-- Export & Print Actions -->
@@ -32,7 +35,7 @@
                 <span class="material-symbols-outlined text-[18px]">print</span>
                 Cetak PDF Berita Acara
             </button>
-            <a href="{{ route('laporan-laba-rugi.export-excel', ['unit' => $selectedUnit, 'preset' => $preset, 'start_date' => $startDate, 'end_date' => $endDate]) }}" class="h-11 px-5 rounded-lg bg-primary text-on-primary font-body-semibold text-body-semibold shadow-sm hover:bg-primary-container active:scale-[0.98] transition-all flex items-center gap-2">
+            <a href="{{ route('laporan-laba-rugi.export-excel', array_filter(['unit' => $selectedUnit, 'preset' => $preset, 'start_date' => $startDate, 'end_date' => $endDate, 'custom_date' => $isCustom ? 1 : null])) }}" class="h-11 px-5 rounded-lg bg-primary text-on-primary font-body-semibold text-body-semibold shadow-sm hover:bg-primary-container active:scale-[0.98] transition-all flex items-center gap-2">
                 <span class="material-symbols-outlined text-[18px]">table_view</span>
                 Ekspor Excel (.xlsx)
             </a>
@@ -91,14 +94,6 @@
         </div>
 
         <!-- Quick Period Chips -->
-        @php
-            $presets = [
-                'bulan_ini' => 'Bulan Ini (Oktober 2024)',
-                'triwulan_3' => 'Triwulan III (Jul - Sep)',
-                'ytd_2024' => 'Tahun Berjalan (YTD 2024)',
-                'tahun_2023' => 'Tahun Buku 2023',
-            ];
-        @endphp
         <div class="flex items-center gap-2 mt-3 pt-3 border-none flex-wrap">
             <span class="font-caption text-caption text-on-surface-variant mr-1">Preset Cepat:</span>
             @foreach($presets as $presetKey => $presetLabel)
@@ -106,7 +101,7 @@
                     type="submit"
                     name="preset"
                     value="{{ $presetKey }}"
-                    class="px-3 py-1 rounded-full font-label-sm text-label-sm transition-all {{ $preset === $presetKey ? 'bg-primary text-on-primary' : 'bg-surface-container hover:bg-surface-container-high text-on-surface' }}"
+                    class="px-3 py-1 rounded-full font-label-sm text-label-sm transition-all {{ !$isCustom && $preset === $presetKey ? 'bg-primary text-on-primary' : 'bg-surface-container hover:bg-surface-container-high text-on-surface' }}"
                 >
                     {{ $presetLabel }}
                 </button>
@@ -128,10 +123,15 @@
                 </div>
             </div>
             <div class="mt-4 flex items-center gap-2 font-caption text-caption text-on-surface-variant">
-                <span class="inline-flex items-center font-body-semibold text-primary">
-                    <span class="material-symbols-outlined text-[16px]">arrow_upward</span> {{ $summary['growth_pendapatan'] }}
+                <span class="inline-flex items-center font-body-semibold {{ $summary['growth_pendapatan_arah'] === 'down' ? 'text-tertiary' : 'text-primary' }}">
+                    @if($summary['growth_pendapatan_arah'] === 'flat')
+                        <span class="material-symbols-outlined text-[16px]">remove</span>
+                    @else
+                        <span class="material-symbols-outlined text-[16px]">{{ $summary['growth_pendapatan_arah'] === 'down' ? 'arrow_downward' : 'arrow_upward' }}</span>
+                    @endif
+                    {{ $summary['growth_pendapatan'] }}
                 </span>
-                <span>vs bulan September 2024</span>
+                <span>vs periode sebelumnya</span>
             </div>
             <div class="w-full bg-surface-container-high h-1.5 rounded-full mt-3 overflow-hidden">
                 <div class="bg-primary h-full rounded-full" style="width: 100%"></div>
@@ -173,9 +173,14 @@
             </div>
             <div class="mt-4 flex items-center gap-2 font-caption text-caption text-on-primary-container">
                 <span class="inline-flex items-center font-body-semibold text-secondary-container">
-                    <span class="material-symbols-outlined text-[16px]">arrow_upward</span> {{ $summary['growth_laba'] }}
+                    @if($summary['growth_laba_arah'] === 'flat')
+                        <span class="material-symbols-outlined text-[16px]">remove</span>
+                    @else
+                        <span class="material-symbols-outlined text-[16px]">{{ $summary['growth_laba_arah'] === 'down' ? 'arrow_downward' : 'arrow_upward' }}</span>
+                    @endif
+                    {{ $summary['growth_laba'] }}
                 </span>
-                <span>Margin Bersih: {{ number_format($summary['margin_bersih'], 1) }}% (Sehat)</span>
+                <span>Margin Bersih: {{ number_format($summary['margin_bersih'], 1) }}% ({{ $summary['margin_bersih'] >= 0 ? 'Sehat' : 'Rugi' }})</span>
             </div>
             <div class="w-full bg-primary/40 h-1.5 rounded-full mt-3 overflow-hidden">
                 <div class="bg-secondary-container h-full rounded-full" style="width: {{ max(min($summary['margin_bersih'], 100), 0) }}%"></div>
@@ -193,8 +198,8 @@
             </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-            <span class="w-2 h-2 rounded-full bg-primary animate-ping"></span>
-            <span class="font-label-sm text-label-sm text-primary font-body-semibold">Selisih Rekonsiliasi: Rp 0 (Valid &amp; Seimbang)</span>
+            <span class="w-2 h-2 rounded-full {{ $summary['rekonsiliasi_valid'] ? 'bg-primary' : 'bg-tertiary' }} animate-ping"></span>
+            <span class="font-label-sm text-label-sm {{ $summary['rekonsiliasi_valid'] ? 'text-primary' : 'text-tertiary-container' }} font-body-semibold">Selisih Rekonsiliasi: {{ $summary['rekonsiliasi_label'] }}</span>
         </div>
     </div>
 
@@ -205,7 +210,7 @@
             <div class="flex items-center justify-between mb-4">
                 <div>
                     <h2 class="font-title-md text-title-md text-on-surface">Tren Keuangan 6 Bulan Terakhir</h2>
-                    <p class="font-caption text-caption text-on-surface-variant">Komparasi Pendapatan, Beban, dan Laba Bersih BUMDes (Mei - Okt 2024)</p>
+                    <p class="font-caption text-caption text-on-surface-variant">Komparasi Pendapatan, Beban, dan Laba Bersih BUMDes ({{ $trendRangeLabel }})</p>
                 </div>
                 <div class="flex items-center gap-3 font-caption text-caption">
                     <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-primary"></span> Pendapatan</span>
@@ -238,11 +243,11 @@
                     <h2 class="font-title-md text-title-md text-on-surface">Kontribusi Laba per Unit Usaha</h2>
                     <span class="font-caption text-caption text-primary font-body-semibold">Total 100%</span>
                 </div>
-                <p class="font-caption text-caption text-on-surface-variant mb-4">Bobot surplus bersih periode Oktober 2024</p>
+                <p class="font-caption text-caption text-on-surface-variant mb-4">Bobot surplus bersih {{ $periodeLabel }}</p>
 
                 <!-- Progress Bars -->
                 <div class="space-y-3.5">
-                    @foreach($unitContributions as $unitItem)
+                    @forelse($unitContributions as $unitItem)
                         <div>
                             <div class="flex justify-between font-caption text-caption mb-1">
                                 <span class="font-body-semibold text-on-surface flex items-center gap-1.5">
@@ -252,19 +257,21 @@
                                 <span class="{{ $unitItem['text_color'] }} font-body-semibold">{{ number_format($unitItem['persentase'], 1) }}% (Rp {{ number_format($unitItem['nominal'], 0, ',', '.') }})</span>
                             </div>
                             <div class="w-full bg-surface-container-high h-2.5 rounded-full overflow-hidden">
-                                <div class="{{ $unitItem['bar_color'] }} h-full rounded-full" style="width: {{ $unitItem['persentase'] }}%"></div>
+                                <div class="{{ $unitItem['bar_color'] }} h-full rounded-full" style="width: {{ max(0, min(100, $unitItem['persentase'])) }}%"></div>
                             </div>
                         </div>
-                    @endforeach
+                    @empty
+                        <p class="font-caption text-caption text-outline py-4 text-center">Belum ada laba unit pada periode ini.</p>
+                    @endforelse
                 </div>
             </div>
 
             <div class="mt-4 pt-3 flex items-center justify-between text-caption font-caption text-on-surface-variant bg-surface-container-low p-2.5 rounded-lg">
                 <span class="flex items-center gap-1 text-primary">
                     <span class="material-symbols-outlined text-[16px]">info</span>
-                    PAM Tirta mencatat efisiensi margin tertinggi (76.8%)
+                    {{ $unitHighlight }}
                 </span>
-                <a href="{{ route('laporan-laba-rugi', ['unit' => 'pam']) }}" class="text-primary font-body-semibold hover:underline">Lihat Rincian</a>
+                <a href="{{ route('laporan-laba-rugi') }}" class="text-primary font-body-semibold hover:underline">Lihat Rincian</a>
             </div>
         </div>
     </div>
@@ -417,7 +424,7 @@
         <!-- Legal disclaimer notice -->
         <div class="mt-space-md pt-3 flex items-start gap-2 text-caption font-caption text-outline">
             <span class="material-symbols-outlined text-[16px] shrink-0 text-primary">gavel</span>
-            <span>Laporan Laba Rugi ini merupakan bagian tak terpisahkan dari Laporan Pertanggungjawaban Tahunan (LPJ) BUMDes Tirta Mandiri Sejahtera yang dilaporkan kepada Musyawarah Desa (Musdes) dan Kementerian Desa PDTT melalui sistem e-BUMDes terintegrasi.</span>
+            <span>Laporan Laba Rugi ini merupakan bagian tak terpisahkan dari Laporan Pertanggungjawaban Tahunan (LPJ) {{ $bumdesNama }} yang dilaporkan kepada Musyawarah Desa (Musdes) dan Kementerian Desa PDTT melalui sistem e-BUMDes terintegrasi.</span>
         </div>
     </div>
 </div>

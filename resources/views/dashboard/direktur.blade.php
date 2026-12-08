@@ -19,7 +19,7 @@
                     </span>
                 </div>
                 <p class="font-caption text-caption text-on-surface-variant mt-0.5 truncate">
-                    BUMDes Tirta Mandiri Sejahtera • Direktur: {{ $direkturNama }} • NIK Perangkat: {{ $nikPerangkat }}
+                    {{ $bumdesNama }} • Direktur: {{ $direkturNama }}
                 </p>
             </div>
         </div>
@@ -99,17 +99,28 @@
                 Rp {{ number_format($kpi['pemasukan'], 0, ',', '.') }}
             </div>
             <div class="flex items-center gap-space-xs font-caption text-caption">
-                <span class="inline-flex items-center text-secondary font-body-semibold">
-                    <span class="material-symbols-outlined text-[16px]">arrow_upward</span> {{ $kpi['growth_mom'] }}
+                <span class="inline-flex items-center {{ $kpi['growth_mom_arah'] === 'down' ? 'text-tertiary-container' : 'text-secondary' }} font-body-semibold">
+                    @if($kpi['growth_mom_arah'] === 'flat')
+                        <span class="material-symbols-outlined text-[16px]">remove</span>
+                    @else
+                        <span class="material-symbols-outlined text-[16px]">{{ $kpi['growth_mom_arah'] === 'down' ? 'arrow_downward' : 'arrow_upward' }}</span>
+                    @endif
+                    {{ $kpi['growth_mom'] }}
                 </span>
-                <span class="text-on-surface-variant">vs bulan sebelumnya (MoM)</span>
+                <span class="text-on-surface-variant">vs periode sebelumnya (MoM)</span>
             </div>
             <div class="mt-space-md pt-space-xs flex justify-between items-center text-caption font-caption text-outline">
-                <span>Target Bulanan: Rp {{ number_format($kpi['target'], 0, ',', '.') }}</span>
-                <span class="text-primary font-body-semibold">{{ number_format($kpi['target_achievement'], 1) }}%</span>
+                <span>{{ $kpi['target'] > 0 ? 'Target Bulanan: Rp ' . number_format($kpi['target'], 0, ',', '.') : 'Target bulanan belum ditetapkan' }}</span>
+                @if($kpi['target'] > 0)
+                    <span class="text-primary font-body-semibold">{{ number_format($kpi['target_achievement'], 1) }}%</span>
+                @endif
             </div>
             <div class="w-full h-1.5 bg-surface-container rounded-full mt-1.5 overflow-hidden">
                 <div class="h-full bg-primary rounded-full" style="width: {{ $kpi['target_bar'] }}%;"></div>
+            </div>
+            <div class="mt-space-xs flex justify-between items-center text-caption font-caption text-outline">
+                <span>Jumlah Transaksi Aktif</span>
+                <span class="text-on-surface font-body-semibold">{{ number_format($kpi['jumlah_transaksi'], 0, ',', '.') }}</span>
             </div>
         </div>
 
@@ -132,11 +143,11 @@
                 <span class="text-on-surface-variant">dari omzet (Batas aman &lt;45%)</span>
             </div>
             <div class="mt-space-md pt-space-xs flex justify-between items-center text-caption font-caption text-outline">
-                <span>Alokasi Operasional Terpakai</span>
-                <span class="text-on-surface font-body-semibold">Rp {{ $kpi['beban_juta'] }}M / {{ $kpi['alokasi_juta'] }}M</span>
+                <span>Beban per Transaksi Aktif</span>
+                <span class="text-on-surface font-body-semibold">Rp {{ number_format($kpi['jumlah_transaksi'] > 0 ? $kpi['beban'] / $kpi['jumlah_transaksi'] : 0, 0, ',', '.') }}</span>
             </div>
             <div class="w-full h-1.5 bg-surface-container rounded-full mt-1.5 overflow-hidden">
-                <div class="h-full bg-tertiary-fixed-dim rounded-full" style="width: {{ $kpi['opex_usage_percent'] }}%;"></div>
+                <div class="h-full bg-tertiary-fixed-dim rounded-full" style="width: {{ $kpi['rasio_beban_bar'] }}%;"></div>
             </div>
         </div>
 
@@ -153,13 +164,13 @@
                 Rp {{ number_format($kpi['laba_bersih'], 0, ',', '.') }}
             </div>
             <div class="flex items-center gap-space-xs font-caption text-caption">
-                <span class="inline-flex items-center text-primary font-body-semibold">
+                <span class="inline-flex items-center {{ $kpi['laba_bersih'] < 0 ? 'text-tertiary-container' : 'text-primary' }} font-body-semibold">
                     <span class="material-symbols-outlined text-[16px]">show_chart</span> Net Margin {{ $kpi['net_margin'] }}
                 </span>
-                <span class="text-on-surface-variant">Kinerja Sangat Unggul</span>
+                <span class="text-on-surface-variant">{{ $kpi['laba_bersih'] >= 0 ? 'Surplus periode berjalan' : 'Defisit periode berjalan' }}</span>
             </div>
             <div class="mt-space-md pt-space-xs flex justify-between items-center text-caption font-caption text-outline">
-                <span>Alokasi PADes (40% Regulasi)</span>
+                <span>Estimasi Alokasi PADes (40%)</span>
                 <span class="text-primary font-body-semibold">Rp {{ number_format($kpi['alokasi_pades'], 0, ',', '.') }}</span>
             </div>
             <div class="w-full h-1.5 bg-surface-container rounded-full mt-1.5 overflow-hidden">
@@ -180,11 +191,11 @@
                 <span class="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-body-semibold">{{ $kpi['kesehatan_label'] }}</span>
             </div>
             <div class="flex items-center gap-space-xs font-caption text-caption text-on-surface-variant">
-                <span>Standar Akuntabilitas Permendesa No. 3/2021</span>
+                <span>Keseimbangan jurnal debit-kredit periode berjalan</span>
             </div>
             <div class="mt-space-md pt-space-xs flex justify-between items-center text-caption font-caption text-outline">
-                <span>Status Audit Triwulan III</span>
-                <span class="text-secondary font-body-semibold">WTP (Tanpa Catatan)</span>
+                <span>Status Buku Besar</span>
+                <span class="{{ $kpi['kesehatan_bar'] >= 100 ? 'text-secondary' : 'text-tertiary-container' }} font-body-semibold">{{ $kpi['kesehatan_label'] }}</span>
             </div>
             <div class="w-full h-1.5 bg-surface-container rounded-full mt-1.5 overflow-hidden">
                 <div class="h-full bg-secondary rounded-full" style="width: {{ $kpi['kesehatan_bar'] }}%;"></div>
@@ -200,7 +211,7 @@
                 <div>
                     <div class="flex items-center gap-2">
                         <h3 class="font-headline-sm text-headline-sm text-on-surface">Tren Pendapatan, Beban &amp; Laba</h3>
-                        <span class="font-caption text-caption px-2 py-0.5 rounded bg-surface-container text-on-surface-variant">Mei – Oktober 2024</span>
+                        <span class="font-caption text-caption px-2 py-0.5 rounded bg-surface-container text-on-surface-variant">{{ $trendRangeLabel }}</span>
                     </div>
                     <p class="font-caption text-caption text-on-surface-variant">Visualisasi performa fiskal semester berjalan dalam jutaan Rupiah (Jt)</p>
                 </div>
@@ -225,69 +236,32 @@
                 <svg class="w-full h-full" fill="none" preserveAspectRatio="none" viewBox="0 0 680 240">
                     <!-- Horizontal Grid Lines -->
                     <line class="text-surface-container-high" stroke="currentColor" stroke-dasharray="3 3" x1="40" x2="670" y1="20" y2="20"></line>
-                    <text class="text-[10px] text-outline" fill="currentColor" x="10" y="24">50Jt</text>
+                    <text class="text-[10px] text-outline" fill="currentColor" x="10" y="24">{{ $chartTicks[0] }}</text>
                     <line class="text-surface-container-high" stroke="currentColor" stroke-dasharray="3 3" x1="40" x2="670" y1="75" y2="75"></line>
-                    <text class="text-[10px] text-outline" fill="currentColor" x="10" y="79">37.5Jt</text>
+                    <text class="text-[10px] text-outline" fill="currentColor" x="10" y="79">{{ $chartTicks[1] }}</text>
                     <line class="text-surface-container-high" stroke="currentColor" stroke-dasharray="3 3" x1="40" x2="670" y1="130" y2="130"></line>
-                    <text class="text-[10px] text-outline" fill="currentColor" x="10" y="134">25Jt</text>
+                    <text class="text-[10px] text-outline" fill="currentColor" x="10" y="134">{{ $chartTicks[2] }}</text>
                     <line class="text-surface-container-high" stroke="currentColor" stroke-dasharray="3 3" x1="40" x2="670" y1="185" y2="185"></line>
-                    <text class="text-[10px] text-outline" fill="currentColor" x="10" y="189">12.5Jt</text>
+                    <text class="text-[10px] text-outline" fill="currentColor" x="10" y="189">{{ $chartTicks[3] }}</text>
                     <line class="text-outline-variant" stroke="currentColor" x1="40" x2="670" y1="220" y2="220"></line>
 
-                    <!-- MEI (38Jt, 14Jt, 24Jt) -->
-                    <g transform="translate(65, 0)">
-                        <rect class="fill-primary" height="154" opacity="0.9" rx="2" width="16" x="0" y="66"></rect>
-                        <rect class="fill-tertiary-fixed-dim" height="62" rx="2" width="16" x="18" y="158"></rect>
-                        <rect class="fill-secondary" height="106" rx="2" width="16" x="36" y="114"></rect>
-                        <text class="text-[11px] text-on-surface-variant font-label-sm" fill="currentColor" text-anchor="middle" x="26" y="235">Mei</text>
-                    </g>
-
-                    <!-- JUN (41Jt, 15Jt, 26Jt) -->
-                    <g transform="translate(165, 0)">
-                        <rect class="fill-primary" height="167" opacity="0.9" rx="2" width="16" x="0" y="53"></rect>
-                        <rect class="fill-tertiary-fixed-dim" height="66" rx="2" width="16" x="18" y="154"></rect>
-                        <rect class="fill-secondary" height="114" rx="2" width="16" x="36" y="106"></rect>
-                        <text class="text-[11px] text-on-surface-variant font-label-sm" fill="currentColor" text-anchor="middle" x="26" y="235">Jun</text>
-                    </g>
-
-                    <!-- JUL (40Jt, 14.5Jt, 25.5Jt) -->
-                    <g transform="translate(265, 0)">
-                        <rect class="fill-primary" height="162" opacity="0.9" rx="2" width="16" x="0" y="58"></rect>
-                        <rect class="fill-tertiary-fixed-dim" height="64" rx="2" width="16" x="18" y="156"></rect>
-                        <rect class="fill-secondary" height="112" rx="2" width="16" x="36" y="108"></rect>
-                        <text class="text-[11px] text-on-surface-variant font-label-sm" fill="currentColor" text-anchor="middle" x="26" y="235">Jul</text>
-                    </g>
-
-                    <!-- AGU (44Jt, 15.2Jt, 28.8Jt) -->
-                    <g transform="translate(365, 0)">
-                        <rect class="fill-primary" height="180" opacity="0.9" rx="2" width="16" x="0" y="40"></rect>
-                        <rect class="fill-tertiary-fixed-dim" height="67" rx="2" width="16" x="18" y="153"></rect>
-                        <rect class="fill-secondary" height="127" rx="2" width="16" x="36" y="93"></rect>
-                        <text class="text-[11px] text-on-surface-variant font-label-sm" fill="currentColor" text-anchor="middle" x="26" y="235">Agu</text>
-                    </g>
-
-                    <!-- SEP (43.2Jt, 15.8Jt, 27.4Jt) -->
-                    <g transform="translate(465, 0)">
-                        <rect class="fill-primary" height="176" opacity="0.9" rx="2" width="16" x="0" y="44"></rect>
-                        <rect class="fill-tertiary-fixed-dim" height="70" rx="2" width="16" x="18" y="150"></rect>
-                        <rect class="fill-secondary" height="120" rx="2" width="16" x="36" y="100"></rect>
-                        <text class="text-[11px] text-on-surface-variant font-label-sm" fill="currentColor" text-anchor="middle" x="26" y="235">Sep</text>
-                    </g>
-
-                    <!-- OKT (Berjalan: 48.65Jt, 16.32Jt, 32.33Jt) -->
-                    <g transform="translate(565, 0)">
-                        <rect class="fill-primary" height="199" rx="2" width="16" x="0" y="21"></rect>
-                        <rect class="fill-tertiary-fixed" height="72" rx="2" width="16" x="18" y="148"></rect>
-                        <rect class="fill-secondary" height="142" rx="2" width="16" x="36" y="78"></rect>
-                        <circle class="fill-secondary-container" cx="8" cy="21" r="3"></circle>
-                        <text class="text-[11px] text-primary font-body-semibold" fill="currentColor" text-anchor="middle" x="26" y="235">Okt*</text>
-                    </g>
+                    @foreach($trendChart as $bar)
+                        <g transform="translate({{ $bar['x'] }}, 0)">
+                            <rect class="fill-primary" height="{{ $bar['pendapatan_h'] }}" opacity="{{ $bar['active'] ? '1' : '0.9' }}" rx="2" width="16" x="0" y="{{ 220 - $bar['pendapatan_h'] }}"></rect>
+                            <rect class="{{ $bar['active'] ? 'fill-tertiary-fixed' : 'fill-tertiary-fixed-dim' }}" height="{{ $bar['beban_h'] }}" rx="2" width="16" x="18" y="{{ 220 - $bar['beban_h'] }}"></rect>
+                            <rect class="fill-secondary" height="{{ $bar['laba_h'] }}" rx="2" width="16" x="36" y="{{ 220 - $bar['laba_h'] }}"></rect>
+                            @if($bar['active'])
+                                <circle class="fill-secondary-container" cx="8" cy="{{ 220 - $bar['pendapatan_h'] }}" r="3"></circle>
+                            @endif
+                            <text class="text-[11px] {{ $bar['active'] ? 'text-primary font-body-semibold' : 'text-on-surface-variant font-label-sm' }}" fill="currentColor" text-anchor="middle" x="26" y="235">{{ $bar['bulan'] }}</text>
+                        </g>
+                    @endforeach
                 </svg>
             </div>
 
             <div class="mt-space-md pt-space-sm border-t-0 flex flex-wrap items-center justify-between font-caption text-caption text-on-surface-variant">
-                <span>*Catatan Direksi: Bulan Oktober mencatatkan performa tertinggi disokong lonjakan kunjungan Ekowisata &amp; efisiensi operasional PAM.</span>
-                <span class="font-body-semibold text-primary">Rata-rata Margin Semester I-II: 63.8%</span>
+                <span>*Catatan: {{ $trendActiveLabel }} merupakan periode berjalan pada grafik.</span>
+                <span class="font-body-semibold text-primary">Rata-rata Margin Bulanan: {{ $averageMarginLabel }}</span>
             </div>
         </div>
 
@@ -298,21 +272,25 @@
                     <h3 class="font-headline-sm text-headline-sm text-on-surface">Kontribusi Laba Unit</h3>
                     <span class="material-symbols-outlined text-outline text-[20px]" title="Distribusi laba bersih per unit usaha">pie_chart</span>
                 </div>
-                <p class="font-caption text-caption text-on-surface-variant mb-space-md">Pangsa pembentukan laba bersih total Rp 32.330.000</p>
+                <p class="font-caption text-caption text-on-surface-variant mb-space-md">Pangsa pembentukan laba bersih total Rp {{ number_format($totalLaba, 0, ',', '.') }}</p>
 
                 <!-- Donut Visualization -->
                 <div class="relative w-44 h-44 mx-auto my-2 flex items-center justify-center">
                     <svg class="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
                         <circle class="text-surface-container" cx="50" cy="50" fill="transparent" r="38" stroke="currentColor" stroke-width="14"></circle>
-                        <circle class="text-primary" cx="50" cy="50" fill="transparent" r="38" stroke="currentColor" stroke-dasharray="159.7 238.76" stroke-dashoffset="0" stroke-width="14"></circle>
-                        <circle class="text-secondary" cx="50" cy="50" fill="transparent" r="38" stroke="currentColor" stroke-dasharray="58.0 238.76" stroke-dashoffset="-159.7" stroke-width="14"></circle>
-                        <circle class="text-secondary-fixed-dim" cx="50" cy="50" fill="transparent" r="38" stroke="currentColor" stroke-dasharray="19.5 238.76" stroke-dashoffset="-217.7" stroke-width="14"></circle>
-                        <circle class="text-tertiary-fixed-dim" cx="50" cy="50" fill="transparent" r="38" stroke="currentColor" stroke-dasharray="1.5 238.76" stroke-dashoffset="-237.2" stroke-width="14"></circle>
+                        @foreach($donutSegments as $segment)
+                            <circle class="{{ $segment['stroke_class'] }}" cx="50" cy="50" fill="transparent" r="38" stroke="currentColor" stroke-dasharray="{{ $segment['dash'] }} 238.76" stroke-dashoffset="{{ $segment['offset'] }}" stroke-width="14"></circle>
+                        @endforeach
                     </svg>
                     <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
                         <span class="font-caption text-caption text-on-surface-variant">Penopang Utama</span>
-                        <span class="font-metric-md text-metric-md text-primary leading-tight">66.9%</span>
-                        <span class="font-label-sm text-label-sm text-secondary font-body-semibold">PAM Desa</span>
+                        @if($donutTop)
+                            <span class="font-metric-md text-metric-md text-primary leading-tight">{{ $donutTop['persen'] }}</span>
+                            <span class="font-label-sm text-label-sm text-secondary font-body-semibold">{{ \Illuminate\Support\Str::limit($donutTop['nama'], 18) }}</span>
+                        @else
+                            <span class="font-metric-md text-metric-md text-outline leading-tight">0,0%</span>
+                            <span class="font-label-sm text-label-sm text-outline font-body-semibold">Belum ada data</span>
+                        @endif
                     </div>
                 </div>
             </div>
@@ -341,7 +319,7 @@
             <div>
                 <div class="flex items-center gap-2">
                     <h3 class="font-headline-sm text-headline-sm text-on-surface">Matriks Performa Komparatif Seluruh Unit Usaha</h3>
-                    <span class="font-caption text-caption px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-body-semibold">5 Unit Terdata</span>
+                    <span class="font-caption text-caption px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-body-semibold">{{ $jumlahUnit }} Unit Terdata</span>
                 </div>
                 <p class="font-caption text-caption text-on-surface-variant mt-0.5">Penetapan akuntabilitas finansial, beban operasional, dan kepatuhan audit per unit usaha.</p>
             </div>
@@ -362,8 +340,9 @@
                         <th class="py-3.5 px-space-md text-right">Pendapatan Kotor</th>
                         <th class="py-3.5 px-space-md text-right">Beban Operasional</th>
                         <th class="py-3.5 px-space-md text-right">Laba Bersih</th>
+                        <th class="py-3.5 px-space-md text-center">Jumlah Transaksi</th>
                         <th class="py-3.5 px-space-md text-center">Rasio Profitabilitas</th>
-                        <th class="py-3.5 px-space-md text-center">Status Audit Triwulan</th>
+                        <th class="py-3.5 px-space-md text-center">Status Data Unit</th>
                         <th class="py-3.5 px-space-lg text-center">Tindakan Direksi</th>
                     </tr>
                 </thead>
@@ -390,6 +369,9 @@
                             <td class="py-4 px-space-md text-right {{ $unitRow['aktif'] ? 'font-body-semibold text-secondary' : 'text-outline' }}">
                                 Rp {{ number_format($unitRow['laba'], 0, ',', '.') }}
                             </td>
+                            <td class="py-4 px-space-md text-center {{ $unitRow['aktif'] ? 'text-on-surface font-body-semibold' : 'text-outline' }}">
+                                {{ number_format($unitRow['jumlah_transaksi'], 0, ',', '.') }}
+                            </td>
                             <td class="py-4 px-space-md text-center">
                                 @if($unitRow['aktif'])
                                     <span class="inline-flex items-center gap-1 font-body-semibold {{ $unitRow['rasio_class'] }} font-label-sm text-label-sm px-2 py-0.5 rounded">
@@ -406,7 +388,7 @@
                             </td>
                             <td class="py-4 px-space-lg text-center">
                                 @if($unitRow['aktif'])
-                                    <a href="{{ route('laporan-laba-rugi', ['unit' => $unitRow['key']]) }}" class="px-3 py-1.5 rounded-lg bg-surface-container hover:bg-surface-variant text-primary font-label-sm text-label-sm transition-colors inline-flex items-center gap-1">
+                                    <a href="{{ route('laporan-laba-rugi', array_filter(['unit' => $unitRow['key'], 'preset' => $selectedPeriod])) }}" class="px-3 py-1.5 rounded-lg bg-surface-container hover:bg-surface-variant text-primary font-label-sm text-label-sm transition-colors inline-flex items-center gap-1">
                                         <span class="material-symbols-outlined text-[16px]">pageview</span>
                                         Rincian Akun
                                     </a>
@@ -426,16 +408,20 @@
         <div class="p-space-md bg-surface-container flex flex-col sm:flex-row items-center justify-between gap-space-sm font-label-md text-label-md">
             <div class="flex items-center gap-2 text-on-surface-variant">
                 <span class="material-symbols-outlined text-[18px]">balance</span>
-                <span>Total Konsolidasian: <strong class="text-on-surface">5 Unit Bisnis</strong> (4 Aktif Beroperasi, 1 Pra-Operasional)</span>
+                <span>Total Konsolidasian: <strong class="text-on-surface">{{ $jumlahUnit }} Unit Bisnis</strong> ({{ $unitAktif }} Aktif Beroperasi)</span>
             </div>
             <div class="flex items-center gap-space-lg">
                 <div class="text-right">
+                    <span class="font-caption text-caption text-outline">Jumlah Transaksi:</span>
+                    <span class="font-body-semibold text-body-semibold text-on-surface ml-1">{{ number_format($totalTransaksi, 0, ',', '.') }}</span>
+                </div>
+                <div class="text-right">
                     <span class="font-caption text-caption text-outline">Akumulasi Omzet:</span>
-                    <span class="font-body-semibold text-body-semibold text-primary ml-1">Rp 48.650.000</span>
+                    <span class="font-body-semibold text-body-semibold text-primary ml-1">Rp {{ number_format($totalPendapatan, 0, ',', '.') }}</span>
                 </div>
                 <div class="text-right">
                     <span class="font-caption text-caption text-outline">Total Laba Bersih:</span>
-                    <span class="font-body-semibold text-body-semibold text-secondary ml-1">Rp 32.330.000</span>
+                    <span class="font-body-semibold text-body-semibold text-secondary ml-1">Rp {{ number_format($totalLaba, 0, ',', '.') }}</span>
                 </div>
             </div>
         </div>
@@ -479,7 +465,7 @@
 
                 <!-- Recent Audit Log Entries List -->
                 <div class="space-y-space-sm">
-                    @foreach($auditLogs as $log)
+                    @forelse($auditLogs as $log)
                         <div class="p-3 rounded-lg bg-surface-container-low flex items-start gap-3 searchable-executive-item">
                             <div class="w-7 h-7 rounded-full {{ $log['icon_class'] }} flex items-center justify-center shrink-0 mt-0.5">
                                 <span class="material-symbols-outlined text-[16px]">{{ $log['icon'] }}</span>
@@ -494,7 +480,11 @@
                                 </p>
                             </div>
                         </div>
-                    @endforeach
+                    @empty
+                        <div class="p-6 rounded-lg bg-surface-container-low text-center font-caption text-caption text-outline">
+                            Belum ada aktivitas audit pada lingkup unit dan periode ini.
+                        </div>
+                    @endforelse
                 </div>
             </div>
 
@@ -521,7 +511,7 @@
                         </div>
                     </div>
                     <span class="font-caption text-caption px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant">
-                        {{ $periodLabels[$selectedPeriod] ?? 'Oktober 2024' }}
+                        {{ $periodLabels[$selectedPeriod] ?? '-' }}
                     </span>
                 </div>
 
@@ -625,7 +615,7 @@
                     <h4 class="font-title-md text-title-md text-on-primary">SOP Tata Kelola Keuangan</h4>
                 </div>
                 <p class="font-caption text-caption text-on-primary-container leading-relaxed">
-                    Sesuai AD/ART dan SOP Tata Kelola Desa Tirta Mandiri:
+                    Sesuai AD/ART dan SOP Tata Kelola {{ $bumdesNama }}:
                 </p>
                 <ul class="font-caption text-caption text-on-primary-container space-y-2 mt-space-sm">
                     <li class="flex items-start gap-2">
@@ -641,10 +631,10 @@
 
             <div class="mt-space-md pt-space-sm border-t border-primary/40 flex items-center justify-between text-on-primary-container font-caption text-caption">
                 <span>Klarifikasi Akun? Hubungi Pengelola:</span>
-                <a href="{{ route('dashboard-pengelola') }}" class="text-on-primary font-body-semibold hover:underline flex items-center gap-1">
+                <span class="text-on-primary font-body-semibold flex items-center gap-1">
                     <span class="material-symbols-outlined text-[16px]">contact_support</span>
-                    Bpk. Hartono
-                </a>
+                    Pengelola BUMDes
+                </span>
             </div>
         </div>
     </div>
@@ -663,12 +653,12 @@
             </button>
         </div>
         <p class="font-body-md text-body-md text-on-surface-variant mb-4">
-            Pelaporan keuangan BUMDes Tirta Mandiri Sejahtera telah memenuhi struktur baku <strong>Permendesa PDTT No. 3 Tahun 2021</strong> dan standar akuntansi <strong>SAK-ETAP</strong>.
+            Pelaporan keuangan {{ $bumdesNama }} disusun mengikuti struktur baku <strong>Permendesa PDTT No. 3 Tahun 2021</strong> dan standar akuntansi <strong>SAK-ETAP</strong> berdasarkan jurnal resmi.
         </p>
         <div class="bg-surface-container-low rounded-lg p-3 space-y-2 text-caption font-caption text-on-surface mb-4">
-            <div class="flex justify-between"><span>Opini Audit Triwulan III:</span><strong class="text-secondary">Wajar Tanpa Pengecualian (WTP)</strong></div>
-            <div class="flex justify-between"><span>Alokasi PADes Wajib (40%):</span><strong class="text-primary">Rp {{ number_format($kpi['alokasi_pades'], 0, ',', '.') }}</strong></div>
-            <div class="flex justify-between"><span>Keseimbangan Buku Besar:</span><strong class="text-secondary">100% Terverifikasi</strong></div>
+            <div class="flex justify-between"><span>Status Buku Besar:</span><strong class="{{ $kpi['kesehatan_bar'] >= 100 ? 'text-secondary' : 'text-tertiary-container' }}">{{ $kpi['kesehatan_label'] }}</strong></div>
+            <div class="flex justify-between"><span>Estimasi Alokasi PADes (40%):</span><strong class="text-primary">Rp {{ number_format($kpi['alokasi_pades'], 0, ',', '.') }}</strong></div>
+            <div class="flex justify-between"><span>Keseimbangan Debit-Kredit:</span><strong class="text-secondary">{{ $kpi['kesehatan_skor'] }} Terverifikasi</strong></div>
         </div>
         <div class="flex justify-end">
             <button type="button" onclick="closeComplianceModal()" class="px-4 py-2 rounded-lg bg-primary text-on-primary font-label-md text-label-md hover:bg-primary-container">

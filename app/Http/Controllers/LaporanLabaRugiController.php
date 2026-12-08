@@ -2,71 +2,59 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\LaporanKeuanganService;
+use App\Support\Tenant;
 use Carbon\Carbon;
+use Carbon\CarbonInterface;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class LaporanLabaRugiController extends Controller
 {
     /**
-     * Menampilkan halaman Laporan Laba Rugi BUMDes Tirta Mandiri Sejahtera.
+     * Menampilkan Laporan Laba Rugi yang dihitung langsung dari jurnal resmi.
      */
     public function index(Request $request)
     {
-        $selectedUnit = $request->input('unit', 'all');
-        $preset = $request->input('preset', 'bulan_ini');
-        $startDate = $request->input('start_date', '2024-10-01');
-        $endDate = $request->input('end_date', '2024-10-31');
+        $service = new LaporanKeuanganService();
+        $units = $service->unitOptions();
+        $anchor = $service->latestAnchor();
 
-        // Penyesuaian tanggal otomatis jika memilih preset cepat
-        if ($request->filled('preset') && !$request->has('custom_date')) {
-            switch ($preset) {
-                case 'triwulan_3':
-                    $startDate = '2024-07-01';
-                    $endDate = '2024-09-30';
-                    break;
-                case 'ytd_2024':
-                    $startDate = '2024-01-01';
-                    $endDate = '2024-10-31';
-                    break;
-                case 'tahun_2023':
-                    $startDate = '2023-01-01';
-                    $endDate = '2023-12-31';
-                    break;
-                case 'bulan_ini':
-                default:
-                    $startDate = '2024-10-01';
-                    $endDate = '2024-10-31';
-                    break;
-            }
-        }
+        $selectedUnit = $this->resolveUnit($request->input('unit', 'all'), $units);
+        [$start, $end, $preset, $isCustom] = $this->resolvePeriode($request, $anchor);
 
-        $data = $this->buildReportData($selectedUnit, $startDate, $endDate, $preset);
+        $data = $this->buildReportData($service, $selectedUnit, $start, $end, $preset, $isCustom, $units, $anchor);
 
         return view('laporan.laba-rugi', $data);
     }
 
     /**
-     * Mengekspor data Laporan Laba Rugi ke format CSV/Excel (.xlsx-compatible).
+     * Mengekspor data Laporan Laba Rugi ke CSV (.xlsx-compatible).
      */
     public function exportExcel(Request $request): StreamedResponse
     {
-        $selectedUnit = $request->input('unit', 'all');
-        $preset = $request->input('preset', 'bulan_ini');
-        $startDate = $request->input('start_date', '2024-10-01');
-        $endDate = $request->input('end_date', '2024-10-31');
+        $service = new LaporanKeuanganService();
+        $units = $service->unitOptions();
+        $anchor = $service->latestAnchor();
 
-        $data = $this->buildReportData($selectedUnit, $startDate, $endDate, $preset);
-        $filename = 'Laporan_Laba_Rugi_BUMDes_' . $selectedUnit . '_' . $startDate . '_sd_' . $endDate . '.csv';
+        $selectedUnit = $this->resolveUnit($request->input('unit', 'all'), $units);
+        [$start, $end, $preset, $isCustom] = $this->resolvePeriode($request, $anchor);
+
+        $data = $this->buildReportData($service, $selectedUnit, $start, $end, $preset, $isCustom, $units, $anchor);
+
+        $filename = 'Laporan_Laba_Rugi_' . $this->slug($data['bumdesNama'])
+            . '_' . $selectedUnit . '_' . $start->format('Ymd') . '_sd_' . $end->format('Ymd') . '.csv';
 
         return response()->streamDownload(function () use ($data) {
             $handle = fopen('php://output', 'w');
-            // BOM UTF-8 agar terbaca rapi di Microsoft Excel
             fprintf($handle, chr(0xEF) . chr(0xBB) . chr(0xBF));
 
-            fputcsv($handle, ['LAPORAN LABA RUGI - BUMDes TIRTA MANDIRI SEJAHTERA'], ';');
+            fputcsv($handle, ['LAPORAN LABA RUGI - ' . strtoupper($data['bumdesNama'])], ';');
+            fputcsv($handle, ['Wilayah', $data['wilayah']], ';');
             fputcsv($handle, ['Periode', $data['periodeLabel']], ';');
             fputcsv($handle, ['Unit Usaha', $data['unitLabel']], ';');
+            fputcsv($handle, ['Dicetak', $data['summary']['waktu_cetak']], ';');
             fputcsv($handle, [], ';');
 
             fputcsv($handle, ['Kode Akun', 'Uraian Akun Rekening Keuangan', 'Unit Penanggungjawab', 'Realisasi (IDR)'], ';');
@@ -92,152 +80,156 @@ class LaporanLabaRugiController extends Controller
     }
 
     /**
-     * Menyusun struktur data laporan (dapat dihubungkan ke Eloquent Model Jurnal/Akun).
+     * @param array<string, string> $units
      */
-    private function buildReportData(string $selectedUnit, string $startDate, string $endDate, string $preset): array
+    private function resolveUnit($value, array $units): string
     {
-        $units = [
-            'all' => 'Semua Unit Usaha (Konsolidasi)',
-            'pam' => 'PAM Tirta Sejahtera (Air Bersih)',
-            'sembako' => 'Toko Sembako Berkah',
-            'wisata' => 'Ekowisata Sendang Geulis',
-            'alsintan' => 'Sewa Traktor & Alsintan',
-        ];
+        $value = (string) $value;
 
-        $multiplier = match ($preset) {
-            'triwulan_3' => 2.85,
-            'ytd_2024' => 9.4,
-            'tahun_2023' => 11.2,
-            default => 1.0,
-        };
+        return array_key_exists($value, $units) ? $value : 'all';
+    }
 
-        $allPendapatan = [
-            [
-                'kode' => '4-101',
-                'uraian' => 'Pendapatan Penjualan Air Bersih & Meteran',
-                'unit_key' => 'pam',
-                'unit_nama' => 'PAM Tirta Sejahtera',
-                'jumlah' => (int) round(28200000 * $multiplier),
-            ],
-            [
-                'kode' => '4-201',
-                'uraian' => 'Penjualan Retail & Sembako Warga',
-                'unit_key' => 'sembako',
-                'unit_nama' => 'Toko Sembako Berkah',
-                'jumlah' => (int) round(7850000 * $multiplier),
-            ],
-            [
-                'kode' => '4-301',
-                'uraian' => 'Retribusi Tiket Masuk & Wahana Wisata',
-                'unit_key' => 'wisata',
-                'unit_nama' => 'Ekowisata Sendang Geulis',
-                'jumlah' => (int) round(10600000 * $multiplier),
-            ],
-            [
-                'kode' => '4-401',
-                'uraian' => 'Pendapatan Jasa Sewa Alsintan & Traktor Tani',
-                'unit_key' => 'alsintan',
-                'unit_nama' => 'Sewa Alsintan & Traktor',
-                'jumlah' => (int) round(2000000 * $multiplier),
-            ],
-        ];
+    /**
+     * @return array{0: Carbon, 1: Carbon, 2: string, 3: bool}
+     */
+    private function resolvePeriode(Request $request, Carbon $anchor): array
+    {
+        $preset = (string) $request->input('preset', 'bulan_ini');
+        $isCustom = $request->boolean('custom_date');
 
-        $allBeban = [
-            [
-                'kode' => '5-101',
-                'uraian' => 'Beban Tarif Listrik PLN Pompa Submersible',
-                'unit_key' => 'pam',
-                'unit_nama' => 'PAM Tirta Sejahtera',
-                'jumlah' => (int) round(4120000 * $multiplier),
-            ],
-            [
-                'kode' => '5-102',
-                'uraian' => 'Beban Pemeliharaan Pipa & Fitting Distribusi',
-                'unit_key' => 'pam',
-                'unit_nama' => 'PAM Tirta Sejahtera',
-                'jumlah' => (int) round(2450000 * $multiplier),
-            ],
-            [
-                'kode' => '5-201',
-                'uraian' => 'Harga Pokok Penjualan (HPP Bahan Pokok Sembako)',
-                'unit_key' => 'sembako',
-                'unit_nama' => 'Toko Sembako Berkah',
-                'jumlah' => (int) round(5200000 * $multiplier),
-            ],
-            [
-                'kode' => '5-301',
-                'uraian' => 'Beban Kebersihan, Keamanan & Petugas Wisata',
-                'unit_key' => 'wisata',
-                'unit_nama' => 'Ekowisata Sendang Geulis',
-                'jumlah' => (int) round(2750000 * $multiplier),
-            ],
-            [
-                'kode' => '5-501',
-                'uraian' => 'Beban Administrasi, ATK & Operasional Kantor BUMDes',
-                'unit_key' => 'sekretariat',
-                'unit_nama' => 'Sekretariat BUMDes',
-                'jumlah' => (int) round(1800000 * $multiplier),
-            ],
-        ];
+        if ($isCustom) {
+            $start = $this->parseDate($request->input('start_date'));
+            $end = $this->parseDate($request->input('end_date'));
 
-        $pendapatanItems = $selectedUnit === 'all'
-            ? $allPendapatan
-            : array_values(array_filter($allPendapatan, fn($item) => $item['unit_key'] === $selectedUnit));
+            if ($start && $end) {
+                if ($start->greaterThan($end)) {
+                    [$start, $end] = [$end, $start];
+                }
 
-        $bebanItems = $selectedUnit === 'all'
-            ? $allBeban
-            : array_values(array_filter($allBeban, fn($item) => $item['unit_key'] === $selectedUnit));
+                return [$start->startOfDay(), $end->endOfDay(), $preset, true];
+            }
+        }
 
-        $totalPendapatan = array_sum(array_column($pendapatanItems, 'jumlah'));
-        $totalBeban = array_sum(array_column($bebanItems, 'jumlah'));
-        $labaBersih = $totalPendapatan - $totalBeban;
+        switch ($preset) {
+            case 'bulan_lalu':
+                $start = $anchor->copy()->startOfMonth()->subMonthNoOverflow();
+                $end = $start->copy()->endOfMonth();
+                break;
 
-        $rasioBeban = $totalPendapatan > 0 ? round(($totalBeban / $totalPendapatan) * 100, 1) : 0;
-        $marginBersih = $totalPendapatan > 0 ? round(($labaBersih / $totalPendapatan) * 100, 1) : 0;
+            case 'triwulan':
+                $quarter = (int) ceil($anchor->month / 3);
+                $start = $anchor->copy()->month(($quarter - 1) * 3 + 1)->startOfMonth();
+                $end = $start->copy()->addMonthsNoOverflow(2)->endOfMonth();
+                break;
 
-        $trendBulanan = [
-            ['bulan' => 'Mei', 'pendapatan_pct' => 65, 'beban_pct' => 30, 'laba_pct' => 48, 'pendapatan_label' => 'Rp 38 Jt', 'beban_label' => 'Rp 14 Jt', 'laba_label' => 'Rp 24 Jt', 'active' => false],
-            ['bulan' => 'Jun', 'pendapatan_pct' => 70, 'beban_pct' => 28, 'laba_pct' => 52, 'pendapatan_label' => 'Rp 41 Jt', 'beban_label' => 'Rp 13.5 Jt', 'laba_label' => 'Rp 27.5 Jt', 'active' => false],
-            ['bulan' => 'Jul', 'pendapatan_pct' => 74, 'beban_pct' => 32, 'laba_pct' => 56, 'pendapatan_label' => 'Rp 43.5 Jt', 'beban_label' => 'Rp 15 Jt', 'laba_label' => 'Rp 28.5 Jt', 'active' => false],
-            ['bulan' => 'Agu', 'pendapatan_pct' => 80, 'beban_pct' => 31, 'laba_pct' => 61, 'pendapatan_label' => 'Rp 46 Jt', 'beban_label' => 'Rp 14.8 Jt', 'laba_label' => 'Rp 31.2 Jt', 'active' => false],
-            ['bulan' => 'Sep', 'pendapatan_pct' => 76, 'beban_pct' => 34, 'laba_pct' => 54, 'pendapatan_label' => 'Rp 43.2 Jt', 'beban_label' => 'Rp 15.8 Jt', 'laba_label' => 'Rp 27.4 Jt', 'active' => false],
-            ['bulan' => "Okt '24", 'pendapatan_pct' => 88, 'beban_pct' => 33, 'laba_pct' => 68, 'pendapatan_label' => 'Rp 48.65 Jt', 'beban_label' => 'Rp 16.32 Jt', 'laba_label' => 'Rp 32.33 Jt', 'active' => true],
-        ];
+            case 'ytd':
+                $start = $anchor->copy()->startOfYear();
+                $end = $anchor->copy()->endOfMonth();
+                break;
 
-        $unitContributions = [
-            [
-                'nama' => 'PAM Tirta Mandiri (Air Minum Bersih)',
-                'persentase' => 58.0,
-                'nominal' => (int) round(18751400 * $multiplier),
-                'dot_color' => 'bg-primary',
-                'bar_color' => 'bg-primary',
-                'text_color' => 'text-primary',
-            ],
-            [
-                'nama' => 'Ekowisata Sendang Geulis',
-                'persentase' => 26.0,
-                'nominal' => (int) round(8405800 * $multiplier),
-                'dot_color' => 'bg-secondary',
-                'bar_color' => 'bg-secondary',
-                'text_color' => 'text-secondary',
-            ],
-            [
-                'nama' => 'Toko Sembako Berkah',
-                'persentase' => 12.0,
-                'nominal' => (int) round(3879600 * $multiplier),
-                'dot_color' => 'bg-tertiary-fixed-dim',
-                'bar_color' => 'bg-tertiary-container',
-                'text_color' => 'text-on-surface-variant',
-            ],
-            [
-                'nama' => 'Sewa Traktor & Alsintan',
-                'persentase' => 4.0,
-                'nominal' => (int) round(1293200 * $multiplier),
-                'dot_color' => 'bg-outline',
-                'bar_color' => 'bg-outline',
-                'text_color' => 'text-on-surface-variant',
-            ],
-        ];
+            case 'tahun_lalu':
+                $start = $anchor->copy()->subYearNoOverflow()->startOfYear();
+                $end = $start->copy()->endOfYear();
+                break;
+
+            case 'bulan_ini':
+            default:
+                $preset = 'bulan_ini';
+                $start = $anchor->copy()->startOfMonth();
+                $end = $anchor->copy()->endOfMonth();
+                break;
+        }
+
+        return [$start->startOfDay(), $end->endOfDay(), $preset, false];
+    }
+
+    /**
+     * @param array<string, string> $units
+     */
+    private function buildReportData(
+        LaporanKeuanganService $service,
+        string $selectedUnit,
+        Carbon $start,
+        Carbon $end,
+        string $preset,
+        bool $isCustom,
+        array $units,
+        Carbon $anchor
+    ): array {
+        Carbon::setLocale('id');
+
+        $unitId = $selectedUnit === 'all' ? null : (int) $selectedUnit;
+        $laba = $service->labaRugi($unitId, $start, $end);
+        $trend = $service->trenBulanan($unitId, $end);
+
+        $days = max(1, (int) $start->diffInDays($end) + 1);
+        $previousEnd = $start->copy()->subDay()->endOfDay();
+        $previousStart = $previousEnd->copy()->subDays($days - 1)->startOfDay();
+        $previous = $service->labaRugi($unitId, $previousStart, $previousEnd);
+
+        [$growthPendapatan, $growthPendapatanArah] = $this->growth($laba['total_pendapatan'], $previous['total_pendapatan']);
+        [$growthLaba, $growthLabaArah] = $this->growth($laba['laba_bersih'], $previous['laba_bersih']);
+
+        $maxTrend = 1.0;
+        foreach ($trend as $month) {
+            $maxTrend = max($maxTrend, $month['pendapatan'], $month['beban'], abs($month['laba']));
+        }
+
+        $trendBulanan = array_map(function (array $month) use ($maxTrend): array {
+            return [
+                'bulan' => $month['bulan'] . ($month['active'] ? '*' : ''),
+                'pendapatan_pct' => $this->barPercent($month['pendapatan'], $maxTrend),
+                'beban_pct' => $this->barPercent($month['beban'], $maxTrend),
+                'laba_pct' => $this->barPercent(max(0, $month['laba']), $maxTrend),
+                'pendapatan_label' => $this->shortRupiah($month['pendapatan']),
+                'beban_label' => $this->shortRupiah($month['beban']),
+                'laba_label' => $this->shortRupiah($month['laba']),
+                'active' => $month['active'],
+            ];
+        }, $trend);
+
+        $trendRangeLabel = $trend
+            ? $trend[0]['label'] . ' – ' . end($trend)['label']
+            : '-';
+
+        $unitContributions = $service->kontribusiUnit($laba['unit_agg']);
+
+        $unitHighlight = $this->unitHighlight($laba['unit_agg']);
+
+        $totalPendapatan = $laba['total_pendapatan'];
+        $totalBeban = $laba['total_beban'];
+        $labaBersih = $laba['laba_bersih'];
+        $rasioBeban = $totalPendapatan > 0 ? round(($totalBeban / $totalPendapatan) * 100, 1) : 0.0;
+        $marginBersih = $totalPendapatan > 0 ? round(($labaBersih / $totalPendapatan) * 100, 1) : 0.0;
+
+        $profile = DB::table('bumdes_profiles')
+            ->where('bumdes_code', Tenant::code())
+            ->first();
+
+        $bumdesNama = $profile->nama_bumdes ?? 'BUMDes';
+        $desa = $profile->nama_desa ?? '';
+        $kabupaten = $profile->kabupaten ?? '';
+        $provinsi = DB::table('bumdes')->where('bumdes_id', Tenant::id())->value('provinsi') ?? '';
+        $kecamatan = trim((string) ($profile->kecamatan ?? ''));
+
+        $wilayahParts = array_filter([
+            $desa ? 'Desa ' . $desa : null,
+            $kecamatan ? 'Kec. ' . $kecamatan : null,
+            $kabupaten ? 'Kab. ' . $kabupaten : null,
+            $provinsi,
+        ]);
+        $wilayah = $wilayahParts ? implode(', ', $wilayahParts) : '-';
+
+        $namaPengelola = $profile->nama_pengelola ?? 'Pengelola Keuangan';
+        $namaDirektur = $profile->direktur_utama ?? 'Direktur BUMDes';
+
+        $totalJurnalDiperiksa = (int) $laba['total_jurnal_diperiksa'];
+        $jurnalSeimbang = (int) $laba['jumlah_jurnal_seimbang'];
+        $rekonsiliasiValid = $totalJurnalDiperiksa === 0 || $jurnalSeimbang === $totalJurnalDiperiksa;
+        $jurnalTidakSeimbang = max(0, $totalJurnalDiperiksa - $jurnalSeimbang);
+        $rekonsiliasiLabel = $rekonsiliasiValid
+            ? 'Rp 0 (Valid & Seimbang)'
+            : $jurnalTidakSeimbang . ' jurnal perlu diperiksa';
 
         $signatures = [
             [
@@ -245,55 +237,187 @@ class LaporanLabaRugiController extends Controller
                 'jabatan' => 'Pengelola Keuangan BUMDes',
                 'icon' => 'signature',
                 'icon_bg' => 'bg-surface-container-high/60 text-primary',
-                'nama' => 'Bpk. Hartono',
-                'nomor' => 'NIP. BUMD-2019-012',
+                'nama' => $namaPengelola,
+                'nomor' => 'BUMDes ' . $desa,
             ],
             [
                 'keterangan' => 'Disetujui Oleh,',
-                'jabatan' => 'Direktur Utama BUMDes',
+                'jabatan' => 'Direktur BUMDes',
                 'icon' => 'draw',
                 'icon_bg' => 'bg-secondary-container/40 text-primary',
-                'nama' => 'Drs. H. Mulyadi Pratama',
-                'nomor' => 'SK Kades No. 14/SK/TMS/2021',
+                'nama' => $namaDirektur,
+                'nomor' => 'BUMDes ' . $desa,
             ],
             [
                 'keterangan' => 'Mengetahui & Mengesahkan,',
-                'jabatan' => 'Kepala Desa Sukamaju (Penasihat)',
+                'jabatan' => 'Kepala Desa ' . $desa . ' (Penasihat)',
                 'icon' => 'approval',
                 'icon_bg' => 'bg-surface-container-high/60 text-secondary',
-                'nama' => 'H. Ahmad Subarkah, S.Sos.',
-                'nomor' => 'NIPD. 197405122002121003',
+                'nama' => 'Pemerintah Desa ' . $desa,
+                'nomor' => 'Musyawarah Desa (Musdes)',
             ],
         ];
 
-        Carbon::setLocale('id');
-        $endFormatted = Carbon::parse($endDate)->translatedFormat('d F Y');
+        $hash = '#' . strtoupper(substr(hash('sha256', implode('|', [
+            Tenant::code(),
+            $selectedUnit,
+            $start->toDateString(),
+            $end->toDateString(),
+            number_format($totalPendapatan, 2, '.', ''),
+            number_format($totalBeban, 2, '.', ''),
+            $laba['jumlah_jurnal'],
+        ])), 0, 12));
+
+        $presets = $this->presetLabels($anchor);
 
         return [
             'units' => $units,
+            'presets' => $presets,
             'selectedUnit' => $selectedUnit,
             'unitLabel' => $units[$selectedUnit] ?? $units['all'],
             'preset' => $preset,
-            'startDate' => $startDate,
-            'endDate' => $endDate,
-            'periodeLabel' => 'Periode yang berakhir pada ' . $endFormatted,
-            'pendapatanItems' => $pendapatanItems,
-            'bebanItems' => $bebanItems,
+            'isCustom' => $isCustom,
+            'startDate' => $start->toDateString(),
+            'endDate' => $end->toDateString(),
+            'periodeLabel' => 'Periode ' . $start->translatedFormat('d M Y') . ' – ' . $end->translatedFormat('d M Y'),
+            'bumdesNama' => $bumdesNama,
+            'wilayah' => $wilayah,
+            'pendapatanItems' => $laba['pendapatan_items'],
+            'bebanItems' => $laba['beban_items'],
             'summary' => [
                 'total_pendapatan' => $totalPendapatan,
                 'total_beban' => $totalBeban,
                 'laba_bersih' => $labaBersih,
                 'rasio_beban' => $rasioBeban,
                 'margin_bersih' => $marginBersih,
-                'growth_pendapatan' => '+12.4%',
-                'growth_laba' => '+18.2%',
-                'jumlah_jurnal' => (int) round(145 * $multiplier),
-                'hash_kredensial' => '#BD-847291-OKT24',
-                'waktu_cetak' => '31 Okt 2024, 18:30 WIB',
+                'growth_pendapatan' => $growthPendapatan,
+                'growth_pendapatan_arah' => $growthPendapatanArah,
+                'growth_laba' => $growthLaba,
+                'growth_laba_arah' => $growthLabaArah,
+                'jumlah_jurnal' => $laba['jumlah_jurnal'],
+                'jurnal_seimbang' => $jurnalSeimbang,
+                'total_jurnal_diperiksa' => $totalJurnalDiperiksa,
+                'rekonsiliasi_valid' => $rekonsiliasiValid,
+                'rekonsiliasi_label' => $rekonsiliasiLabel,
+                'hash_kredensial' => $hash,
+                'waktu_cetak' => Carbon::now()->translatedFormat('d M Y, H:i') . ' WIB',
             ],
             'trendBulanan' => $trendBulanan,
+            'trendRangeLabel' => $trendRangeLabel,
             'unitContributions' => $unitContributions,
+            'unitHighlight' => $unitHighlight,
             'signatures' => $signatures,
         ];
+    }
+
+    private function parseDate($value): ?Carbon
+    {
+        if (! $value) {
+            return null;
+        }
+
+        try {
+            return Carbon::parse($value)->startOfDay();
+        } catch (\Throwable $e) {
+            return null;
+        }
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function presetLabels(Carbon $anchor): array
+    {
+        Carbon::setLocale('id');
+
+        $quarter = (int) ceil($anchor->month / 3);
+        $previousMonth = $anchor->copy()->subMonthNoOverflow();
+
+        return [
+            'bulan_ini' => 'Bulan Ini (' . $anchor->translatedFormat('F Y') . ')',
+            'bulan_lalu' => 'Bulan Lalu (' . $previousMonth->translatedFormat('F Y') . ')',
+            'triwulan' => 'Triwulan ' . $quarter . ' (' . $anchor->translatedFormat('Y') . ')',
+            'ytd' => 'Tahun Berjalan (YTD ' . $anchor->translatedFormat('Y') . ')',
+            'tahun_lalu' => 'Tahun Buku ' . $anchor->copy()->subYearNoOverflow()->format('Y'),
+        ];
+    }
+
+    /**
+     * @return array{0: string, 1: string} [label, arah]
+     */
+    private function growth(float $current, float $previous): array
+    {
+        if (abs($previous) < 0.005) {
+            return ['-', 'flat'];
+        }
+
+        $growth = (($current - $previous) / abs($previous)) * 100;
+        $label = ($growth >= 0 ? '+' : '') . number_format($growth, 1, ',', '.') . '%';
+
+        return [$label, $growth > 0 ? 'up' : ($growth < 0 ? 'down' : 'flat')];
+    }
+
+    private function barPercent(float $value, float $max): float
+    {
+        if ($value <= 0 || $max <= 0) {
+            return 0.0;
+        }
+
+        return max(1.0, round(($value / $max) * 100, 1));
+    }
+
+    /**
+     * @param array<int, array{id: int, nama: string, pendapatan: float, beban: float, laba: float}> $unitAgg
+     */
+    private function unitHighlight(array $unitAgg): string
+    {
+        $best = null;
+        $bestMargin = null;
+
+        foreach ($unitAgg as $agg) {
+            if ($agg['pendapatan'] <= 0) {
+                continue;
+            }
+
+            $margin = ($agg['laba'] / $agg['pendapatan']) * 100;
+
+            if ($bestMargin === null || $margin > $bestMargin) {
+                $bestMargin = $margin;
+                $best = $agg;
+            }
+        }
+
+        if ($best === null) {
+            return 'Belum ada data pendapatan unit pada periode ini.';
+        }
+
+        return $best['nama'] . ' mencatat margin tertinggi (' . number_format($bestMargin, 1, ',', '.') . '%).';
+    }
+
+    private function shortRupiah(float $value): string
+    {
+        $absolute = abs($value);
+        $sign = $value < 0 ? '-' : '';
+
+        if ($absolute >= 1_000_000_000) {
+            return $sign . 'Rp ' . number_format($absolute / 1_000_000_000, 2, ',', '.') . ' M';
+        }
+
+        if ($absolute >= 1_000_000) {
+            return $sign . 'Rp ' . number_format($absolute / 1_000_000, 2, ',', '.') . ' Jt';
+        }
+
+        if ($absolute >= 1_000) {
+            return $sign . 'Rp ' . number_format($absolute / 1_000, 1, ',', '.') . ' Rb';
+        }
+
+        return $sign . 'Rp ' . number_format($absolute, 0, ',', '.');
+    }
+
+    private function slug(string $value): string
+    {
+        $slug = preg_replace('/[^A-Za-z0-9]+/', '_', $value) ?? 'BUMDes';
+
+        return trim($slug, '_');
     }
 }
