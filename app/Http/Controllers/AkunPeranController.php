@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Pengguna;
+use App\Support\AuditTrail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
@@ -68,7 +69,7 @@ class AkunPeranController extends Controller
 
         $peranId = $this->peranId($data['peran']);
 
-        Pengguna::create([
+        $penggunaBaru = Pengguna::create([
             'bumdes_id' => auth()->user()?->bumdes_id,
             'peran_id' => $peranId,
             'nama_lengkap' => $data['nama'],
@@ -76,6 +77,13 @@ class AkunPeranController extends Controller
             'email' => $data['username'] . '@desatirta.example.id',
             'password_hash' => Hash::make($data['password']),
             'status' => $data['status'] ?? 'aktif',
+        ]);
+
+        AuditTrail::created('pengguna', $penggunaBaru->pengguna_id, [
+            'nama_lengkap' => $penggunaBaru->nama_lengkap,
+            'username' => $penggunaBaru->username,
+            'peran' => $data['peran'],
+            'status' => $penggunaBaru->status,
         ]);
 
         return redirect()->route('akun-peran.index')->with('sukses', 'Pengguna baru berhasil didaftarkan.');
@@ -107,7 +115,21 @@ class AkunPeranController extends Controller
             $payload['password_hash'] = Hash::make($data['password']);
         }
 
+        $before = [
+            'nama_lengkap' => $pengguna->nama_lengkap,
+            'username' => $pengguna->username,
+            'peran' => $pengguna->role,
+            'status' => $pengguna->status,
+        ];
+
         $pengguna->update($payload);
+
+        AuditTrail::updated('pengguna', $pengguna->pengguna_id, $before, [
+            'nama_lengkap' => $pengguna->nama_lengkap,
+            'username' => $pengguna->username,
+            'peran' => $pengguna->role,
+            'status' => $pengguna->status,
+        ]);
 
         return redirect()->route('akun-peran.index', $request->only(['q', 'peran', 'status', 'page']))
             ->with('sukses', 'Data & otorisasi pengguna ' . $pengguna->nama . ' berhasil diperbarui.');
@@ -115,8 +137,14 @@ class AkunPeranController extends Controller
 
     public function toggleStatus(Request $request, Pengguna $pengguna)
     {
+        $before = ['nama_lengkap' => $pengguna->nama_lengkap, 'status' => $pengguna->status];
         $pengguna->status = $pengguna->status === 'aktif' ? 'nonaktif' : 'aktif';
         $pengguna->save();
+
+        AuditTrail::updated('pengguna', $pengguna->pengguna_id, $before, [
+            'nama_lengkap' => $pengguna->nama_lengkap,
+            'status' => $pengguna->status,
+        ]);
 
         $pesan = $pengguna->status === 'aktif'
             ? "Akses login pengguna {$pengguna->nama} telah diaktifkan kembali."

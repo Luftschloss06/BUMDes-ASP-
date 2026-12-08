@@ -8,6 +8,7 @@ use App\Models\MasterData;
 use App\Models\Pelanggan;
 use App\Models\ProdukLayanan;
 use App\Models\UnitUsaha;
+use App\Support\AuditTrail;
 use App\Support\Tenant;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -90,7 +91,7 @@ class MasterDataFormController extends Controller
         $status = $isDraft ? 'nonaktif' : ($validated['status'] === 'active' ? 'aktif' : 'nonaktif');
 
         if ($validated['category'] === 'pelanggan') {
-            Pelanggan::create([
+            $pelanggan = Pelanggan::create([
                 'bumdes_id' => $bumdesId,
                 'unit_usaha_id' => $unit->id,
                 'kategori_pelanggan_id' => $this->kategoriPelangganId($unit->id, (string) ($validated['tarif_group'] ?? '')),
@@ -100,8 +101,14 @@ class MasterDataFormController extends Controller
                 'no_telepon' => $validated['phone'] ?? null,
                 'status' => $status,
             ]);
+
+            AuditTrail::created('pelanggan', $pelanggan->pelanggan_id, [
+                'kode_pelanggan' => $validated['code'],
+                'nama_pelanggan' => $validated['name'],
+                'status' => $status,
+            ], (int) $unit->id);
         } else {
-            ProdukLayanan::create([
+            $produk = ProdukLayanan::create([
                 'bumdes_id' => $bumdesId,
                 'unit_usaha_id' => $unit->id,
                 'kode_produk' => $validated['code'],
@@ -113,6 +120,14 @@ class MasterDataFormController extends Controller
                     : (float) ($validated['service_fee'] ?? 0),
                 'status' => $status,
             ]);
+
+            AuditTrail::created('produk', $produk->produk_id, [
+                'kode_produk' => $validated['code'],
+                'nama_produk' => $validated['name'],
+                'jenis' => $produk->jenis,
+                'harga_standar' => $produk->harga_standar,
+                'status' => $status,
+            ], (int) $unit->id);
         }
 
         $message = $isDraft

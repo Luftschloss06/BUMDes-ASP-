@@ -8,6 +8,7 @@ use App\Models\TemplateLayanan;
 use App\Models\TemplateLayananConfig;
 use App\Models\UnitTemplate;
 use App\Models\UnitUsaha;
+use App\Support\AuditTrail;
 use App\Support\Tenant;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -135,6 +136,19 @@ class TemplateLayananController extends Controller
             'harga_standar' => $validated['tarif'],
             'status' => $validated['status'] === 'Aktif' ? 'aktif' : 'nonaktif',
         ]);
+
+        $layananId = DB::table('produk_layanan')
+            ->where('bumdes_id', Tenant::requireId())
+            ->where('unit_usaha_id', $validated['unit_id'])
+            ->where('kode_produk', $code)
+            ->value('produk_id');
+
+        AuditTrail::created('layanan', $layananId, [
+            'kode_produk' => $code,
+            'nama_produk' => trim($validated['nama']),
+            'harga_standar' => (float) $validated['tarif'],
+            'status' => $validated['status'] === 'Aktif' ? 'aktif' : 'nonaktif',
+        ], (int) $validated['unit_id']);
 
         return redirect()
             ->route('template-layanan', ['unit_id' => $validated['unit_id']])

@@ -6,6 +6,7 @@ use App\Http\Requests\StoreDaftarAkunRequest;
 use App\Http\Requests\UpdateDaftarAkunRequest;
 use App\Models\Akun;
 use App\Models\DaftarAkun;
+use App\Support\AuditTrail;
 use App\Support\Tenant;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -105,6 +106,13 @@ class DaftarAkunController extends Controller
             'status' => strtolower($validated['status']) === 'aktif' ? 'aktif' : 'nonaktif',
         ]);
 
+        AuditTrail::created('akun', $akun->akun_id, [
+            'kode_akun' => $akun->kode_akun,
+            'nama_akun' => $akun->nama_akun,
+            'kategori_akun_id' => $akun->kategori_akun_id,
+            'status' => $akun->status,
+        ]);
+
         return redirect()
             ->route('daftar-akun.index')
             ->with('toast_message', "Akun {$akun->kode_akun} - {$akun->nama_akun} berhasil disimpan!");
@@ -121,11 +129,20 @@ class DaftarAkunController extends Controller
         $category = (int) $validated['category'];
         $kode = preg_replace('/[^0-9]/', '', $validated['full_code']);
 
+        $before = $akun->only(['kode_akun', 'nama_akun', 'kategori_akun_id', 'status']);
+
         $akun->update([
             'kategori_akun_id' => $category,
             'kode_akun' => $kode,
             'nama_akun' => $validated['name'],
             'status' => strtolower($validated['status']) === 'aktif' ? 'aktif' : 'nonaktif',
+        ]);
+
+        AuditTrail::updated('akun', $akun->akun_id, $before, [
+            'kode_akun' => $akun->kode_akun,
+            'nama_akun' => $akun->nama_akun,
+            'kategori_akun_id' => $akun->kategori_akun_id,
+            'status' => $akun->status,
         ]);
 
         return redirect()
@@ -146,7 +163,15 @@ class DaftarAkunController extends Controller
 
         $akun = Akun::query()->findOrFail($daftarAkun->id);
         $nextStatus = strtoupper((string) $daftarAkun->status) === 'AKTIF' ? 'nonaktif' : 'aktif';
+        $before = $akun->only(['kode_akun', 'nama_akun', 'status']);
+
         $akun->update(['status' => $nextStatus]);
+
+        AuditTrail::updated('akun', $akun->akun_id, $before, [
+            'kode_akun' => $akun->kode_akun,
+            'nama_akun' => $akun->nama_akun,
+            'status' => $akun->status,
+        ]);
 
         $message = $nextStatus === 'aktif'
             ? "Akun {$akun->kode_akun} diaktifkan kembali."

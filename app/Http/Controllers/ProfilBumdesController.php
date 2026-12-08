@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\BumdesProfile;
+use App\Support\AuditTrail;
 use App\Support\Tenant;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -70,6 +71,19 @@ class ProfilBumdesController extends Controller
                 'kabupaten' => $validated['kabupaten'],
                 'no_telepon' => $validated['kontak'] ?? null,
             ]);
+
+        $bumdesId = (int) ($profil->id ?: Tenant::requireId());
+        AuditTrail::updated('bumdes', $bumdesId, [
+            'nama_bumdes' => $profil->nama_bumdes,
+            'desa' => $profil->nama_desa,
+            'kabupaten' => $profil->kabupaten,
+            'no_telepon' => $profil->kontak,
+        ], [
+            'nama_bumdes' => $validated['nama_bumdes'],
+            'desa' => $validated['nama_desa'],
+            'kabupaten' => $validated['kabupaten'],
+            'no_telepon' => $validated['kontak'] ?? null,
+        ]);
 
         return redirect()
             ->route('profil-bumdes.index')

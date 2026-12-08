@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\JenisUsaha;
 use App\Models\UnitUsaha;
+use App\Support\AuditTrail;
 use App\Support\Tenant;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -140,14 +141,23 @@ class UnitUsahaController extends Controller
 
         $namaUnit = trim((string) $request->input('nama_unit'));
 
-        DB::table('unit_usaha')->insert([
-            'bumdes_id' => Tenant::requireId(),
-            'jenis_usaha_id' => $this->jenisUsahaId($kategoriLabel ?: 'Lainnya'),
-            'nama_unit' => $namaUnit,
-            'tgl_mulai' => now()->toDateString(),
-            'status' => $status,
-            'created_at' => now(),
-        ]);
+        DB::transaction(function () use ($namaUnit, $kategoriLabel, $status) {
+            $unitId = DB::table('unit_usaha')->insertGetId([
+                'bumdes_id' => Tenant::requireId(),
+                'jenis_usaha_id' => $this->jenisUsahaId($kategoriLabel ?: 'Lainnya'),
+                'nama_unit' => $namaUnit,
+                'tgl_mulai' => now()->toDateString(),
+                'status' => $status,
+                'created_at' => now(),
+            ], 'unit_usaha_id');
+
+            AuditTrail::created('unit_usaha', $unitId, [
+                'nama_unit' => $namaUnit,
+                'jenis_usaha' => $kategoriLabel ?: 'Lainnya',
+                'status' => $status,
+                'tgl_mulai' => now()->toDateString(),
+            ], $unitId);
+        });
 
         return redirect()
             ->route('unit-usaha.index')
@@ -187,14 +197,35 @@ class UnitUsahaController extends Controller
 
         $status = $request->boolean('is_active') ? 'aktif' : 'nonaktif';
 
-        DB::table('unit_usaha')
+        $before = (array) DB::table('unit_usaha')
             ->where('unit_usaha_id', $unitUsaha)
             ->where('bumdes_id', Tenant::requireId())
-            ->update([
+            ->first();
+
+        if ($before === []) {
+            abort(404);
+        }
+
+        $before['jenis_usaha'] = DB::table('jenis_usaha')
+            ->where('jenis_usaha_id', $before['jenis_usaha_id'] ?? null)
+            ->value('nama_jenis');
+
+        DB::transaction(function () use ($validated, $unitUsaha, $status, $before) {
+            DB::table('unit_usaha')
+                ->where('unit_usaha_id', $unitUsaha)
+                ->where('bumdes_id', Tenant::requireId())
+                ->update([
+                    'nama_unit' => $validated['nama_unit'],
+                    'jenis_usaha_id' => $this->jenisUsahaId($validated['kategori']),
+                    'status' => $status,
+                ]);
+
+            AuditTrail::updated('unit_usaha', $unitUsaha, $before, [
                 'nama_unit' => $validated['nama_unit'],
-                'jenis_usaha_id' => $this->jenisUsahaId($validated['kategori']),
+                'jenis_usaha' => $validated['kategori'],
                 'status' => $status,
-            ]);
+            ], $unitUsaha);
+        });
 
         return redirect()
             ->route('unit-usaha.index')
@@ -209,10 +240,22 @@ class UnitUsahaController extends Controller
         $unit = UnitUsaha::query()->findOrFail($unitUsaha);
         $nextStatus = $unit->status === 'aktif' ? 'nonaktif' : 'aktif';
 
-        DB::table('unit_usaha')
+        $before = (array) DB::table('unit_usaha')
             ->where('unit_usaha_id', $unitUsaha)
             ->where('bumdes_id', Tenant::requireId())
-            ->update(['status' => $nextStatus]);
+            ->first();
+
+        DB::transaction(function () use ($unitUsaha, $nextStatus, $before) {
+            DB::table('unit_usaha')
+                ->where('unit_usaha_id', $unitUsaha)
+                ->where('bumdes_id', Tenant::requireId())
+                ->update(['status' => $nextStatus]);
+
+            AuditTrail::updated('unit_usaha', $unitUsaha, $before, [
+                'nama_unit' => $before['nama_unit'] ?? null,
+                'status' => $nextStatus,
+            ], $unitUsaha);
+        });
 
         $statusUpper = strtoupper($nextStatus);
 

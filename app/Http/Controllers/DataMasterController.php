@@ -9,6 +9,7 @@ use App\Models\MasterProduk;
 use App\Models\Pelanggan;
 use App\Models\ProdukLayanan;
 use App\Models\UnitUsaha;
+use App\Support\AuditTrail;
 use App\Support\Tenant;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -164,7 +165,7 @@ class DataMasterController extends Controller
 
         $namaPelanggan = trim($validated['nama_pelanggan']);
 
-        Pelanggan::create([
+        $pelanggan = Pelanggan::create([
             'bumdes_id' => $bumdesId,
             'unit_usaha_id' => $unitId,
             'kategori_pelanggan_id' => $this->kategoriPelangganIdFor($unitId, $golongan['kode']),
@@ -174,6 +175,14 @@ class DataMasterController extends Controller
             'no_telepon' => trim($validated['no_telepon']),
             'status' => 'aktif',
         ]);
+
+        AuditTrail::created('pelanggan', $pelanggan->pelanggan_id, [
+            'kode_pelanggan' => $kodePelanggan,
+            'nama_pelanggan' => $namaPelanggan,
+            'no_telepon' => trim($validated['no_telepon']),
+            'golongan_tarif' => $validated['golongan_tarif'],
+            'status' => 'aktif',
+        ], $unitId);
 
         return redirect()
             ->route('data-master.index', ['unit' => $unitKode, 'tab' => 'pelanggan'])
@@ -204,12 +213,21 @@ class DataMasterController extends Controller
             ->where('bumdes_id', Tenant::requireId())
             ->findOrFail($id);
 
+        $before = $pelanggan->only(['nama_pelanggan', 'alamat', 'no_telepon', 'kategori_pelanggan_id']);
+
         $pelanggan->update([
             'nama_pelanggan' => trim($validated['nama_pelanggan']),
             'alamat' => trim($validated['alamat_domisili']),
             'no_telepon' => trim($validated['no_telepon']),
             'kategori_pelanggan_id' => $this->kategoriPelangganIdFor($pelanggan->unit_usaha_id, $golongan['kode']),
         ]);
+
+        AuditTrail::updated('pelanggan', $pelanggan->pelanggan_id, $before, [
+            'nama_pelanggan' => $pelanggan->nama_pelanggan,
+            'alamat' => $pelanggan->alamat,
+            'no_telepon' => $pelanggan->no_telepon,
+            'kategori_pelanggan_id' => $pelanggan->kategori_pelanggan_id,
+        ], (int) $pelanggan->unit_usaha_id);
 
         return redirect()
             ->route('data-master.index', ['unit' => $unitKode, 'tab' => 'pelanggan'])
@@ -228,7 +246,13 @@ class DataMasterController extends Controller
             ->findOrFail($id);
 
         $newStatus = $pelanggan->status === 'aktif' ? 'nonaktif' : 'aktif';
+        $before = $pelanggan->only(['nama_pelanggan', 'status']);
         $pelanggan->update(['status' => $newStatus]);
+
+        AuditTrail::updated('pelanggan', $pelanggan->pelanggan_id, $before, [
+            'nama_pelanggan' => $pelanggan->nama_pelanggan,
+            'status' => $newStatus,
+        ], (int) $pelanggan->unit_usaha_id);
 
         return redirect()
             ->route('data-master.index', ['unit' => $unitKode, 'tab' => 'pelanggan'])
@@ -255,7 +279,7 @@ class DataMasterController extends Controller
         $nextId = (int) ProdukLayanan::query()->where('bumdes_id', $bumdesId)->max('produk_id') + 1;
         $kodeProduk = 'PRD-PAM-' . str_pad((string) $nextId, 3, '0', STR_PAD_LEFT);
 
-        ProdukLayanan::create([
+        $produk = ProdukLayanan::create([
             'bumdes_id' => $bumdesId,
             'unit_usaha_id' => $this->unitIdFor($unitKode),
             'kode_produk' => $kodeProduk,
@@ -265,6 +289,14 @@ class DataMasterController extends Controller
             'harga_standar' => (int) $validated['harga_satuan'],
             'status' => 'aktif',
         ]);
+
+        AuditTrail::created('produk', $produk->produk_id, [
+            'kode_produk' => $kodeProduk,
+            'nama_produk' => $produk->nama_produk,
+            'jenis' => 'barang',
+            'harga_standar' => (int) $validated['harga_satuan'],
+            'status' => 'aktif',
+        ], (int) $produk->unit_usaha_id);
 
         return redirect()
             ->route('data-master.index', ['unit' => $unitKode, 'tab' => 'produk'])
@@ -293,11 +325,19 @@ class DataMasterController extends Controller
             ->where('jenis', 'barang')
             ->findOrFail($id);
 
+        $before = $produk->only(['nama_produk', 'satuan', 'harga_standar']);
+
         $produk->update([
             'nama_produk' => trim($validated['nama_produk']),
             'satuan' => trim($validated['satuan']),
             'harga_standar' => (int) $validated['harga_satuan'],
         ]);
+
+        AuditTrail::updated('produk', $produk->produk_id, $before, [
+            'nama_produk' => $produk->nama_produk,
+            'satuan' => $produk->satuan,
+            'harga_standar' => $produk->harga_standar,
+        ], (int) $produk->unit_usaha_id);
 
         return redirect()
             ->route('data-master.index', ['unit' => $unitKode, 'tab' => 'produk'])
@@ -322,7 +362,7 @@ class DataMasterController extends Controller
         $nextId = (int) ProdukLayanan::query()->where('bumdes_id', $bumdesId)->max('produk_id') + 1;
         $kodeLayanan = 'SRV-PAM-' . str_pad((string) $nextId, 2, '0', STR_PAD_LEFT);
 
-        ProdukLayanan::create([
+        $layanan = ProdukLayanan::create([
             'bumdes_id' => $bumdesId,
             'unit_usaha_id' => $this->unitIdFor($unitKode),
             'kode_produk' => $kodeLayanan,
@@ -332,6 +372,14 @@ class DataMasterController extends Controller
             'harga_standar' => (int) preg_replace('/[^0-9]/', '', (string) $validated['skema_tarif']),
             'status' => 'aktif',
         ]);
+
+        AuditTrail::created('layanan', $layanan->produk_id, [
+            'kode_produk' => $kodeLayanan,
+            'nama_produk' => $layanan->nama_produk,
+            'jenis' => 'jasa',
+            'harga_standar' => $layanan->harga_standar,
+            'status' => 'aktif',
+        ], (int) $layanan->unit_usaha_id);
 
         return redirect()
             ->route('data-master.index', ['unit' => $unitKode, 'tab' => 'layanan'])
@@ -358,10 +406,17 @@ class DataMasterController extends Controller
             ->where('jenis', 'jasa')
             ->findOrFail($id);
 
+        $before = $layanan->only(['nama_produk', 'harga_standar']);
+
         $layanan->update([
             'nama_produk' => trim($validated['nama_layanan']),
             'harga_standar' => (int) preg_replace('/[^0-9]/', '', (string) $validated['skema_tarif']),
         ]);
+
+        AuditTrail::updated('layanan', $layanan->produk_id, $before, [
+            'nama_produk' => $layanan->nama_produk,
+            'harga_standar' => $layanan->harga_standar,
+        ], (int) $layanan->unit_usaha_id);
 
         return redirect()
             ->route('data-master.index', ['unit' => $unitKode, 'tab' => 'layanan'])
