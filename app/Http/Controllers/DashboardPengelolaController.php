@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\Tenant;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -38,7 +39,9 @@ class DashboardPengelolaController extends Controller
      */
     private function anchorDate(): Carbon
     {
-        $latest = DB::table('transaksi_keuangans')->max('tanggal_transaksi');
+        $latest = DB::table('transaksi_keuangans')
+            ->where('bumdes_code', Tenant::code())
+            ->max('tanggal_transaksi');
 
         return $latest ? Carbon::parse($latest) : Carbon::now();
     }
@@ -89,7 +92,7 @@ class DashboardPengelolaController extends Controller
     {
         $units = ['all' => 'Semua Unit Usaha'];
 
-        foreach (DB::table('unit_usahas')->orderBy('id')->get(['id', 'nama_unit']) as $unit) {
+        foreach (DB::table('unit_usahas')->where('bumdes_code', Tenant::code())->orderBy('id')->get(['id', 'nama_unit']) as $unit) {
             $units[(string) $unit->id] = $unit->nama_unit;
         }
 
@@ -152,8 +155,8 @@ class DashboardPengelolaController extends Controller
             'startDate' => $startDate,
             'endDate' => $endDate,
             'tanggalHeader' => $anchor->copy()->translatedFormat('l, d F Y'),
-            'unitAktifCount' => DB::table('unit_usahas')->where('status_aktif', true)->count(),
-            'unitTangguhCount' => DB::table('unit_usahas')->where('status_aktif', false)->count(),
+            'unitAktifCount' => DB::table('unit_usahas')->where('bumdes_code', Tenant::code())->where('status_aktif', true)->count(),
+            'unitTangguhCount' => DB::table('unit_usahas')->where('bumdes_code', Tenant::code())->where('status_aktif', false)->count(),
             'summary' => $summary,
             'unitPerformances' => $unitPerformances,
             'recentTransactions' => $recentTransactions,
@@ -206,6 +209,7 @@ class DashboardPengelolaController extends Controller
     {
         $query = DB::table('transaksi_keuangans as t')
             ->join('unit_usahas as u', 'u.id', '=', 't.unit_usaha_id')
+            ->where('t.bumdes_code', Tenant::code())
             ->whereBetween(DB::raw('DATE(t.tanggal_transaksi)'), [$startDate, $endDate]);
 
         if ($selectedUnit !== 'all') {
@@ -273,7 +277,7 @@ class DashboardPengelolaController extends Controller
             ['dot' => 'bg-secondary', 'badge' => 'text-secondary bg-secondary-container/40', 'text' => 'text-secondary', 'bar' => 'bg-secondary'],
         ];
 
-        $units = DB::table('unit_usahas')->orderBy('id')->get(['id', 'nama_unit', 'status_aktif']);
+        $units = DB::table('unit_usahas')->where('bumdes_code', Tenant::code())->orderBy('id')->get(['id', 'nama_unit', 'status_aktif']);
 
         if ($selectedUnit !== 'all') {
             $units = $units->where('id', (int) $selectedUnit)->values();

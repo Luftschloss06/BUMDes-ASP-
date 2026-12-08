@@ -7,6 +7,7 @@ use App\Models\MasterPelanggan;
 use App\Models\TagihanLayanan;
 use App\Models\UnitUsaha;
 use App\Services\TagihanService;
+use App\Support\Tenant;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -77,7 +78,7 @@ class DaftarTagihanController extends Controller
 
         return view('tagihan.index', [
             'unit' => $unit,
-            'profile' => DB::table('bumdes_profiles')->first(),
+            'profile' => DB::table('bumdes_profiles')->where('bumdes_code', Tenant::code())->first(),
             'invoices' => $invoices,
             'summary' => $summary,
             'periods' => $this->periodOptions($periods),

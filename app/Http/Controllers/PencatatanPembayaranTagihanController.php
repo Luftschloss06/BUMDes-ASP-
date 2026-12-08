@@ -49,7 +49,7 @@ class PencatatanPembayaranTagihanController extends Controller
         if (! $selected) {
             return view('tagihan.pembayaran', [
                 'unit' => $unit,
-                'profile' => DB::table('bumdes_profiles')->first(),
+                'profile' => DB::table('bumdes_profiles')->where('bumdes_code', Tenant::code())->first(),
                 'invoice' => null,
                 'paymentRecord' => null,
                 'kasir' => null,
@@ -63,7 +63,7 @@ class PencatatanPembayaranTagihanController extends Controller
 
         return view('tagihan.pembayaran', [
             'unit' => $unit,
-            'profile' => DB::table('bumdes_profiles')->first(),
+            'profile' => DB::table('bumdes_profiles')->where('bumdes_code', Tenant::code())->first(),
             'invoice' => $invoice,
             'paymentRecord' => $paymentRecord,
             'kasir' => $this->cashier($invoice),

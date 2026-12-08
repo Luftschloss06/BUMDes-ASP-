@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\MasterPelanggan;
 use App\Models\TagihanLayanan;
 use App\Models\UnitUsaha;
+use App\Support\Tenant;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -28,7 +29,7 @@ class DaftarTunggakanController extends Controller
 
         return view('tunggakan.index', [
             'unit' => $unit,
-            'profile' => DB::table('bumdes_profiles')->first(),
+            'profile' => DB::table('bumdes_profiles')->where('bumdes_code', Tenant::code())->first(),
             'arrears' => $arrears,
             'summary' => $this->summary($unit, $arrears),
             'wilayahOptions' => $this->wilayahOptions($arrears),

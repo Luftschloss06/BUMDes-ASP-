@@ -8,6 +8,7 @@ use App\Models\TagihanLayanan;
 use App\Models\TemplateLayananConfig;
 use App\Models\UnitUsaha;
 use App\Services\TagihanService;
+use App\Support\Tenant;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -35,7 +36,7 @@ class InputPemakaianTagihanController extends Controller
         return view('tagihan.input', [
             'returnUrl' => $this->returnUrl($request, $unit),
             'unit' => $unit,
-            'profile' => DB::table('bumdes_profiles')->first(),
+            'profile' => DB::table('bumdes_profiles')->where('bumdes_code', Tenant::code())->first(),
             'customers' => $customers->map(fn (MasterPelanggan $item) => $this->presentCustomer($item, $unit, $config))->values(),
             'customer' => $this->presentCustomer($customer, $unit, $config),
             'meterAwal' => $meterAwal,

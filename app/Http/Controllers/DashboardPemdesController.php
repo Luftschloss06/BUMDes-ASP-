@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\Tenant;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -93,6 +94,7 @@ class DashboardPemdesController extends Controller
     private function anchorDate(): Carbon
     {
         $latest = DB::table('transaksi_keuangans')
+            ->where('bumdes_code', Tenant::code())
             ->where('status', 'success')
             ->max('tanggal_transaksi');
 
@@ -121,7 +123,7 @@ class DashboardPemdesController extends Controller
     {
         $options = ['all' => 'Konsolidasi Desa (Seluruh Unit)'];
 
-        foreach (DB::table('unit_usahas')->orderBy('id')->get(['id', 'nama_unit', 'kategori']) as $unit) {
+        foreach (DB::table('unit_usahas')->where('bumdes_code', Tenant::code())->orderBy('id')->get(['id', 'nama_unit', 'kategori']) as $unit) {
             $key = $this->unitKey($unit->kategori, (int) $unit->id);
             $options[$key] = $unit->nama_unit;
         }
@@ -160,7 +162,7 @@ class DashboardPemdesController extends Controller
         $labaBersih = $current['pemasukan'] - $current['beban'];
         $rasioBeban = $current['pemasukan'] > 0 ? ($current['beban'] / $current['pemasukan']) * 100 : 0.0;
         $margin = $current['pemasukan'] > 0 ? ($labaBersih / $current['pemasukan']) * 100 : 0.0;
-        $profile = DB::table('bumdes_profiles')->first();
+        $profile = DB::table('bumdes_profiles')->where('bumdes_code', Tenant::code())->first();
         $growth = $this->growth($current['pemasukan'], $previous['pemasukan']);
         $statusBeban = $rasioBeban <= 45 ? 'Rasio beban aman' : 'Perlu telaah rasio beban';
 
@@ -221,6 +223,7 @@ class DashboardPemdesController extends Controller
     private function baseQuery(string $startDate, string $endDate, string $selectedUnit)
     {
         $query = DB::table('transaksi_keuangans as t')
+            ->where('t.bumdes_code', Tenant::code())
             ->where('t.status', 'success')
             ->whereBetween(DB::raw('DATE(t.tanggal_transaksi)'), [$startDate, $endDate]);
 
@@ -236,7 +239,7 @@ class DashboardPemdesController extends Controller
 
     private function unitId(string $selectedUnit): ?int
     {
-        $units = DB::table('unit_usahas')->get(['id', 'kategori']);
+        $units = DB::table('unit_usahas')->where('bumdes_code', Tenant::code())->get(['id', 'kategori']);
 
         foreach ($units as $unit) {
             if ($this->unitKey($unit->kategori, (int) $unit->id) === $selectedUnit) {
@@ -263,6 +266,7 @@ class DashboardPemdesController extends Controller
     private function voidCount(string $startDate, string $endDate, string $selectedUnit): int
     {
         $query = DB::table('transaksi_keuangans as t')
+            ->where('t.bumdes_code', Tenant::code())
             ->where('t.status', 'voided')
             ->whereBetween(DB::raw('DATE(t.tanggal_transaksi)'), [$startDate, $endDate]);
 
@@ -316,7 +320,7 @@ class DashboardPemdesController extends Controller
             ['badge' => 'Operasional', 'badge_class' => 'bg-surface-container-high text-on-surface-variant', 'icon_class' => 'text-on-surface-variant'],
         ];
 
-        $units = DB::table('unit_usahas')->orderBy('id')->get();
+        $units = DB::table('unit_usahas')->where('bumdes_code', Tenant::code())->orderBy('id')->get();
         if ($selectedUnit !== 'all') {
             $unitId = $this->unitId($selectedUnit);
             $units = $units->filter(fn ($unit) => (int) $unit->id === $unitId)->values();

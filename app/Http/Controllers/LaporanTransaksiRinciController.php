@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\Tenant;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -53,13 +54,13 @@ class LaporanTransaksiRinciController extends Controller
     {
         Carbon::setLocale('id');
         $anchor = $this->anchorDate();
-        $profile = DB::table('bumdes_profiles')->first();
-        $latestUpdatedAt = DB::table('transaksi_keuangans')->max('updated_at');
+        $profile = DB::table('bumdes_profiles')->where('bumdes_code', Tenant::code())->first();
+        $latestUpdatedAt = DB::table('transaksi_keuangans')->where('bumdes_code', Tenant::code())->max('updated_at');
         $periodMode = (string) $request->input('period_mode', 'bulanan');
         $periodMode = in_array($periodMode, ['harian', 'bulanan', 'khusus', 'tahunan'], true) ? $periodMode : 'bulanan';
         [$start, $end] = $this->periodRange($request, $periodMode, $anchor);
 
-        $units = DB::table('unit_usahas')->orderBy('id')->get(['id', 'nama_unit', 'ikon']);
+        $units = DB::table('unit_usahas')->where('bumdes_code', Tenant::code())->orderBy('id')->get(['id', 'nama_unit', 'ikon']);
         $unitOptions = ['all' => 'Konsolidasi Semua Unit Usaha (' . $units->count() . ' Unit)'];
         foreach ($units as $unit) {
             $unitOptions[(string) $unit->id] = $unit->nama_unit;
@@ -70,7 +71,7 @@ class LaporanTransaksiRinciController extends Controller
         $selectedJenis = (string) $request->input('jenis', 'all');
         $selectedJenis = in_array($selectedJenis, ['all', 'in', 'out'], true) ? $selectedJenis : 'all';
 
-        $coaRows = DB::table('akun_keuangans')->orderBy('kode_akun')->get(['kode_akun', 'nama_akun']);
+        $coaRows = DB::table('akun_keuangans')->where('bumdes_code', Tenant::code())->orderBy('kode_akun')->get(['kode_akun', 'nama_akun']);
         $coaOptions = ['all' => 'Semua Akun Buku Besar', '4-000' => '4-000 Akun Pendapatan Usaha', '5-000' => '5-000 Akun Beban & Operasional'];
         foreach ($coaRows as $coa) {
             $coaOptions[$coa->kode_akun] = $coa->kode_akun . ' ' . $coa->nama_akun;
@@ -82,6 +83,7 @@ class LaporanTransaksiRinciController extends Controller
         $query = DB::table('transaksi_keuangans as t')
             ->leftJoin('unit_usahas as u', 'u.id', '=', 't.unit_usaha_id')
             ->leftJoin('akun_keuangans as a', 'a.id', '=', 't.akun_keuangan_id')
+            ->where('t.bumdes_code', Tenant::code())
             ->whereBetween(DB::raw('DATE(t.tanggal_transaksi)'), [$start->toDateString(), $end->toDateString()])
             ->when($selectedUnit !== 'all', fn ($query) => $query->where('t.unit_usaha_id', (int) $selectedUnit))
             ->when($selectedJenis !== 'all', fn ($query) => $query->where('t.jenis_arus', $selectedJenis))
@@ -169,7 +171,7 @@ class LaporanTransaksiRinciController extends Controller
 
     private function anchorDate(): Carbon
     {
-        $latest = DB::table('transaksi_keuangans')->max('tanggal_transaksi');
+        $latest = DB::table('transaksi_keuangans')->where('bumdes_code', Tenant::code())->max('tanggal_transaksi');
         return $latest ? Carbon::parse($latest) : Carbon::now();
     }
 
@@ -250,6 +252,7 @@ class LaporanTransaksiRinciController extends Controller
     {
         $rows = DB::table('transaksi_keuangans as t')
             ->join('unit_usahas as u', 'u.id', '=', 't.unit_usaha_id')
+            ->where('t.bumdes_code', Tenant::code())
             ->where('t.status', 'success')
             ->where('t.jenis_arus', 'in')
             ->whereBetween(DB::raw('DATE(t.tanggal_transaksi)'), [$start->toDateString(), $end->toDateString()])

@@ -33,7 +33,7 @@ class TemplateLayananController extends Controller
             'config' => $config,
             'unit' => $unit,
             'units' => $units,
-            'profile' => DB::table('bumdes_profiles')->first(),
+            'profile' => DB::table('bumdes_profiles')->where('bumdes_code', Tenant::code())->first(),
             'customerCount' => $this->customerCount($unit),
             'currentYear' => now()->year,
             'katalogTemplate' => $this->katalogTemplate(),
@@ -162,7 +162,7 @@ class TemplateLayananController extends Controller
         $config = TemplateLayananConfig::where('unit_usaha_id', $unit->id)->first();
         $lines = [
             'PANDUAN SOP TEMPLATE LAYANAN BERLANGGANAN',
-            'BUMDes: ' . (DB::table('bumdes_profiles')->value('nama_bumdes') ?: 'Belum diatur'),
+            'BUMDes: ' . (DB::table('bumdes_profiles')->where('bumdes_code', Tenant::code())->value('nama_bumdes') ?: 'Belum diatur'),
             'Unit Usaha: ' . $unit->nama_unit,
             'Standar Validasi: Permendesa PDTT No. 3/2021',
             '',

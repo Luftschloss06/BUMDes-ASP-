@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\Tenant;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -182,7 +183,7 @@ class EksporLaporanController extends Controller
     {
         $options = ['all' => 'Semua Unit Usaha (Konsolidasi)'];
 
-        foreach (DB::table('unit_usahas')->orderBy('id')->get(['id', 'nama_unit', 'kategori', 'status']) as $unit) {
+        foreach (DB::table('unit_usahas')->where('bumdes_code', Tenant::code())->orderBy('id')->get(['id', 'nama_unit', 'kategori', 'status']) as $unit) {
             $suffix = $unit->status === 'aktif' ? '' : ' — Nonaktif';
             $options[(string) $unit->id] = $unit->nama_unit . ' (' . $unit->kategori . ')' . $suffix;
         }
@@ -196,9 +197,10 @@ class EksporLaporanController extends Controller
     private function periodOptions(): array
     {
         $months = DB::table('transaksi_keuangans')
+            ->where('bumdes_code', Tenant::code())
             ->pluck('tanggal_transaksi')
             ->map(fn ($date) => Carbon::parse($date)->format('Y-m'))
-            ->merge(DB::table('tagihan_layanans')->pluck('periode'))
+            ->merge(DB::table('tagihan_layanans')->where('bumdes_code', Tenant::code())->pluck('periode'))
             ->filter()
             ->unique()
             ->sortDesc()
@@ -230,8 +232,8 @@ class EksporLaporanController extends Controller
     {
         if ($period === 'semua') {
             $dates = collect()
-                ->merge(DB::table('transaksi_keuangans')->pluck('tanggal_transaksi'))
-                ->merge(DB::table('tagihan_layanans')->pluck('created_at'))
+                ->merge(DB::table('transaksi_keuangans')->where('bumdes_code', Tenant::code())->pluck('tanggal_transaksi'))
+                ->merge(DB::table('tagihan_layanans')->where('bumdes_code', Tenant::code())->pluck('created_at'))
                 ->filter();
 
             $start = $dates->isNotEmpty() ? Carbon::parse($dates->min())->startOfDay() : now()->startOfMonth();
@@ -273,7 +275,7 @@ class EksporLaporanController extends Controller
      */
     private function lembaga(): array
     {
-        $profile = DB::table('bumdes_profiles')->first();
+        $profile = DB::table('bumdes_profiles')->where('bumdes_code', Tenant::code())->first();
 
         $wilayah = trim(implode(' • ', array_filter([
             $profile?->kabupaten ? 'Pemerintah ' . $profile->kabupaten : null,
@@ -296,7 +298,7 @@ class EksporLaporanController extends Controller
      */
     private function signatories(): array
     {
-        $profile = DB::table('bumdes_profiles')->first();
+        $profile = DB::table('bumdes_profiles')->where('bumdes_code', Tenant::code())->first();
 
         $pengelola = auth()->user()?->name ?: ($profile?->nama_pengelola ?: 'Pengelola BUMDes');
         $direktur = $profile?->direktur_utama ?: 'Direktur BUMDes';
@@ -338,7 +340,7 @@ class EksporLaporanController extends Controller
         $report['unit_label'] = $context['unit_label'];
         $report['period_label'] = $context['period_label'];
         $report['period_tag'] = $context['range']['tag'];
-        $report['unit_tag'] = $unit === 'all' ? 'Konsolidasi' : 'Unit' . Str::studly(Str::limit(DB::table('unit_usahas')->where('id', (int) $unit)->value('nama_unit') ?: ('Unit ' . $unit), 24, ''));
+        $report['unit_tag'] = $unit === 'all' ? 'Konsolidasi' : 'Unit' . Str::studly(Str::limit(DB::table('unit_usahas')->where('bumdes_code', Tenant::code())->where('id', (int) $unit)->value('nama_unit') ?: ('Unit ' . $unit), 24, ''));
 
         $report['hash'] = $this->auditHash($report);
         $entityTag = Str::studly(Str::limit($this->lembaga()['nama'], 40, ''));
@@ -353,6 +355,7 @@ class EksporLaporanController extends Controller
     private function buildLabaRugi(array $context): array
     {
         $accounts = DB::table('akun_keuangans')
+            ->where('bumdes_code', Tenant::code())
             ->orderByRaw("CASE WHEN jenis_arus = 'in' THEN 0 ELSE 1 END")
             ->orderBy('kode_akun')
             ->get(['kode_akun', 'nama_akun', 'jenis_arus', 'nama_akun_jurnal']);
@@ -427,6 +430,7 @@ class EksporLaporanController extends Controller
         $transactions = DB::table('transaksi_keuangans as t')
             ->leftJoin('unit_usahas as u', 'u.id', '=', 't.unit_usaha_id')
             ->leftJoin('akun_keuangans as a', 'a.id', '=', 't.akun_keuangan_id')
+            ->where('t.bumdes_code', Tenant::code())
             ->whereBetween(DB::raw('DATE(t.tanggal_transaksi)'), [$context['range']['start']->toDateString(), $context['range']['end']->toDateString()])
             ->when($context['unit'] !== 'all', fn ($query) => $query->where('t.unit_usaha_id', (int) $context['unit']))
             ->orderBy('t.tanggal_transaksi')
@@ -523,6 +527,7 @@ class EksporLaporanController extends Controller
     {
         $tagihan = DB::table('tagihan_layanans as t')
             ->join('master_pelanggans as p', 'p.id', '=', 't.master_pelanggan_id')
+            ->where('t.bumdes_code', Tenant::code())
             ->where('t.status', 'posted')
             ->whereNull('t.paid_at')
             ->whereDate('t.jatuh_tempo', '<', now()->toDateString())
@@ -615,6 +620,7 @@ class EksporLaporanController extends Controller
     {
         $journals = DB::table('transaksi_jurnals as j')
             ->join('transaksi_keuangans as t', 't.id', '=', 'j.transaksi_keuangan_id')
+            ->where('j.bumdes_code', Tenant::code())
             ->whereBetween(DB::raw('DATE(t.tanggal_transaksi)'), [$context['range']['start']->toDateString(), $context['range']['end']->toDateString()])
             ->when($context['unit'] !== 'all', fn ($query) => $query->where('t.unit_usaha_id', (int) $context['unit']))
             ->orderBy('t.tanggal_transaksi')
@@ -756,6 +762,7 @@ class EksporLaporanController extends Controller
     {
         $rows = DB::table('transaksi_keuangans as t')
             ->join('akun_keuangans as a', 'a.id', '=', 't.akun_keuangan_id')
+            ->where('t.bumdes_code', Tenant::code())
             ->where('t.status', 'success')
             ->whereBetween(DB::raw('DATE(t.tanggal_transaksi)'), [$context['range']['start']->toDateString(), $context['range']['end']->toDateString()])
             ->when($context['unit'] !== 'all', fn ($query) => $query->where('t.unit_usaha_id', (int) $context['unit']))
