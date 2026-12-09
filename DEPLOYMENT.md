@@ -154,12 +154,12 @@ platform. Segera ganti password setelah login pertama.
 sudo chown -R www-data:www-data storage bootstrap/cache
 sudo chmod -R 775 storage bootstrap/cache
 php artisan storage:link
+php artisan config:cache
+php artisan route:cache
 php artisan view:cache
 ```
 
-Jangan jalankan `php artisan route:cache`: saat ini ada satu route yang memakai
-closure (`/akun`), sehingga route cache akan gagal. Route cache bisa diaktifkan
-setelah closure tersebut diubah menjadi controller.
+Ketiga perintah cache di atas sudah diuji dan berhasil pada rilis ini.
 
 ---
 
