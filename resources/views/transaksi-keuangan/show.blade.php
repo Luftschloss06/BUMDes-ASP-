@@ -107,7 +107,7 @@
                     <span>Cetak Bukti Kuitansi</span>
                 </a>
 
-                @if(!$isVoided)
+                @if(!$isVoided && in_array(auth()->user()->role, ['pengelola', 'admin']))
                     <a href="{{ route('transaksi-keuangan.koreksi.edit', $transaksi->nomor_transaksi) }}"
                        class="inline-flex items-center gap-1.5 h-11 px-4 rounded-lg bg-primary text-on-primary font-body-semibold text-body-semibold shadow-sm hover:bg-primary-container transition-colors active:scale-95">
                         <span class="material-symbols-outlined text-[18px]">edit_note</span>
@@ -527,8 +527,10 @@
 </div>
 
 <!-- Modals -->
+@if(in_array(auth()->user()->role, ['pengelola', 'admin']))
 @include('transaksi-keuangan.partials.modal-edit')
 @include('transaksi-keuangan.partials.modal-void')
+@endif
 @include('transaksi-keuangan.partials.modal-attachment')
 @include('transaksi-keuangan.partials.modal-audit-log')
 @endsection

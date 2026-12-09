@@ -4,9 +4,19 @@ Semua perubahan penting pada aplikasi BUMDes Desa Tirta. Format mengikuti
 [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [1.0.5] - 2026-12-10
+
+Penambahan akses baca untuk Direktur BUMDes.
+
+### Diubah
+
+- Direktur kini dapat mengakses modul **Daftar Tunggakan**, **Ekspor Laporan**,
+  **Laporan Transaksi Rinci**, dan **Detail Transaksi** dalam mode baca saja
+  (tanpa kirim WA, segel, tambah, koreksi, atau void).
+
 ## [1.0.4] - 2026-12-10
 
-Perbaikan pengalaman login setelah logout.
+Perbaikan pengalaman login setelah logout dan penyederhanaan alur admin.
 
 ### Diubah
 

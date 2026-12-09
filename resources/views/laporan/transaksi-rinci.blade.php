@@ -9,7 +9,7 @@
         <div class="flex flex-col gap-space-xs">
             <!-- Breadcrumb -->
             <nav aria-label="Breadcrumb" class="flex items-center gap-space-xs text-on-surface-variant font-caption text-caption mb-1">
-                <a class="hover:text-primary transition-colors" href="{{ route('dashboard-pengelola') }}">Beranda</a>
+                <a class="hover:text-primary transition-colors" href="{{ route(config('bumdes.roles.'.auth()->user()->role.'.home')) }}">Beranda</a>
                 <span class="material-symbols-outlined text-[14px]">chevron_right</span>
                 <a class="hover:text-primary transition-colors" href="{{ route('laporan-laba-rugi') }}">Laporan Keuangan</a>
                 <span class="material-symbols-outlined text-[14px]">chevron_right</span>

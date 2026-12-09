@@ -98,27 +98,27 @@ Route::middleware('auth')->group(function () {
     });
 
     // Daftar Tunggakan Layanan Air — khusus pengelola
-    Route::prefix('daftar-tunggakan')->middleware('role:pengelola')->group(function () {
+    Route::prefix('daftar-tunggakan')->middleware('role:pengelola,direktur')->group(function () {
         Route::get('/', [App\Http\Controllers\DaftarTunggakanController::class, 'index'])->name('daftar-tunggakan');
         Route::get('/ekspor', [App\Http\Controllers\DaftarTunggakanController::class, 'export'])->name('daftar-tunggakan.export');
-        Route::post('/kirim-wa', [App\Http\Controllers\DaftarTunggakanController::class, 'sendWhatsapp'])->name('daftar-tunggakan.send-wa');
-        Route::post('/segel', [App\Http\Controllers\DaftarTunggakanController::class, 'issueSeal'])->name('daftar-tunggakan.seal');
+        Route::post('/kirim-wa', [App\Http\Controllers\DaftarTunggakanController::class, 'sendWhatsapp'])->middleware('role:pengelola')->name('daftar-tunggakan.send-wa');
+        Route::post('/segel', [App\Http\Controllers\DaftarTunggakanController::class, 'issueSeal'])->middleware('role:pengelola')->name('daftar-tunggakan.seal');
     });
 
     // Transaksi Keuangan — pengelola & admin
-    Route::prefix('transaksi-keuangan')->name('transaksi-keuangan.')->middleware('role:pengelola,admin')->group(function () {
+    Route::prefix('transaksi-keuangan')->name('transaksi-keuangan.')->middleware('role:pengelola,admin,direktur')->group(function () {
         Route::get('/', [App\Http\Controllers\TransaksiKeuanganController::class, 'index'])->name('index');
-        Route::post('/', [App\Http\Controllers\TransaksiKeuanganController::class, 'store'])->name('store');
-        Route::put('/{transaksi}', [App\Http\Controllers\TransaksiKeuanganController::class, 'update'])->name('update');
-        Route::post('/{transaksi}/void', [App\Http\Controllers\TransaksiKeuanganController::class, 'void'])->name('void');
+        Route::post('/', [App\Http\Controllers\TransaksiKeuanganController::class, 'store'])->middleware('role:pengelola,admin')->name('store');
+        Route::put('/{transaksi}', [App\Http\Controllers\TransaksiKeuanganController::class, 'update'])->middleware('role:pengelola,admin')->name('update');
+        Route::post('/{transaksi}/void', [App\Http\Controllers\TransaksiKeuanganController::class, 'void'])->middleware('role:pengelola,admin')->name('void');
         Route::get('/export/xls', [App\Http\Controllers\TransaksiKeuanganController::class, 'exportXls'])->name('export.xls');
         Route::get('/export/pdf', [App\Http\Controllers\TransaksiKeuanganController::class, 'exportPdf'])->name('export.pdf');
-        Route::get('/tambah', [App\Http\Controllers\FormTransaksiController::class, 'create'])->name('create');
-        Route::post('/tambah', [App\Http\Controllers\FormTransaksiController::class, 'store'])->name('form.store');
+        Route::get('/tambah', [App\Http\Controllers\FormTransaksiController::class, 'create'])->middleware('role:pengelola,admin')->name('create');
+        Route::post('/tambah', [App\Http\Controllers\FormTransaksiController::class, 'store'])->middleware('role:pengelola,admin')->name('form.store');
         Route::get('/{nomorTransaksi}', [App\Http\Controllers\TransaksiDetailController::class, 'show'])->name('show');
-        Route::get('/{nomorTransaksi}/koreksi', [App\Http\Controllers\TransaksiKoreksiController::class, 'edit'])->name('koreksi.edit');
-        Route::put('/{nomorTransaksi}/koreksi', [App\Http\Controllers\TransaksiKoreksiController::class, 'update'])->name('koreksi.update');
-        Route::post('/{nomorTransaksi}/void-detail', [App\Http\Controllers\TransaksiPembatalanController::class, 'store'])->name('detail.void');
+        Route::get('/{nomorTransaksi}/koreksi', [App\Http\Controllers\TransaksiKoreksiController::class, 'edit'])->middleware('role:pengelola,admin')->name('koreksi.edit');
+        Route::put('/{nomorTransaksi}/koreksi', [App\Http\Controllers\TransaksiKoreksiController::class, 'update'])->middleware('role:pengelola,admin')->name('koreksi.update');
+        Route::post('/{nomorTransaksi}/void-detail', [App\Http\Controllers\TransaksiPembatalanController::class, 'store'])->middleware('role:pengelola,admin')->name('detail.void');
         Route::get('/{nomorTransaksi}/kuitansi', [App\Http\Controllers\TransaksiDetailController::class, 'kuitansi'])->name('kuitansi');
         Route::get('/{nomorTransaksi}/lampiran/download', [App\Http\Controllers\TransaksiDetailController::class, 'downloadLampiran'])->name('lampiran.download');
     });
@@ -149,7 +149,7 @@ Route::middleware('auth')->group(function () {
     });
 
     // Laporan Transaksi Rinci — khusus alur operasional pengelola
-    Route::prefix('laporan-keuangan')->middleware('role:pengelola')->group(function () {
+    Route::prefix('laporan-keuangan')->middleware('role:pengelola,direktur')->group(function () {
         Route::get('/transaksi-rinci', [App\Http\Controllers\LaporanTransaksiRinciController::class, 'index'])->name('laporan-transaksi-rinci');
         Route::get('/transaksi-rinci/ekspor', [App\Http\Controllers\LaporanTransaksiRinciController::class, 'eksporExcel'])->name('laporan-transaksi-rinci.ekspor');
     });
@@ -161,7 +161,7 @@ Route::middleware('auth')->group(function () {
     });
 
     // Ekspor Laporan Keuangan & Operasional (Modul 28) — khusus alur pengelola
-    Route::prefix('ekspor-laporan')->middleware('role:pengelola')->group(function () {
+    Route::prefix('ekspor-laporan')->middleware('role:pengelola,direktur')->group(function () {
         Route::get('/', [App\Http\Controllers\EksporLaporanController::class, 'index'])->name('ekspor-laporan');
         Route::get('/pratinjau', [App\Http\Controllers\EksporLaporanController::class, 'preview'])->name('ekspor-laporan.preview');
         Route::get('/unduh', [App\Http\Controllers\EksporLaporanController::class, 'download'])->name('ekspor-laporan.download');
