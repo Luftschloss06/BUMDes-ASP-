@@ -4,6 +4,21 @@ Semua perubahan penting pada aplikasi BUMDes Desa Tirta. Format mengikuti
 [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [1.0.4] - 2026-12-10
+
+Perbaikan pengalaman login setelah logout.
+
+### Diperbaiki
+
+- Halaman dinamis dikirim dengan `Cache-Control: no-store` sehingga browser
+  tidak lagi menampilkan form login lama setelah logout.
+- Form login otomatis dimuat ulang bila dipulihkan dari bfcache (tombol Back),
+  sehingga token CSRF yang dikirim selalu yang terbaru.
+- Token CSRF kedaluwarsa diarahkan ke halaman login baru dengan pesan
+  "Sesi Anda berakhir", bukan halaman `419 Page Expired`.
+- Request AJAX yang token CSRF-nya kedaluwarsa menerima JSON `419` dengan
+  pesan yang jelas.
+
 ## [1.0.3] - 2026-12-09
 
 Rilis persiapan deploy dan pengamanan akses.

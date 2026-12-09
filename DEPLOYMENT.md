@@ -1,6 +1,6 @@
 # Panduan Deployment — BUMDes Desa Tirta
 
-Dokumen ini menjelaskan cara men-deploy rilis **v1.0.3** ke domain (VPS atau shared hosting/cPanel).
+Dokumen ini menjelaskan cara men-deploy rilis **v1.0.4** ke domain (VPS atau shared hosting/cPanel).
 Ringkasan serah terima dan daftar masalah yang diketahui ada di
 [HANDOVER.md](HANDOVER.md). Catatan perubahan ada di
 [CHANGELOG.md](CHANGELOG.md).
@@ -24,7 +24,7 @@ Ringkasan serah terima dan daftar masalah yang diketahui ada di
 
 ```bash
 cd /var/www
-sudo git clone --branch v1.0.3 --depth 1 \
+sudo git clone --branch v1.0.4 --depth 1 \
   https://github.com/Luftschloss06/BUMDes-ASP-.git desa-tirta
 cd desa-tirta
 
@@ -365,7 +365,14 @@ identik.
 ### Jika muncul `419 | Page Expired`
 
 `419` berarti token CSRF di form tidak cocok dengan sesi di server. Biasanya
-cookie sesi tidak terkirim balik oleh browser. Jalankan diagnosa di server:
+cookie sesi tidak terkirim balik oleh browser.
+
+Sejak `v1.0.4`, halaman dinamis dikirim dengan `Cache-Control: no-store` dan
+token CSRF kedaluwarsa diarahkan ke halaman login baru dengan pesan
+"Sesi Anda berakhir". Jika masih muncul halaman 419 mentah, berarti server
+belum memakai rilis tersebut atau ada masalah cookie di bawah ini.
+
+Jalankan diagnosa di server:
 
 ```bash
 bash deploy/diagnose-session.sh
