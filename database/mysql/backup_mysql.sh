@@ -54,10 +54,10 @@ mv "$TMP" "${BASE}.sql.gz"
 ( cd "$(dirname "$BASE")" && sha256sum "$(basename "$BASE").sql.gz" > "$(basename "$BASE").sql.gz.sha256" )
 
 # 3) manifest jumlah baris per tabel, dipakai restore_mysql.sh untuk membuktikan pemulihan lengkap
-TABLES="$("$MYSQL" "${OPT[@]}" -N -e "SELECT table_name FROM information_schema.tables WHERE table_schema='${DB_NAME}' AND table_type='BASE TABLE' ORDER BY table_name")"
+TABLES="$("$MYSQL" "${OPT[@]}" -N -e "SELECT table_name FROM information_schema.tables WHERE table_schema='${DB_NAME}' AND table_type='BASE TABLE' ORDER BY table_name" | tr -d '\r')"
 : > "${BASE}.counts.tsv"
 for t in $TABLES; do
-  n="$("$MYSQL" "${OPT[@]}" -N -e "SELECT COUNT(*) FROM \`${DB_NAME}\`.\`${t}\`")"
+  n="$("$MYSQL" "${OPT[@]}" -N -e "SELECT COUNT(*) FROM \`${DB_NAME}\`.\`${t}\`" | tr -d '\r')"
   printf '%s\t%s\n' "$t" "$n" >> "${BASE}.counts.tsv"
 done
 UKURAN="$(du -h "${BASE}.sql.gz" | cut -f1)"

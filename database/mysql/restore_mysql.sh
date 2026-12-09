@@ -48,7 +48,8 @@ MANIFEST="${FILE%.sql.gz}.counts.tsv"
 if [ -f "$MANIFEST" ]; then
   BEDA=0
   while IFS=$'\t' read -r t n; do
-    m="$("$MYSQL" "${OPT[@]}" -N -e "SELECT COUNT(*) FROM \`${TARGET}\`.\`${t}\`")"
+    t="${t%$'\r'}"; n="${n%$'\r'}"
+    m="$("$MYSQL" "${OPT[@]}" -N -e "SELECT COUNT(*) FROM \`${TARGET}\`.\`${t}\`" | tr -d '\r')"
     if [ "$m" != "$n" ]; then log "BEDA  $t: backup=$n pulih=$m"; BEDA=$((BEDA+1)); fi
   done < "$MANIFEST"
   [ "$BEDA" -eq 0 ] && log "Jumlah baris seluruh $(wc -l < "$MANIFEST") tabel SAMA dengan manifest backup" || fail "$BEDA tabel berbeda dari manifest"

@@ -1,6 +1,9 @@
 # Panduan Deployment — BUMDes Desa Tirta
 
-Dokumen ini menjelaskan cara men-deploy rilis **v1.0.1** ke domain (VPS atau shared hosting/cPanel).
+Dokumen ini menjelaskan cara men-deploy rilis **v1.0.3** ke domain (VPS atau shared hosting/cPanel).
+Ringkasan serah terima dan daftar masalah yang diketahui ada di
+[HANDOVER.md](HANDOVER.md). Catatan perubahan ada di
+[CHANGELOG.md](CHANGELOG.md).
 
 ## Ringkasan kebutuhan
 
@@ -21,14 +24,17 @@ Dokumen ini menjelaskan cara men-deploy rilis **v1.0.1** ke domain (VPS atau sha
 
 ```bash
 cd /var/www
-sudo git clone --branch v1.0.1 --depth 1 \
+sudo git clone --branch v1.0.3 --depth 1 \
   https://github.com/Luftschloss06/BUMDes-ASP-.git desa-tirta
 cd desa-tirta
 
 composer install --no-dev --optimize-autoloader
-cp .env.example .env
+cp .env.production.example .env
 php artisan key:generate
 ```
+
+Contoh konfigurasi produksi lengkap tersedia di `.env.production.example`.
+Script bantu deploy ada di folder `deploy/`.
 
 ---
 
@@ -60,6 +66,18 @@ mysql -u root -p --default-character-set=utf8mb4 < 09_kompatibilitas_view.sql
 - Untuk produksi tanpa data dummy, siapkan seed awal (peran, BUMDes pertama,
   32 akun standar, akun admin) sebelum aplikasi dipakai.
 
+### Script impor otomatis
+
+Sebagai alternatif perintah manual di atas:
+
+```bash
+bash deploy/import-database.sh --with-demo     # demo/SUS: 30 BUMDes + akun rahasia123
+bash deploy/import-database.sh --production    # tanpa data dummy
+```
+
+Script tetap meminta konfirmasi karena `01_ddl_mysql.sql` menghapus database.
+Setelah impor, script menampilkan jumlah BUMDes, view, procedure, dan trigger.
+
 ### Shared hosting / cPanel
 
 Nama database biasanya berprefix, misalnya `cpuser_desa_tirta`. Ganti nama
@@ -77,11 +95,18 @@ lewat terminal hosting.
 
 ## 3. Konfigurasi `.env`
 
+Gunakan `.env.production.example` sebagai titik awal, lalu sesuaikan nilainya:
+
 ```env
 APP_NAME="BUMDes Desa Tirta"
 APP_ENV=production
 APP_DEBUG=false
 APP_URL=https://domain-anda.ac.id
+APP_TIMEZONE=Asia/Jakarta
+
+# Gerbang HTTP Basic Auth (wajib untuk domain publik/SUS)
+BASIC_AUTH_USER=bumdes
+BASIC_AUTH_PASS=GANTI_DENGAN_PASSWORD_BASIC_AUTH
 
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
@@ -97,8 +122,20 @@ SESSION_DOMAIN=domain-anda.ac.id
 
 CACHE_STORE=file
 QUEUE_CONNECTION=sync
+LOG_CHANNEL=daily
 LOG_LEVEL=warning
+LOG_DAILY_DAYS=14
 ```
+
+`APP_TIMEZONE=Asia/Jakarta` membuat tanggal transaksi dan laporan mengikuti
+waktu Indonesia. `LOG_CHANNEL=daily` mencegah `laravel.log` membesar tanpa
+batas.
+
+`BASIC_AUTH_USER` dan `BASIC_AUTH_PASS` mengaktifkan gerbang HTTP Basic Auth
+pada seluruh halaman dinamis. Bagikan kredensial gate ini kepada responden SUS.
+Jika keduanya kosong, gerbang nonaktif; `preflight.sh` akan menolak konfigurasi
+produksi yang belum mengisi Basic Auth. Jika password mengandung spasi, `#`,
+atau `$`, apit nilainya dengan tanda kutip ganda di `.env`.
 
 `SESSION_DRIVER=file` dan `CACHE_STORE=file` wajib, karena skema resmi tidak
 memiliki tabel `sessions`/`cache` milik Laravel.
@@ -142,9 +179,16 @@ php artisan config:clear
 php artisan config:cache
 ```
 
-Uji dengan mendaftarkan BUMDes baru. Email berisi ringkasan BUMDes, daftar
-username pengelola/direktur/pemdes, dan **password awal** yang diisi admin
-platform. Segera ganti password setelah login pertama.
+Kirim satu email uji lebih dahulu:
+
+```bash
+bash deploy/send-test-mail.sh alamat-penerima@contoh.com
+```
+
+Periksa kotak masuk dan folder spam. Setelah itu uji dengan mendaftarkan
+BUMDes baru. Email registrasi berisi ringkasan BUMDes, daftar username
+pengelola/direktur/pemdes, dan **password awal** yang diisi admin platform.
+Segera ganti password setelah login pertama.
 
 ---
 
@@ -160,6 +204,15 @@ php artisan view:cache
 ```
 
 Ketiga perintah cache di atas sudah diuji dan berhasil pada rilis ini.
+
+Setelah permission dan cache siap, jalankan pemeriksaan otomatis:
+
+```bash
+bash deploy/preflight.sh
+```
+
+Script memeriksa versi PHP, ekstensi, isi `.env`, permission direktori,
+symlink `public/storage`, dan koneksi database.
 
 ---
 
@@ -207,12 +260,23 @@ tersedia.
 **Diperlukan untuk domain publik**, meskipun untuk demo lokal boleh memakai
 `root`. Prinsip least privilege membatasi dampak jika kredensial aplikasi bocor.
 
+Cara cepat (ganti password di berkas terlebih dahulu):
+
+```bash
+mysql -u root -p < deploy/create-app-user.sql
+```
+
+Isi SQL-nya setara dengan:
+
 ```sql
 CREATE USER 'desa_tirta_app'@'localhost' IDENTIFIED BY 'KATA_SANDI_KUAT';
 GRANT SELECT, INSERT, UPDATE, DELETE, EXECUTE, SHOW VIEW
   ON desa_tirta.* TO 'desa_tirta_app'@'localhost';
 FLUSH PRIVILEGES;
 ```
+
+Hak terbatas ini sudah diuji: login, dashboard, transaksi, jurnal, laba-rugi,
+laporan rinci, daftar akun, dan audit log berjalan normal.
 
 Hak tersebut cukup karena:
 
@@ -266,14 +330,27 @@ Tambahkan ke crontab (`sudo crontab -e`):
 0 1 * * * cd /var/www/desa-tirta && DB_NAME=desa_tirta DEFAULTS_FILE=/root/.desa_tirta.cnf /var/www/desa-tirta/database/mysql/backup_mysql.sh >> /var/log/desa_tirta_backup.log 2>&1
 ```
 
-Uji sekali secara manual dan lakukan **uji restore** ke database percobaan
-sebelum mengandalkan backup.
+Uji sekali secara manual, lalu lakukan **uji restore** ke database percobaan:
+
+```bash
+sudo chmod +x /var/www/desa-tirta/database/mysql/restore_mysql.sh
+DB_NAME=desa_tirta DEFAULTS_FILE=/root/.desa_tirta.cnf \
+  /var/www/desa-tirta/database/mysql/restore_mysql.sh \
+  /var/backups/desa_tirta/daily/desa_tirta_<tanggal>.sql.gz
+```
+
+Restore default menuju database `desa_tirta_restore`, bukan produksi. Script
+memeriksa checksum, membandingkan jumlah baris dengan manifest, dan menghitung
+view/procedure/trigger. Jalur backup + restore ini sudah diuji pada rilis ini:
+seluruh 21 tabel, 29 view, 6 procedure, dan 8 trigger pulih dengan jumlah baris
+identik.
 
 ---
 
 ## 9. Pemeriksaan setelah deploy
 
-1. `https://domain-anda.ac.id/login` merespons `200`.
+1. `https://domain-anda.ac.id/login` tanpa kredensial Basic Auth merespons
+   `401`; dengan kredensial gate merespons `200`.
 2. Login tiap peran: `admin.platform1`, `pengelola.bd01`, `direktur.bd01`,
    `pemdes.bd01` (password demo `rahasia123`).
 3. Buka dashboard, transaksi, jurnal, laba-rugi, ekspor CSV.
@@ -285,6 +362,30 @@ sebelum mengandalkan backup.
 5. Pastikan `storage/logs/laravel.log` tidak berisi error.
 6. Pastikan HTTPS aktif dan cookie session tidak bermasalah.
 
+### Jika muncul `419 | Page Expired`
+
+`419` berarti token CSRF di form tidak cocok dengan sesi di server. Biasanya
+cookie sesi tidak terkirim balik oleh browser. Jalankan diagnosa di server:
+
+```bash
+bash deploy/diagnose-session.sh
+```
+
+Penyebab yang paling sering:
+
+| Penyebab | Gejala | Perbaikan |
+|---|---|---|
+| `SESSION_DOMAIN` tidak sama dengan domain yang dibuka | Cookie sesi tidak dikirim | Samakan dengan host `APP_URL`, atau `SESSION_DOMAIN=null` |
+| `SESSION_SECURE_COOKIE=true` tetapi situs dibuka lewat `http://` | Browser membuang cookie, kecuali di `localhost` | Aktifkan HTTPS, atau set `false` selama uji HTTP |
+| `.env` diubah tetapi config cache belum dibangun ulang | Nilai lama masih dipakai | `php artisan config:cache` |
+| `storage/framework/sessions` tidak dapat ditulis | Sesi tidak tersimpan | Perbaiki permission ke user web server |
+| Cookie lama domain sebelumnya masih tersimpan | Token lama terkirim | Hapus cookie domain di browser, muat ulang login |
+| Beberapa server/proxy tanpa session bersama | GET dan POST ke server berbeda | Gunakan satu server atau session store bersama |
+
+`preflight.sh` sekarang ikut memeriksa kecocokan `SESSION_DOMAIN` dengan
+`APP_URL`, kesesuaian `SESSION_SECURE_COOKIE` dengan skema URL, dan izin tulis
+direktori sesi.
+
 ---
 
 ## 10. Batasan rilis demo/SUS
@@ -295,3 +396,33 @@ sebelum mengandalkan backup.
   password yang sama seperti yang diisi admin platform.
 - UAT K1–K3 tidak dijalankan; dasar penilaian hanya SUS.
 - Email memerlukan konfigurasi SMTP di server; driver `log` hanya menulis ke log.
+
+---
+
+## 11. Keamanan tambahan yang sudah aktif
+
+- **HTTP Basic Auth**: seluruh halaman dinamis dilindungi gerbang Basic Auth
+  bila `BASIC_AUTH_USER` dan `BASIC_AUTH_PASS` diisi. Tanpa kredensial benar,
+  aplikasi merespons `401`. Kredensial gate dibagikan kepada responden SUS.
+- **Rate limit login**: `POST /login` dibatasi `5` percobaan per menit per
+  kombinasi **username + IP**. Percobaan ke-6 dan seterusnya menerima HTTP
+  `429`. Kunci per username membuat beberapa responden di jaringan/NAT yang
+  sama tidak saling mengunci.
+- **Timezone**: `APP_TIMEZONE` dapat diatur lewat `.env`; produksi disarankan
+  `Asia/Jakarta`.
+- **Log harian**: `LOG_CHANNEL=daily` membatasi umur berkas log produksi.
+- **User MySQL terbatas**: aplikasi tidak lagi memerlukan `root` saat runtime.
+
+Untuk domain yang benar-benar publik, tetap amankan akun `admin.platform1`
+(ganti password atau batasi akses), karena password demo `rahasia123` hanya
+layak untuk demo/SUS. Setelah import database di server:
+
+```bash
+ADMIN_PASSWORD='PasswordKuatMinimal12Karakter' bash deploy/set-admin-password.sh
+```
+
+Script mengubah `password_hash` memakai `Hash::make`; password demo tidak lagi
+berlaku. Gerbang Basic Auth melindungi halaman dinamis, tetapi bukan berkas
+statis yang dilayani langsung oleh web server. Jika aset juga harus tertutup,
+tambahkan Basic Auth di Nginx/Apache. Untuk Apache CGI/FastCGI yang tidak
+meneruskan header `Authorization`, aktifkan `CGIPassAuth On`.

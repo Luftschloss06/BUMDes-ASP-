@@ -1,0 +1,16 @@
+# Backup harian database BUMDes Desa Tirta.
+#
+# 1. Buat /root/.desa_tirta.cnf berisi kredensial user backup (izin 600).
+# 2. Pasang baris berikut dengan: sudo crontab -e
+#
+# Setiap hari pukul 01.00 waktu server.
+
+0 1 * * * cd /var/www/desa-tirta && DB_NAME=desa_tirta DEFAULTS_FILE=/root/.desa_tirta.cnf /var/www/desa-tirta/database/mysql/backup_mysql.sh >> /var/log/desa_tirta_backup.log 2>&1
+
+# Uji manual sebelum mengandalkan cron:
+#   DB_NAME=desa_tirta DEFAULTS_FILE=/root/.desa_tirta.cnf \
+#     /var/www/desa-tirta/database/mysql/backup_mysql.sh
+#
+# Lalu uji restore ke database percobaan:
+#   gunzip -c /var/backups/desa_tirta/daily/desa_tirta_*.sql.gz | \
+#     mysql -u root -p desa_tirta_restoretest

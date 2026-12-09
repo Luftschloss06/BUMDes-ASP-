@@ -39,6 +39,16 @@ kompatibilitas (`transaksi_keuangans`, `unit_usahas`, `bumdes_profiles`, dan
 sebagainya). `06_akun_uji_login.sql` hanya untuk demo/SUS karena menyamakan
 semua password menjadi `rahasia123`.
 
+Untuk deploy dari root proyek, urutan yang sama dapat dijalankan otomatis:
+
+```bash
+bash deploy/import-database.sh --with-demo   # demo/SUS
+bash deploy/import-database.sh --production  # tanpa data dummy
+```
+
+Urutan impor ini sudah diuji pada database kosong: menghasilkan 30 BUMDes,
+92 pengguna, 960 akun, 29 view, 6 procedure, dan 8 trigger.
+
 Atau di Windows (XAMPP):
 
 ```powershell

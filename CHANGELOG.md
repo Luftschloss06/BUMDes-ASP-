@@ -1,0 +1,90 @@
+# Changelog
+
+Semua perubahan penting pada aplikasi BUMDes Desa Tirta. Format mengikuti
+[Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
+[Semantic Versioning](https://semver.org/lang/id/).
+
+## [1.0.3] - 2026-12-09
+
+Rilis persiapan deploy dan pengamanan akses.
+
+### Ditambahkan
+
+- HTTP Basic Auth opsional untuk seluruh halaman dinamis
+  (`BASIC_AUTH_USER`, `BASIC_AUTH_PASS`), gagal tertutup bila konfigurasi
+  setengah jadi.
+- `deploy/preflight.sh` — 34 pemeriksaan lingkungan, konfigurasi, sesi, dan
+  keamanan akun sebelum deploy.
+- `deploy/import-database.sh` — impor SQL otomatis dengan substitusi nama
+  database, mode `--with-demo` dan `--production`.
+- `deploy/set-admin-password.sh` — ganti password `admin.platform1` memakai
+  `Hash::make`, minimal 12 karakter.
+- `deploy/send-test-mail.sh` — kirim satu email uji untuk memverifikasi SMTP.
+- `deploy/diagnose-session.sh` — diagnosa penyebab `419 Page Expired`.
+- `deploy/create-app-user.sql` — user MySQL terbatas untuk aplikasi.
+- `deploy/crontab.example` — contoh jadwal backup harian.
+- `.env.production.example` — template konfigurasi produksi.
+- `DEPLOYMENT.md` dan `deploy/README.md` — runbook deploy lengkap.
+
+### Diubah
+
+- Rate limit login memakai kunci **username + IP** agar responden SUS di
+  jaringan/NAT yang sama tidak saling mengunci.
+- Timezone dapat diatur melalui `APP_TIMEZONE`.
+- `preflight.sh` memeriksa kecocokan `SESSION_DOMAIN` dengan `APP_URL`,
+  kesesuaian `SESSION_SECURE_COOKIE`, dan izin tulis direktori sesi.
+- Script backup/restore memakai `DEFAULTS_FILE` dan menolak konfigurasi
+  yang tidak aman.
+
+### Diperbaiki
+
+- `route:cache` dapat digunakan (closure pada route `/akun` dihapus).
+- Guard preflight tidak lagi menampilkan status admin "OK" palsu saat
+  database gagal terhubung.
+
+## [1.0.2] - 2026-12-09
+
+### Diubah
+
+- Panduan deployment: `route:cache` dapat digunakan pada rilis ini.
+
+## [1.0.1] - 2026-12-08
+
+### Ditambahkan
+
+- Registrasi BUMDes membuat akun `pengelola`, `direktur`, dan `pemdes`
+  sekaligus menyalin 32 akun standar.
+- Email kredensial registrasi berisi ringkasan BUMDes dan daftar akun.
+- Panduan deployment awal.
+
+## [1.0.0] - 2026-12-08
+
+Rilis pertama untuk pengujian SUS (F01–F05 Must, F06/F07/F10 Should).
+
+### Ditambahkan
+
+- Login multi-peran: admin platform, pengelola, direktur, dan pemerintah desa.
+- Dashboard terpisah untuk setiap peran.
+- Registrasi BUMDes beserta akun pengelola, direktur, pemdes, dan COA standar.
+- Isolasi data antar-BUMDes (multi-tenant).
+- Manajemen akun dan peran.
+- Unit usaha, data master, template layanan, dan data pelanggan layanan.
+- Input pemakaian, penerbitan tagihan, pembayaran, daftar tunggakan,
+  ekspor tunggakan, dan segel.
+- Transaksi keuangan, koreksi, pembatalan, kuitansi, dan lampiran.
+- Daftar akun keuangan dan jurnal otomatis.
+- Audit log dengan verifikasi rantai dan ekspor.
+- Laporan transaksi rinci, laba rugi, ekspor laporan, dan unduhan MUSDES.
+- Profil BUMDes dan cetak kop.
+
+### Diperbaiki
+
+- Dashboard, laporan, dan tagihan dibatasi pada BUMDes aktif (tenant scoping).
+
+---
+
+## Catatan
+
+- Rilis `v1.0.x` ditujukan untuk **pengujian SUS dengan data demo**, bukan
+  produksi dengan data warga nyata.
+- Daftar batasan dan item yang ditunda ada di [HANDOVER.md](HANDOVER.md).
