@@ -14,7 +14,6 @@ Route::redirect('/', '/login');
 // Alur: Login -> beranda sesuai role (layar 03 / 18 / 19 / 20)
 Route::middleware('auth')->group(function () {
     Route::get('/akun', function() { return redirect()->route('akun-peran.index'); })->middleware('role:admin')->name('akun.index');
-    Route::view('/dashboard/admin', 'dashboard.show', ['judul' => 'Dashboard Admin'])->middleware('role:admin')->name('dashboard.admin');
     Route::get('/dashboard/pengelola', [App\Http\Controllers\DashboardPengelolaController::class, 'index'])->middleware('role:pengelola')->name('dashboard.pengelola');
     Route::get('/dashboard/direktur', [App\Http\Controllers\DashboardDirekturController::class, 'index'])->middleware('role:direktur')->name('dashboard.direktur');
     Route::get('/dashboard-direktur-bumdes', [App\Http\Controllers\DashboardDirekturController::class, 'index'])->middleware('role:direktur')->name('dashboard-direktur-bumdes');

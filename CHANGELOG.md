@@ -8,6 +8,13 @@ Semua perubahan penting pada aplikasi BUMDes Desa Tirta. Format mengikuti
 
 Perbaikan pengalaman login setelah logout.
 
+### Diubah
+
+- Admin tidak lagi memiliki halaman dashboard. Setelah login, admin langsung
+  diarahkan ke halaman **Registrasi BUMDes** sesuai use case (login, logout,
+  dan registrasi BUMDes).
+- Menu sidebar admin disederhanakan menjadi Registrasi BUMDes dan Logout.
+
 ### Diperbaiki
 
 - Halaman dinamis dikirim dengan `Cache-Control: no-store` sehingga browser
