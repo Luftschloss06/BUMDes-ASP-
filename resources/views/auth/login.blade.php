@@ -26,6 +26,9 @@
   <section class="auth-right">
     <form method="POST" action="{{ route('login.store') }}">
       @csrf
+      @if (session('status'))
+        <div class="err" role="alert" style="margin-bottom:12px">{{ session('status') }}</div>
+      @endif
       <div class="eyebrow"><strong>Autentikasi Akun</strong><span>T.A. {{ date('Y') }} Semester I</span></div>
       <h1>Selamat Datang</h1>
       <p class="lead">Pilih tingkatan wewenang dan masukkan kredensial untuk sinkronisasi konsensus desa.</p>
@@ -68,6 +71,12 @@
  </div>
 </div>
 <script>
+  // Jika halaman dipulihkan dari bfcache (mis. tombol Back setelah logout),
+  // muat ulang agar token CSRF yang ditampilkan selalu yang terbaru.
+  window.addEventListener('pageshow', function (event) {
+    if (event.persisted) window.location.reload();
+  });
+
   // Alur prototipe: memilih wewenang memperbarui "Tujuan Sesi"
   const goal = document.getElementById('goal'), desc = document.getElementById('desc');
   function sync(){ const c = document.querySelector('input[name=role]:checked'); goal.textContent = c.dataset.goal; desc.textContent = c.dataset.desc; }

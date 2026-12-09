@@ -76,7 +76,7 @@
                         <nav class="space-y-1">
                             <a href="{{ route(config('bumdes.roles.'.auth()->user()->role.'.home')) }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-[13.5px] font-medium text-white/80 hover:bg-forest-dark/50 hover:text-white transition">
                                 <svg class="w-4 h-4 text-forest-sage" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
-                                Dashboard Utama
+                                {{ auth()->user()->role === 'admin' ? 'Registrasi BUMDes' : 'Dashboard Utama' }}
                             </a>
                             @if(auth()->user()->role === 'pengelola')
                             <a href="{{ route('profil-bumdes.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-[13.5px] font-semibold {{ request()->routeIs('profil-bumdes.*') ? 'bg-forest-dark text-white shadow-sm' : 'text-white/80 hover:bg-forest-dark/50 hover:text-white' }} transition">
@@ -92,12 +92,7 @@
                                 Data Master
                             </a>
                             @endif
-                            @if(auth()->user()->role === 'admin')
-                            <a href="{{ route('bumdes.create') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-[13.5px] font-semibold {{ request()->routeIs('bumdes.*') ? 'bg-forest-dark text-white shadow-sm' : 'text-white/80 hover:bg-forest-dark/50 hover:text-white' }} transition">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
-                                Registrasi BUMDes
-                            </a>
-                            @endif
+                            @if(auth()->user()->role !== 'admin')
                             <a href="#" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-[13.5px] font-medium text-white/80 hover:bg-forest-dark/50 hover:text-white transition">
                                 <svg class="w-4 h-4 text-forest-sage" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
                                 Unit Usaha BUMDes
@@ -109,19 +104,6 @@
                             <a href="#" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-[13.5px] font-medium text-white/80 hover:bg-forest-dark/50 hover:text-white transition">
                                 <svg class="w-4 h-4 text-forest-sage" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                                 Laporan & Audit Log
-                            </a>
-                        </nav>
-                    </div>
-
-                    <div>
-                        <div class="px-3 mb-2.5 text-[10px] font-semibold uppercase tracking-wider text-forest-sage">
-                            Tata Kelola
-                        </div>
-                        <nav class="space-y-1">
-                            @if(auth()->user()->role === 'admin')
-                            <a href="{{ route('akun.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-[13.5px] font-medium text-white/80 hover:bg-forest-dark/50 hover:text-white transition">
-                                <svg class="w-4 h-4 text-forest-sage" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
-                                Pengaturan Akun & Peran
                             </a>
                             @endif
                         </nav>
