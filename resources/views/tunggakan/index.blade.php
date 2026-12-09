@@ -19,9 +19,13 @@
     <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-space-md">
         <div class="flex flex-col space-y-space-xs">
             <nav class="flex items-center gap-space-xs text-on-surface-variant font-caption text-caption">
-                <a href="{{ route('dashboard-pengelola') }}" class="hover:text-primary transition-colors">Beranda</a>
+                <a href="{{ route(config('bumdes.roles.'.auth()->user()->role.'.home')) }}" class="hover:text-primary transition-colors">Beranda</a>
                 <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+                @if(auth()->user()->role === 'pengelola')
                 <a href="{{ route('unit-usaha.index') }}" class="hover:text-primary transition-colors">Operasional</a>
+                @else
+                <span>Operasional</span>
+                @endif
                 <span class="material-symbols-outlined text-[14px]">chevron_right</span>
                 <span class="text-on-surface">Layanan Air PAM</span>
                 <span class="material-symbols-outlined text-[14px]">chevron_right</span>
@@ -56,10 +60,12 @@
                 <span class="material-symbols-outlined text-[20px] text-secondary">file_download</span>
                 <span>Ekspor .xlsx</span>
             </a>
+            @if(auth()->user()->role === 'pengelola')
             <button onclick="triggerMassWhatsapp()" class="h-11 px-space-lg bg-primary hover:bg-primary-container text-on-primary font-body-semibold text-body-semibold rounded-lg shadow-md flex items-center gap-space-xs transition-all active:scale-95" type="button">
                 <span class="material-symbols-outlined text-[20px]">sms</span>
                 <span>Kirim Notifikasi WA Massal</span>
             </button>
+            @endif
         </div>
     </div>
 
@@ -371,6 +377,7 @@
                                 </span>
                             </td>
                             <td class="py-4 px-space-md text-right">
+                                @if(auth()->user()->role === 'pengelola')
                                 <div class="flex items-center justify-end gap-1.5">
                                     <a href="{{ route('catat-pembayaran-tagihan', ['invoice_no' => $row['invoice_no'], 'kembali' => 'daftar-tunggakan']) }}" class="px-2.5 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md transition-colors" title="Catat Pembayaran di Loket">
                                         Catat Bayar
@@ -393,6 +400,9 @@
                                         </button>
                                     @endif
                                 </div>
+                                @else
+                                <span class="font-caption text-caption text-on-surface-variant">Hanya pantau</span>
+                                @endif
                             </td>
                         </tr>
                     @endforeach

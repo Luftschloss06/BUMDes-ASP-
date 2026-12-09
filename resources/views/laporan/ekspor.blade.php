@@ -8,7 +8,7 @@
     <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-space-md">
         <div class="flex flex-col space-y-space-xs">
             <div class="flex items-center gap-space-xs text-on-surface-variant font-caption text-caption">
-                <a href="{{ route('dashboard-pengelola') }}" class="hover:text-primary transition-colors">Beranda</a>
+                <a href="{{ route(config('bumdes.roles.'.auth()->user()->role.'.home')) }}" class="hover:text-primary transition-colors">Beranda</a>
                 <span class="material-symbols-outlined text-[14px]">chevron_right</span>
                 <a href="{{ route('laporan-laba-rugi') }}" class="hover:text-primary transition-colors">Laporan Keuangan</a>
                 <span class="material-symbols-outlined text-[14px]">chevron_right</span>
@@ -354,7 +354,7 @@
                         <span>Download Data Tabel Excel (.csv)</span>
                     </button>
 
-                    <a href="{{ route('dashboard-pengelola') }}" class="w-full h-10 px-space-md rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-body-semibold text-body-semibold flex items-center justify-center gap-space-xs transition-colors">
+                    <a href="{{ route(config('bumdes.roles.'.auth()->user()->role.'.home')) }}" class="w-full h-10 px-space-md rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-body-semibold text-body-semibold flex items-center justify-center gap-space-xs transition-colors">
                         <span class="material-symbols-outlined text-[18px]">arrow_back</span>
                         <span>Batal / Kembali ke Dashboard</span>
                     </a>

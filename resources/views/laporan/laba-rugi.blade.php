@@ -8,7 +8,7 @@
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-space-md mb-space-lg">
         <div class="flex flex-col min-w-0">
             <div class="flex items-center gap-space-xs font-caption text-caption text-on-surface-variant mb-1">
-                <a href="{{ route('dashboard-pengelola') }}" class="hover:text-primary transition-colors cursor-pointer">Beranda</a>
+                <a href="{{ route(config('bumdes.roles.'.auth()->user()->role.'.home')) }}" class="hover:text-primary transition-colors cursor-pointer">Beranda</a>
                 <span>/</span>
                 <span class="hover:text-primary transition-colors cursor-pointer">Laporan Keuangan</span>
                 <span>/</span>

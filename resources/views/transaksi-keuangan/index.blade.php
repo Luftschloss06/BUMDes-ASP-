@@ -81,11 +81,13 @@
                 </div>
             </div>
 
+            @if(in_array(auth()->user()->role, ['pengelola', 'admin']))
             <a href="{{ route('transaksi-keuangan.create') }}"
                class="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-body-semibold text-body-semibold transition-all shadow-md active:scale-[0.98]">
                 <span class="material-symbols-outlined text-[20px]">add_circle</span>
                 <span>+ Tambah Transaksi</span>
             </a>
+            @endif
         </div>
     </div>
 
@@ -435,7 +437,7 @@
                                        title="Lihat Detail Transaksi">
                                         <span class="material-symbols-outlined text-[18px]">{{ $isVoided ? 'history' : 'visibility' }}</span>
                                     </a>
-                                    @if(!$isVoided)
+                                    @if(!$isVoided && in_array(auth()->user()->role, ['pengelola', 'admin']))
                                         <button onclick='openEditModal(@json($trx))'
                                                 class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-primary transition-colors"
                                                 title="Edit Transaksi (Pengelola BUMDes)"
@@ -617,7 +619,9 @@
 </div>
 
 <!-- Modal tambah transaksi -->
+@if(in_array(auth()->user()->role, ['pengelola', 'admin']))
 @include('transaksi-keuangan.partials.modal-create')
+@endif
 @endsection
 
 @push('scripts')

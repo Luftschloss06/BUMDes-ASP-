@@ -14,6 +14,9 @@ Perbaikan pengalaman login setelah logout.
   diarahkan ke halaman **Registrasi BUMDes** sesuai use case (login, logout,
   dan registrasi BUMDes).
 - Menu sidebar admin disederhanakan menjadi Registrasi BUMDes dan Logout.
+- Direktur kini dapat mengakses modul **Daftar Tunggakan**, **Ekspor Laporan**,
+  **Laporan Transaksi Rinci**, dan **Detail Transaksi** dalam mode baca saja
+  (tanpa kirim WA, segel, tambah, koreksi, atau void).
 
 ### Diperbaiki
 
