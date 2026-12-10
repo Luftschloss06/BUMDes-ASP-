@@ -300,7 +300,7 @@ class EksporLaporanController extends Controller
     {
         $profile = DB::table('bumdes_profiles')->where('bumdes_code', Tenant::code())->first();
 
-        $pengelola = auth()->user()?->name ?: ($profile?->nama_pengelola ?: 'Pengelola BUMDes');
+        $pengelola = $profile?->nama_pengelola ?: (auth()->user()?->name ?: 'Pengelola BUMDes');
         $direktur = $profile?->direktur_utama ?: 'Direktur BUMDes';
         $kades = DB::table('users')->where('role', 'pemdes')->value('name') ?: ('Pemerintah ' . ($profile?->nama_desa ?: 'Desa'));
 

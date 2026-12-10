@@ -86,12 +86,14 @@
                 <span>Daftar Tunggakan</span>
             </a>
             @endif
-            @if(in_array(auth()->user()->role, ['pengelola', 'admin', 'direktur']))
+            @if(in_array(auth()->user()->role, ['pengelola', 'admin', 'direktur', 'pemdes']))
             <a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg font-body-md text-body-md text-on-primary-container hover:bg-primary/40 hover:text-on-primary transition-colors {{ request()->routeIs('transaksi-keuangan.*') ? 'bg-primary text-on-primary font-body-semibold' : '' }}"
                href="{{ route('transaksi-keuangan.index') }}">
                 <span class="material-symbols-outlined text-[20px]">account_balance_wallet</span>
                 <span>Transaksi Keuangan</span>
             </a>
+            @endif
+            @if(in_array(auth()->user()->role, ['pengelola', 'admin', 'direktur']))
             <a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg font-body-md text-body-md text-on-primary-container hover:bg-primary/40 hover:text-on-primary transition-colors {{ request()->routeIs('jurnal-otomatis.*') ? 'bg-primary text-on-primary font-body-semibold' : '' }}" href="{{ route('jurnal-otomatis.index') }}">
                 <span class="material-symbols-outlined text-[20px]">receipt_long</span>
                 <span>Jurnal Otomatis</span>
@@ -133,6 +135,8 @@
                 <span class="material-symbols-outlined text-[20px]">receipt_long</span>
                 <span>Laporan Transaksi Rinci</span>
             </a>
+            @endif
+            @if(in_array(auth()->user()->role, ['pengelola', 'direktur', 'pemdes']))
             <a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg font-body-md text-body-md text-on-primary-container hover:bg-primary/40 hover:text-on-primary transition-colors {{ request()->routeIs('ekspor-laporan*') ? 'bg-primary text-on-primary font-body-semibold' : '' }}"
                href="{{ route('ekspor-laporan') }}">
                 <span class="material-symbols-outlined text-[20px]">file_download</span>

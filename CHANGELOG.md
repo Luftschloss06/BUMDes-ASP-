@@ -4,6 +4,19 @@ Semua perubahan penting pada aplikasi BUMDes Desa Tirta. Format mengikuti
 [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [1.0.6] - 2026-12-10
+
+### Ditambahkan
+
+- Pemdes dapat melihat daftar transaksi keuangan, detail transaksi, kuitansi,
+  dan lampiran dalam mode baca saja.
+- Pemdes dapat mengakses modul Ekspor Laporan (pratinjau dan unduh).
+
+### Diubah
+
+- Nama penanda tangan "Disiapkan Oleh" pada ekspor laporan tetap memakai
+  nama pengelola BUMDes ketika laporan diunduh oleh pemdes.
+
 ## [1.0.5] - 2026-12-10
 
 Penambahan akses baca untuk Direktur BUMDes.

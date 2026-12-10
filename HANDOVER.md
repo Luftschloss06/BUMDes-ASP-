@@ -1,4 +1,4 @@
-# Serah Terima Deploy — BUMDes Desa Tirta v1.0.5
+# Serah Terima Deploy - BUMDes Desa Tirta v1.0.6
 
 Dokumen ini merangkum status pekerjaan programmer dan hal-hal yang harus
 dilakukan tim jaringan/server sebelum aplikasi dibuka untuk pengujian SUS.
@@ -9,18 +9,18 @@ dilakukan tim jaringan/server sebelum aplikasi dibuka untuk pengujian SUS.
 |---|---|---|
 | Fitur Must (F01–F05) | Selesai | Sesuai pesan tag rilis `v1.0.0`; repo tidak memuat dokumen PRD, lampirkan matriks fitur dari laporan |
 | Bug prioritas UAT | **Ditunda** | Sesuai keputusan; daftar bug dan persetujuan penundaan harus dilampirkan, bukan dihapus |
-| Feature freeze | Sebagian | Kode dibekukan di commit rilis, tetapi tag `p15-feature-freeze` masih menunjuk commit lama `aa63df3` |
-| Rilis v1.0 bertag | Selesai | Tag `v1.0.0`–`v1.0.3` sudah di-push; rilis `v1.0.4` dan `v1.0.5` perlu di-push |
+| Feature freeze | Selesai | Kode dibekukan di commit rilis dan tag `p15-feature-freeze` sudah menunjuk rilis terbaru (`v1.0.6`) |
+| Rilis v1.0 bertag | Selesai | Tag `v1.0.0`-`v1.0.3` sudah di-push; rilis `v1.0.4`-`v1.0.6` perlu di-push |
 | Change log | Selesai | `CHANGELOG.md` |
 
 ### Yang masih harus dilakukan sebelum serah terima
 
 - [x] Push `dev` dan tag `v1.0.3` ke GitHub.
-- [x] Pindahkan tag `p15-feature-freeze` ke commit rilis `v1.0.3`.
-- [ ] Push commit dan tag `v1.0.4` (perbaikan session login + fitur admin)
-      dan `v1.0.5` (akses direktur BUMDes).
+- [x] Pindahkan tag `p15-feature-freeze` ke commit rilis terbaru (`v1.0.6`).
+- [ ] Push commit dan tag `v1.0.4` (perbaikan session login + fitur admin),
+      `v1.0.5` (akses direktur BUMDes), dan `v1.0.6` (akses Pemdes).
 - [ ] Jadikan rilis sebagai branch default (`main`), atau beri tahu tim
-      jaringan untuk memakai tag `v1.0.5`, bukan `main`.
+      jaringan untuk memakai tag `v1.0.6`, bukan `main`.
 - [ ] Lampirkan daftar bug UAT yang ditunda beserta persetujuannya.
 - [ ] Lampirkan matriks F01–F05 (bukti fitur Must selesai).
 - [ ] Hapus folder lokal ` KEEP_DAILY=14` (artefak uji backup) bila menyerahkan
@@ -30,7 +30,7 @@ dilakukan tim jaringan/server sebelum aplikasi dibuka untuk pengujian SUS.
 
 - Repo: `https://github.com/Luftschloss06/BUMDes-ASP-`
 - Branch rilis: `dev` (setelah di-push)
-- Tag rilis: `v1.0.5`
+- Tag rilis: `v1.0.6`
 - Panduan deploy: `DEPLOYMENT.md`
 - Checklist singkat: `deploy/README.md`
 - Template konfigurasi: `.env.production.example`
@@ -75,7 +75,7 @@ Setelah mengubah `.env`: `php artisan config:cache`.
 
 ## 5. Urutan deploy
 
-1. Clone repo dan checkout tag `v1.0.5`.
+1. Clone repo dan checkout tag `v1.0.6`.
 2. `composer install --no-dev --optimize-autoloader`
 3. `cp .env.production.example .env`, isi semua nilai, lalu
    `php artisan key:generate`.
@@ -109,7 +109,7 @@ Setelah mengubah `.env`: `php artisan config:cache`.
 8. **Backup off-site opsional.** Tanpa `BACKUP_REMOTE_DIR`, backup hanya ada
    di server yang sama.
 9. **Branch `main` masih prototype lama.** Tim jaringan harus memakai tag
-   `v1.0.5`, bukan `main`, sampai branch default diperbarui.
+   `v1.0.6`, bukan `main`, sampai branch default diperbarui.
 10. **Tidak ada CI/CD.** Deploy masih manual mengikuti `DEPLOYMENT.md`.
 
 ## 7. Kriteria penerimaan setelah deploy

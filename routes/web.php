@@ -106,7 +106,7 @@ Route::middleware('auth')->group(function () {
     });
 
     // Transaksi Keuangan — pengelola & admin
-    Route::prefix('transaksi-keuangan')->name('transaksi-keuangan.')->middleware('role:pengelola,admin,direktur')->group(function () {
+    Route::prefix('transaksi-keuangan')->name('transaksi-keuangan.')->middleware('role:pengelola,admin,direktur,pemdes')->group(function () {
         Route::get('/', [App\Http\Controllers\TransaksiKeuanganController::class, 'index'])->name('index');
         Route::post('/', [App\Http\Controllers\TransaksiKeuanganController::class, 'store'])->middleware('role:pengelola,admin')->name('store');
         Route::put('/{transaksi}', [App\Http\Controllers\TransaksiKeuanganController::class, 'update'])->middleware('role:pengelola,admin')->name('update');
@@ -161,7 +161,7 @@ Route::middleware('auth')->group(function () {
     });
 
     // Ekspor Laporan Keuangan & Operasional (Modul 28) — khusus alur pengelola
-    Route::prefix('ekspor-laporan')->middleware('role:pengelola,direktur')->group(function () {
+    Route::prefix('ekspor-laporan')->middleware('role:pengelola,direktur,pemdes')->group(function () {
         Route::get('/', [App\Http\Controllers\EksporLaporanController::class, 'index'])->name('ekspor-laporan');
         Route::get('/pratinjau', [App\Http\Controllers\EksporLaporanController::class, 'preview'])->name('ekspor-laporan.preview');
         Route::get('/unduh', [App\Http\Controllers\EksporLaporanController::class, 'download'])->name('ekspor-laporan.download');
