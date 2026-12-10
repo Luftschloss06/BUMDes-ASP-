@@ -4,6 +4,13 @@ Semua perubahan penting pada aplikasi BUMDes Desa Tirta. Format mengikuti
 [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [1.0.7] - 2026-12-10
+
+### Dihapus
+
+- Menu **Unit Usaha BUMDes** tidak lagi ditampilkan untuk role Pemdes karena
+  modul tersebut tidak termasuk dalam use case Pemdes.
+
 ## [1.0.6] - 2026-12-10
 
 ### Ditambahkan

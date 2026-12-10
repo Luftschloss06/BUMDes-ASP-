@@ -1,6 +1,6 @@
 # Panduan Deployment — BUMDes Desa Tirta
 
-Dokumen ini menjelaskan cara men-deploy rilis **v1.0.6** ke domain (VPS atau shared hosting/cPanel).
+Dokumen ini menjelaskan cara men-deploy rilis **v1.0.7** ke domain (VPS atau shared hosting/cPanel).
 Ringkasan serah terima dan daftar masalah yang diketahui ada di
 [HANDOVER.md](HANDOVER.md). Catatan perubahan ada di
 [CHANGELOG.md](CHANGELOG.md).
@@ -24,7 +24,7 @@ Ringkasan serah terima dan daftar masalah yang diketahui ada di
 
 ```bash
 cd /var/www
-sudo git clone --branch v1.0.6 --depth 1 \
+sudo git clone --branch v1.0.7 --depth 1 \
   https://github.com/Luftschloss06/BUMDes-ASP-.git desa-tirta
 cd desa-tirta
 
