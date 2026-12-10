@@ -17,7 +17,7 @@ use Throwable;
 class PencatatanPembayaranTagihanController extends Controller
 {
     /**
-     * Menampilkan halaman Catat Pembayaran Tagihan Air (UC20).
+     * Menampilkan halaman Catat Pembayaran Tagihan Air.
      */
     public function index(Request $request): View
     {

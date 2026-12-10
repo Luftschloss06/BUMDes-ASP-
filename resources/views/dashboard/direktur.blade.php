@@ -491,7 +491,7 @@
             <div class="mt-space-md pt-space-sm border-t-0 flex items-center justify-between">
                 <span class="font-caption text-caption text-outline">Log tersimpan secara permanen &amp; tidak dapat dihapus (Immutable Audit Trail).</span>
                 <a href="{{ route('audit-log.index') }}" class="font-label-md text-label-md text-primary font-body-semibold hover:underline flex items-center gap-1">
-                    Buka Seluruh Audit Log (UC14)
+                    Buka Seluruh Audit Log
                     <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
                 </a>
             </div>
@@ -590,7 +590,7 @@
                         <span class="material-symbols-outlined text-[22px]">history_edu</span>
                     </div>
                     <div>
-                        <div class="font-body-semibold text-body-semibold text-on-surface leading-tight">Audit Log UC14</div>
+                        <div class="font-body-semibold text-body-semibold text-on-surface leading-tight">Audit Log</div>
                         <div class="font-caption text-caption text-on-surface-variant mt-0.5">Jejak kronologis perbaikan data</div>
                     </div>
                 </a>

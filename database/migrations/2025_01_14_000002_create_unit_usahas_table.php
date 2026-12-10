@@ -25,7 +25,7 @@ return new class extends Migration
             $table->date('tanggal_dibuat');
             $table->timestamps();
 
-            // Aturan UC06: Nama unit unik dalam satu tenant BUMDes
+            // Aturan: Nama unit unik dalam satu tenant BUMDes
             $table->unique(['bumdes_kode', 'nama_unit']);
         });
     }

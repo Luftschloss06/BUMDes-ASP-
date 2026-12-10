@@ -160,7 +160,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/laba-rugi/export-excel', [App\Http\Controllers\LaporanLabaRugiController::class, 'exportExcel'])->name('laporan-laba-rugi.export-excel');
     });
 
-    // Ekspor Laporan Keuangan & Operasional (Modul 28) — khusus alur pengelola
+    // Ekspor Laporan Keuangan & Operasional — khusus alur pengelola
     Route::prefix('ekspor-laporan')->middleware('role:pengelola,direktur,pemdes')->group(function () {
         Route::get('/', [App\Http\Controllers\EksporLaporanController::class, 'index'])->name('ekspor-laporan');
         Route::get('/pratinjau', [App\Http\Controllers\EksporLaporanController::class, 'preview'])->name('ekspor-laporan.preview');

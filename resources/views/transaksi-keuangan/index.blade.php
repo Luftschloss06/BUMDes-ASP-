@@ -1,6 +1,6 @@
 @extends('layouts.app-akun')
 
-@section('title', 'Transaksi Keuangan — Desa Tirta App')
+@section('title', 'Transaksi Keuangan')
 
 @section('content')
 <div class="flex flex-col w-full">
@@ -45,7 +45,7 @@
                 <span class="font-caption text-caption font-body-semibold text-primary">Transaksi Keuangan</span>
                 <span class="ml-space-xs inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-semibold tracking-wide">
                     <span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
-                    UC-09 Transaksi
+                    Transaksi
                 </span>
             </div>
             <div class="flex items-baseline gap-space-md flex-wrap">
@@ -547,7 +547,7 @@
                         <span class="material-symbols-outlined text-[18px]">security</span>
                     </div>
                     <div>
-                        <h2 class="font-title-md text-title-md text-on-surface">Aturan Hak Akses &amp; Kepatuhan Audit (UC09 / UC10)</h2>
+                        <h2 class="font-title-md text-title-md text-on-surface">Aturan Hak Akses &amp; Kepatuhan Audit</h2>
                         <p class="font-caption text-caption text-on-surface-variant">Protokol pencatatan keuangan desa sesuai Permendesa &amp; Standar Akuntansi ETAP</p>
                     </div>
                 </div>

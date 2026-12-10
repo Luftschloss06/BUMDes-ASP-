@@ -144,7 +144,7 @@
         </form>
     </div>
 
-    <!-- FINANCIAL OVERVIEW CARDS (UC15 & UC09 SYNC) -->
+    <!-- FINANCIAL OVERVIEW CARDS -->
     <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter">
         <!-- Card 1: Pemasukan Konsolidasi -->
         <div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow relative overflow-hidden">

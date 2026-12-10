@@ -7,14 +7,14 @@ USE desa_tirta;
 
 -- ============ A. PEMERIKSA INTEGRITAS ============
 
--- A1 (K3/UC04) Isolasi tenant: akun di baris jurnal berbeda BUMDes dari jurnalnya
+-- A1 (K3) Isolasi tenant: akun di baris jurnal berbeda BUMDes dari jurnalnya
 SELECT d.jurnal_detail_id, j.bumdes_id AS bumdes_jurnal, a.bumdes_id AS bumdes_akun
 FROM jurnal_detail d
 JOIN jurnal j ON j.jurnal_id = d.jurnal_id
 JOIN akun a ON a.akun_id = d.akun_id
 WHERE j.bumdes_id <> a.bumdes_id;
 
--- A2 (K2/UC11) Jurnal tidak seimbang: total debit <> total kredit
+-- A2 (K2) Jurnal tidak seimbang: total debit <> total kredit
 SELECT j.jurnal_id, j.nomor_jurnal, SUM(d.debit) AS debit, SUM(d.kredit) AS kredit
 FROM jurnal j JOIN jurnal_detail d ON d.jurnal_id = j.jurnal_id
 GROUP BY j.jurnal_id, j.nomor_jurnal
@@ -110,7 +110,7 @@ HAVING SUM(d.debit) <> SUM(d.kredit);
 
 -- ============ B. LAPORAN ============
 
--- B1 (UC15) Laba rugi per BUMDes: pendapatan - beban (jurnal pembalik ikut menetralkan transaksi batal)
+-- B1 Laba rugi per BUMDes: pendapatan - beban (jurnal pembalik ikut menetralkan transaksi batal)
 SELECT b.kode_bumdes, b.nama_bumdes,
        SUM(CASE WHEN g.nama_kategori = 'Pendapatan' THEN g.kredit - g.debit ELSE 0 END) AS pendapatan,
        SUM(CASE WHEN g.nama_kategori = 'Beban'      THEN g.debit - g.kredit ELSE 0 END) AS beban,
@@ -121,7 +121,7 @@ GROUP BY b.bumdes_id, b.kode_bumdes, b.nama_bumdes
 ORDER BY laba_rugi DESC
 LIMIT 10;
 
--- B2 (UC19/UC21) Rekap tagihan air per BUMDes dan periode
+-- B2 Rekap tagihan air per BUMDes dan periode
 SELECT b.kode_bumdes, p.tahun, p.bulan,
        COUNT(*) AS jumlah_tagihan, SUM(t.jumlah_tagihan) AS total_tagihan,
        SUM(CASE WHEN t.status = 'lunas' THEN t.jumlah_tagihan ELSE 0 END) AS terbayar,
@@ -135,7 +135,7 @@ GROUP BY b.kode_bumdes, p.tahun, p.bulan
 ORDER BY b.kode_bumdes, p.tahun, p.bulan
 LIMIT 12;
 
--- B3 (UC21) Daftar pelanggan menunggak (lewat jatuh tempo), tunggakan terbesar dulu
+-- B3 Daftar pelanggan menunggak (lewat jatuh tempo), tunggakan terbesar dulu
 SELECT kode_pelanggan, nama_pelanggan, nama_unit, COUNT(*) AS bulan_menunggak, SUM(jumlah_tagihan) AS total_tunggakan
 FROM v_piutang_air
 WHERE status = 'menunggak'
@@ -143,25 +143,25 @@ GROUP BY unit_usaha_id, kode_pelanggan, nama_pelanggan, nama_unit
 ORDER BY total_tunggakan DESC
 LIMIT 10;
 
--- B4 (UC13) Daftar akun standar yang tersalin ke satu BUMDes (A5)
+-- B4 Daftar akun standar yang tersalin ke satu BUMDes (A5)
 SELECT a.kode_akun, a.nama_akun, ka.nama_kategori, a.akun_kas
 FROM akun a JOIN kategori_akun ka ON ka.kategori_akun_id = a.kategori_akun_id
 WHERE a.bumdes_id = 1 ORDER BY a.kode_akun;
 
--- B5 (UC08-UC10) Pemasukan dan pengeluaran bulanan satu BUMDes (hanya transaksi aktif)
+-- B5 Pemasukan dan pengeluaran bulanan satu BUMDes (hanya transaksi aktif)
 SELECT DATE_FORMAT(tanggal, '%Y-%m') AS bulan, jenis, COUNT(*) AS jumlah_transaksi, SUM(jumlah) AS total
 FROM transaksi WHERE bumdes_id = 1 AND status = 'aktif'
 GROUP BY DATE_FORMAT(tanggal, '%Y-%m'), jenis ORDER BY bulan, jenis;
 
--- B6 (UC12/UC14) Jejak audit: ringkasan aksi per jenis
+-- B6 Jejak audit: ringkasan aksi per jenis
 SELECT aksi, entitas, COUNT(*) AS jumlah, MIN(waktu) AS pertama, MAX(waktu) AS terakhir
 FROM audit_log GROUP BY aksi, entitas ORDER BY jumlah DESC;
 
--- B7 (UC12) Contoh jejak audit pembatalan: nilai sebelum dan sesudah
+-- B7 Contoh jejak audit pembatalan: nilai sebelum dan sesudah
 SELECT waktu, pengguna_id, entitas, entitas_id, nilai_sebelum, nilai_sesudah
 FROM audit_log WHERE aksi = 'BATAL' ORDER BY waktu;
 
--- B8 (UC04) Bukti isolasi tenant: jumlah data tiap BUMDes (tidak ada baris tanpa pemilik)
+-- B8 Bukti isolasi tenant: jumlah data tiap BUMDes (tidak ada baris tanpa pemilik)
 SELECT b.kode_bumdes,
        (SELECT COUNT(*) FROM pengguna x WHERE x.bumdes_id = b.bumdes_id)  AS pengguna,
        (SELECT COUNT(*) FROM unit_usaha x WHERE x.bumdes_id = b.bumdes_id) AS unit_usaha,

@@ -138,7 +138,7 @@ class TransaksiDetailSeeder extends Seeder
             ]
         );
 
-        // Reset & isi jurnal double-entry (UC11)
+        // Reset & isi jurnal double-entry
         $trx->jurnals()->delete();
 
         TransaksiJurnal::create([
@@ -163,7 +163,7 @@ class TransaksiDetailSeeder extends Seeder
             'kredit' => 1850000,
         ]);
 
-        // Reset & isi timeline audit trail (UC12)
+        // Reset & isi timeline audit trail
         $trx->auditLogs()->delete();
 
         TransaksiAuditLog::create([

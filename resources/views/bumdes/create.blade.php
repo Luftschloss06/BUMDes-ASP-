@@ -1,6 +1,6 @@
 @extends('layouts.app-admin')
 
-@section('title', '02 - Registrasi BUMDes Baru')
+@section('title', 'Registrasi BUMDes Baru')
 
 @section('content')
 <div x-data="bumdesRegistration()" class="space-y-6">

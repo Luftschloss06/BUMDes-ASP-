@@ -21,7 +21,7 @@
                     SAK-ETAP Kemendesa v2.4
                 </span>
                 <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-caption text-caption">
-                    Otomatis dari Jurnal UC11 (Read-Only)
+                    Otomatis dari Jurnal (Read-Only)
                 </span>
             </div>
             <p class="font-caption text-caption text-on-surface-variant mt-1">

@@ -21,7 +21,7 @@ class EksporLaporanController extends Controller
         return [
             'laba_rugi' => [
                 'key' => 'laba_rugi',
-                'title' => 'Laporan Laba Rugi Komprehensif (UC15)',
+                'title' => 'Laporan Laba Rugi Komprehensif',
                 'badge' => 'SAK-ETAP',
                 'badge_class' => 'bg-surface-container text-primary',
                 'description' => 'Ringkasan agregat pendapatan usaha, beban pokok, operasional, dan laba bersih final BUMDes.',
@@ -30,7 +30,7 @@ class EksporLaporanController extends Controller
             ],
             'buku_kas' => [
                 'key' => 'buku_kas',
-                'title' => 'Laporan Transaksi Rinci & Buku Kas Harian (UC17)',
+                'title' => 'Laporan Transaksi Rinci & Buku Kas Harian',
                 'badge' => 'Buku Besar',
                 'badge_class' => 'bg-surface-container-high text-on-surface-variant',
                 'description' => 'Log arus mutasi kas fisik, penerimaan tunai, pengeluaran logistik, dan rekap bank per transaksi.',
@@ -39,7 +39,7 @@ class EksporLaporanController extends Controller
             ],
             'tunggakan_pam' => [
                 'key' => 'tunggakan_pam',
-                'title' => 'Rekapitulasi Tagihan & Tunggakan PAM Air (UC19/UC21)',
+                'title' => 'Rekapitulasi Tagihan & Tunggakan PAM Air',
                 'badge' => 'Unit PAM',
                 'badge_class' => 'bg-surface-container-high text-on-surface-variant',
                 'description' => 'Daftar meteran pelanggan, klasifikasi umur piutang dusun, status bayar kuitansi, denda.',
@@ -48,7 +48,7 @@ class EksporLaporanController extends Controller
             ],
             'jurnal_otomatis' => [
                 'key' => 'jurnal_otomatis',
-                'title' => 'Laporan Jurnal Otomatis Berpasangan (UC11)',
+                'title' => 'Laporan Jurnal Otomatis Berpasangan',
                 'badge' => 'Debet / Kredit',
                 'badge_class' => 'bg-surface-container-high text-on-surface-variant',
                 'description' => 'Rekonsiliasi kode COA akun akuntansi double-entry terarsip sistem audit internal.',

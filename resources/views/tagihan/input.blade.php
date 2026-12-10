@@ -21,7 +21,6 @@
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-space-md">
             <div>
                 <div class="flex items-center gap-space-sm">
-                    <span class="px-space-xs py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-semibold uppercase tracking-wider">Use Case: UC19</span>
                     <span class="text-caption font-caption text-outline">Pencatatan &amp; Penerbitan Otomatis</span>
                 </div>
                 <h1 class="font-headline-lg text-headline-lg text-primary tracking-tight mt-space-xs">Catat Pemakaian &amp; Terbitkan Tagihan</h1>
@@ -282,7 +281,7 @@
             </section>
         </div>
 
-        <!-- Right Column: Live Invoice Preview & UC19 Validation Checklist (5 Cols) -->
+        <!-- Right Column: Live Invoice Preview & Validation Checklist (5 Cols) -->
         <div class="lg:col-span-5 flex flex-col gap-space-lg">
             <!-- 1. Live Invoice Sheet Card (Digital Nota Tagihan) -->
             <section class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm relative overflow-hidden">
@@ -394,13 +393,13 @@
                 </div>
             </section>
 
-            <!-- 2. UC19 Compliance & Validation Checklist -->
+            <!-- 2. Compliance & Validation Checklist -->
             <section class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm">
                 <div class="flex items-center gap-space-sm mb-space-md pb-space-sm bg-surface-container-low -mx-space-lg -mt-space-lg px-space-lg pt-space-md rounded-t-xl">
                     <div class="w-7 h-7 rounded-lg bg-secondary-container text-on-secondary-container flex items-center justify-center">
                         <span class="material-symbols-outlined text-[18px]">rule</span>
                     </div>
-                    <h2 class="font-title-md text-title-md text-primary">Pemeriksaan Kepatuhan UC19</h2>
+                    <h2 class="font-title-md text-title-md text-primary">Pemeriksaan Kepatuhan</h2>
                 </div>
 
                 <div class="space-y-space-sm">

@@ -99,7 +99,7 @@ class DaftarTagihanController extends Controller
     /**
      * Memproses pelunasan tagihan oleh kasir/pengelola.
      *
-     * Catatan integrasi: Modul 24 sudah membentuk transaksi kas saat tagihan
+     * Catatan integrasi: modul transaksi keuangan sudah membentuk transaksi kas saat tagihan
      * diterbitkan. Agar tidak terjadi pencatatan ganda, pembayaran di modul ini
      * memutakhirkan transaksi yang sama (tanggal & metode) lalu menambah audit log.
      */

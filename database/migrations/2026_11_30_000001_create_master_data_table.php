@@ -45,7 +45,7 @@ return new class extends Migration
             $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
 
             $table->timestamps();
-            $table->softDeletes(); // Kebijakan UC-07: Data nonaktif/dihapus tidak hilang permanen
+            $table->softDeletes(); // Kebijakan: Data nonaktif/dihapus tidak hilang permanen
 
             // Isolasi keunikan kode per unit usaha
             $table->unique(['unit_usaha_id', 'code'], 'unique_code_per_unit_usaha');

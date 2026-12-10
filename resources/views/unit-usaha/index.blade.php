@@ -301,14 +301,14 @@
         </div>
     </div>
 
-    {{-- Operational Guide & System Rules Banner (UC06 Specification) --}}
+    {{-- Operational Guide & System Rules Banner --}}
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-space-md mb-space-lg">
         <div class="lg:col-span-2 bg-surface-container-lowest p-space-lg rounded-xl shadow-sm">
             <div class="flex items-center gap-space-sm mb-3">
                 <div class="w-8 h-8 rounded-lg bg-surface-container-low flex items-center justify-center text-primary">
                     <span class="material-symbols-outlined text-[20px]">verified_user</span>
                 </div>
-                <h3 class="font-title-md text-title-md text-on-surface">Aturan Sistem &amp; Kebijakan Modul Unit Usaha (UC06)</h3>
+                <h3 class="font-title-md text-title-md text-on-surface">Aturan Sistem &amp; Kebijakan Unit Usaha</h3>
             </div>
             <p class="font-body-md text-body-md text-on-surface-variant mb-4">
                 Prinsip integritas data multi-tenant dan isolasi operasional BUMDes menjamin kepatuhan audit pembukuan desa.
@@ -370,7 +370,7 @@
         </div>
     </div>
 
-    {{-- Modal / Slide-over Dialog: Form Tambah/Edit Unit Usaha (UC06) --}}
+    {{-- Modal / Slide-over Dialog: Form Tambah/Edit Unit Usaha --}}
     <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-primary-container/45 backdrop-blur-sm {{ $errors->any() ? '' : 'hidden' }} transition-opacity"
          id="unitModal">
         <div class="bg-surface-container-lowest rounded-2xl w-full max-w-lg shadow-xl overflow-hidden flex flex-col transform transition-all">

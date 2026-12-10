@@ -57,7 +57,6 @@
 
             <div class="flex flex-wrap items-center gap-space-sm pt-1">
                 <h1 class="font-headline-lg text-headline-lg text-primary tracking-tight">Catat Pembayaran Tagihan Air</h1>
-                <span class="font-caption text-caption px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-medium">Use Case UC20</span>
             </div>
 
             <div class="flex flex-wrap items-center gap-space-sm text-body-md font-body-md text-on-surface-variant">
@@ -268,7 +267,7 @@
                                 <input class="w-full h-[46px] px-4 rounded-lg bg-surface-container-low text-on-surface font-body-semibold text-body-semibold cursor-not-allowed" readonly type="text" value="{{ $kasir['metode'] }}"/>
                                 <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-primary text-[20px]">payments</span>
                             </div>
-                            <span class="font-caption text-caption text-on-surface-variant mt-1 block">Sesuai ketentuan transaksi tunai fisik UC20</span>
+                            <span class="font-caption text-caption text-on-surface-variant mt-1 block">Sesuai ketentuan transaksi tunai fisik</span>
                         </div>
                     </div>
 
@@ -387,26 +386,26 @@
                                 <span class="material-symbols-outlined text-[18px] text-secondary shrink-0 mt-0.5">account_balance_wallet</span>
                                 <div class="flex-1">
                                     <strong class="text-on-surface font-semibold">3. Entri Buku Kas Umum (BKU Kas PAM):</strong>
-                                    <span class="text-on-surface-variant"> Transaksi kas unit air sudah dibukukan saat tagihan diterbitkan; pembayaran ini menandai pelunasan sebesar {{ $invoice['total_formatted'] }} (Use Case UC08).</span>
+                                    <span class="text-on-surface-variant"> Transaksi kas unit air sudah dibukukan saat tagihan diterbitkan; pembayaran ini menandai pelunasan sebesar {{ $invoice['total_formatted'] }}.</span>
                                 </div>
                             </div>
 
                             <div class="flex items-start gap-2.5 p-2 rounded-lg bg-surface-container-lowest">
                                 <span class="material-symbols-outlined text-[18px] text-secondary shrink-0 mt-0.5">menu_book</span>
                                 <div class="flex-1">
-                                    <strong class="text-on-surface font-semibold">4. Jurnal Ganda Otomatis (UC11):</strong>
+                                    <strong class="text-on-surface font-semibold">4. Jurnal Ganda Otomatis:</strong>
                                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-1 mt-1 text-label-sm font-label-sm bg-surface-container-high/40 p-2 rounded">
                                         <span class="text-primary font-medium">[D] {{ $invoice['coa_debit'] }}: <strong>{{ $invoice['total_formatted'] }}</strong></span>
                                         <span class="text-secondary font-medium">[K] {{ $invoice['coa_credit'] }}: <strong>{{ $invoice['total_formatted'] }}</strong></span>
                                     </div>
-                                    <span class="text-on-surface-variant block mt-1">Nominal ledger tidak diubah saat pembayaran agar tidak terjadi pencatatan ganda dengan Modul 24.</span>
+                                    <span class="text-on-surface-variant block mt-1">Nominal ledger tidak diubah saat pembayaran agar tidak terjadi pencatatan ganda dengan modul transaksi keuangan.</span>
                                 </div>
                             </div>
 
                             <div class="flex items-start gap-2.5 p-2 rounded-lg bg-surface-container-lowest">
                                 <span class="material-symbols-outlined text-[18px] text-secondary shrink-0 mt-0.5">fingerprint</span>
                                 <div class="flex-1">
-                                    <strong class="text-on-surface font-semibold">5. Rekam Jejak Audit Log Permanen (UC12):</strong>
+                                    <strong class="text-on-surface font-semibold">5. Rekam Jejak Audit Log Permanen:</strong>
                                     <span class="text-on-surface-variant"> Petugas {{ $kasir['petugas'] }} mencatat pembayaran tanggal {{ $kasir['tanggal'] }} dan menambahkan audit log pada transaksi terkait.</span>
                                 </div>
                             </div>

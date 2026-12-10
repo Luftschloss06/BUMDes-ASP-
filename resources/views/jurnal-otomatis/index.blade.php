@@ -1,6 +1,6 @@
 @extends('layouts.app-akun')
 
-@section('title', 'Monitoring Jurnal Otomatis - Desa Tirta App')
+@section('title', 'Monitoring Jurnal Otomatis')
 @section('header_breadcrumb', 'Tata Kelola Keuangan')
 
 @section('content')
@@ -30,7 +30,7 @@
                 <span class="text-primary font-body-semibold">Jurnal Otomatis</span>
                 <span class="ml-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm">
                     <span class="material-symbols-outlined text-[14px]">bolt</span>
-                    UC-11 Mesin Jurnal Otomatis (SAK-ETAP)
+                    Mesin Jurnal Otomatis (SAK-ETAP)
                 </span>
             </div>
 

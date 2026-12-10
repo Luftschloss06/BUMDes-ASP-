@@ -1,6 +1,6 @@
 @extends('layouts.app-akun')
 
-@section('title', "Detail Transaksi {$transaksi->nomor_transaksi} — Desa Tirta App")
+@section('title', "Detail Transaksi {$transaksi->nomor_transaksi}")
 
 @section('content')
 @php
@@ -289,7 +289,7 @@
                 </div>
             </div>
 
-            <!-- 2. Rincian Informasi Akuntansi & Jurnal Otomatis (UC11) -->
+            <!-- 2. Rincian Informasi Akuntansi & Jurnal Otomatis -->
             <div class="bg-surface-container-lowest rounded-xl shadow-sm p-space-lg space-y-space-md">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
                     <div>
@@ -389,7 +389,7 @@
             </div>
         </div>
 
-        <!-- RIGHT COLUMN (5 Cols): Informasi Pencatatan, Hak Akses & Riwayat Perubahan UC12 -->
+        <!-- RIGHT COLUMN (5 Cols): Informasi Pencatatan, Hak Akses & Riwayat Perubahan -->
         <div class="lg:col-span-5 space-y-space-lg">
             <!-- 1. Kartu Informasi Pencatatan & Otoritas -->
             <div class="bg-surface-container-lowest rounded-xl shadow-sm p-space-lg space-y-space-md">
@@ -447,7 +447,7 @@
                 </div>
             </div>
 
-            <!-- 2. Timeline Riwayat Perubahan & Audit Trail (UC12) -->
+            <!-- 2. Timeline Riwayat Perubahan & Audit Trail -->
             <div class="bg-surface-container-lowest rounded-xl shadow-sm p-space-lg space-y-space-md">
                 <div class="flex items-center justify-between">
                     <h2 class="font-title-md text-title-md text-on-surface flex items-center gap-2">

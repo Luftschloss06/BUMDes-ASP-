@@ -1,10 +1,10 @@
 -- =====================================================================
 -- DESA TIRTA APP - Trigger pengaman (OPSIONAL, jalankan setelah 02_data_dummy.sql)
 -- Menegakkan aturan yang tidak bisa dipaksa oleh PK/FK/CHECK saja:
---   K2/UC12 : audit_log hanya INSERT (tidak bisa UPDATE/DELETE)
+--   K2 : audit_log hanya INSERT (tidak bisa UPDATE/DELETE)
 --   A3      : transaksi dan jurnal tidak dihapus permanen; transaksi tidak boleh
 --             diubah nominalnya (batalkan lalu catat ulang)
---   K3/UC04 : akun pada baris jurnal harus milik BUMDes yang sama dengan jurnalnya
+--   K3 : akun pada baris jurnal harus milik BUMDes yang sama dengan jurnalnya
 -- Catatan: butuh klien yang mendukung perintah DELIMITER (mysql CLI, MySQL Workbench,
 -- phpMyAdmin). Jalankan: mysql -u root -p desa_tirta < 03_trigger_keamanan.sql
 -- =====================================================================

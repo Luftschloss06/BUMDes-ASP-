@@ -17,7 +17,7 @@ use Illuminate\View\View;
 class DaftarTunggakanController extends Controller
 {
     /**
-     * Menampilkan halaman Daftar Tunggakan Layanan Air (UC21)
+     * Menampilkan halaman Daftar Tunggakan Layanan Air
      * dari tagihan riil yang sudah jatuh tempo dan belum lunas.
      */
     public function index(Request $request): View

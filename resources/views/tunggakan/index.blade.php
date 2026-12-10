@@ -34,7 +34,6 @@
 
             <div class="flex items-baseline gap-space-sm pt-1">
                 <h1 class="font-display-lg text-display-lg text-on-surface tracking-tight">Daftar Tunggakan Layanan Air</h1>
-                <span class="px-space-sm py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">UC21</span>
             </div>
 
             <div class="flex flex-wrap items-center gap-x-space-md gap-y-1 pt-1 font-body-md text-body-md text-on-surface-variant">

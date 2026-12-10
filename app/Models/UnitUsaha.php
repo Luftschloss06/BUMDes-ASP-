@@ -112,7 +112,7 @@ class UnitUsaha extends Model
     }
 
     /**
-     * Data awal unit usaha BUMDes Tirta Mandiri (UC06).
+     * Data awal unit usaha BUMDes Tirta Mandiri.
      */
     public static function defaultSeedData(): array
     {

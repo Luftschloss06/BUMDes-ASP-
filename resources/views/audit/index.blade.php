@@ -1,6 +1,6 @@
 @extends('layouts.app-akun')
 
-@section('title', 'Audit Log & Jejak Aktivitas Sistem - Desa Tirta App')
+@section('title', 'Audit Log & Jejak Aktivitas Sistem')
 @section('header_breadcrumb', 'Tata Kelola Keuangan')
 
 @section('content')
@@ -155,12 +155,12 @@
         </div>
     </div>
 
-    <!-- C. Panel Filter Penelusuran (UC14) -->
+    <!-- C. Panel Filter Penelusuran -->
     <form action="{{ route('audit-log.index') }}" class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm mb-space-lg" id="filterPanel" method="GET">
         <div class="flex items-center justify-between pb-space-sm mb-space-md">
             <div class="flex items-center gap-space-sm">
                 <span class="material-symbols-outlined text-primary text-[20px]">filter_alt</span>
-                <h2 class="font-headline-sm text-headline-sm text-on-surface">Parameter Penelusuran Audit (UC14)</h2>
+                <h2 class="font-headline-sm text-headline-sm text-on-surface">Parameter Penelusuran Audit</h2>
             </div>
             <a class="text-caption font-caption text-on-surface-variant hover:text-primary transition-colors flex items-center gap-1" href="{{ route('audit-log.index') }}">
                 <span class="material-symbols-outlined text-[16px]">restart_alt</span>

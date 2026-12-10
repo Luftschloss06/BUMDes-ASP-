@@ -1,6 +1,6 @@
 @extends('layouts.app-akun')
 
-@section('title', 'Tambah Data Master Baru (UC-07) - Desa Tirta App')
+@section('title', 'Tambah Data Master Baru')
 
 @section('content')
 @php
@@ -52,7 +52,7 @@
             <div class="flex items-center gap-space-sm mt-1">
                 <h1 class="font-headline-lg text-headline-lg text-primary tracking-tight">Tambah Data Master Baru</h1>
                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-secondary-container text-on-secondary-container">
-                    UC-07 Master Data
+                    Master Data
                 </span>
             </div>
             <p class="font-body-md text-body-md text-on-surface-variant max-w-3xl">
@@ -516,14 +516,14 @@
                 </div>
             </div>
 
-            {{-- Compliance & Rules Card (UC07 Verification) --}}
+            {{-- Compliance & Rules Card --}}
             <div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-[0_4px_20px_rgba(20,30,23,0.04)] flex flex-col gap-space-md">
                 <div class="flex items-center gap-2">
                     <div class="w-8 h-8 rounded-lg bg-surface-container-high text-primary flex items-center justify-center shrink-0">
                         <span class="material-symbols-outlined text-[18px]">gavel</span>
                     </div>
                     <div>
-                        <h2 class="font-title-md text-title-md text-primary">Validasi &amp; Aturan UC07</h2>
+                        <h2 class="font-title-md text-title-md text-primary">Validasi &amp; Aturan Data Master</h2>
                         <p class="font-caption text-caption text-on-surface-variant">Pemeriksaan integritas basis data</p>
                     </div>
                 </div>

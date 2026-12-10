@@ -1,6 +1,6 @@
 @extends('layouts.app-akun')
 
-@section('title', 'Daftar Akun Keuangan (Chart of Accounts) - Desa Tirta App')
+@section('title', 'Daftar Akun Keuangan (Chart of Accounts)')
 @section('header_breadcrumb', 'Tata Kelola Keuangan')
 
 @section('content')

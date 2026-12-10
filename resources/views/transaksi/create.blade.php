@@ -1,6 +1,6 @@
 @extends('layouts.app-akun')
 
-@section('title', 'Tambah Transaksi Keuangan - Desa Tirta App')
+@section('title', 'Tambah Transaksi Keuangan')
 @section('header_breadcrumb', 'Transaksi Keuangan')
 
 @section('content')
@@ -35,7 +35,7 @@
             <div class="flex flex-wrap items-center gap-space-sm mt-1">
                 <h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Tambah Transaksi Keuangan</h1>
                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-secondary-container text-on-secondary-container">
-                    UC-08 Catat Transaksi
+                    Catat Transaksi
                 </span>
             </div>
             <p class="font-body-md text-body-md text-on-surface-variant mt-1.5 max-w-3xl">
@@ -377,12 +377,12 @@
                 </div>
             </div>
 
-            <!-- Card 2: Simulasi Jurnal Otomatis (UC11 Double-Entry Balance) -->
+            <!-- Card 2: Simulasi Jurnal Otomatis (Double-Entry Balance) -->
             <div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col">
                 <div class="flex items-center justify-between mb-space-sm">
                     <div class="flex items-center gap-space-xs">
                         <span class="material-symbols-outlined text-primary text-[20px]">balance</span>
-                        <h3 class="font-title-md text-title-md text-on-surface">Simulasi Jurnal Otomatis (UC-11)</h3>
+                        <h3 class="font-title-md text-title-md text-on-surface">Simulasi Jurnal Otomatis</h3>
                     </div>
                     <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-secondary-container text-on-secondary-container font-semibold" id="journalStatusPill">
                         <span class="material-symbols-outlined text-[14px]">check</span> Seimbang (Balanced)
@@ -440,11 +440,11 @@
                 </div>
             </div>
 
-            <!-- Card 3: Kepatuhan Sistem & Audit Trail (UC12) -->
+            <!-- Card 3: Kepatuhan Sistem & Audit Trail -->
             <div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-sm">
                 <div class="flex items-center gap-space-xs">
                     <span class="material-symbols-outlined text-secondary text-[20px]">policy</span>
-                    <h3 class="font-title-md text-title-md text-on-surface">Kepatuhan Sistem &amp; Audit Trail (UC-12)</h3>
+                    <h3 class="font-title-md text-title-md text-on-surface">Kepatuhan Sistem &amp; Audit Trail</h3>
                 </div>
                 <p class="font-caption text-caption text-on-surface-variant">
                     Pemeriksaan integritas tata kelola otomatis sebelum transaksi dicatat permanen dalam buku induk desa:

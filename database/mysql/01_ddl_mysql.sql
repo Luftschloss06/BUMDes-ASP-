@@ -5,7 +5,7 @@
 --
 -- Konvensi:
 --  * PK surrogate BIGINT AUTO_INCREMENT bernama <tabel>_id; semua FK bertipe BIGINT (sama persis).
---  * Tenant (K3/UC04): tabel yang diakses langsung pengguna membawa bumdes_id,
+--  * Tenant (K3): tabel yang diakses langsung pengguna membawa bumdes_id,
 --    dijaga FK KOMPOSIT (bumdes_id, x_id) -> tabel induk, sehingga baris satu
 --    BUMDes tidak bisa menunjuk data BUMDes lain.
 --  * Kolom di luar daftar dokumen (status, timestamp, kode_bumdes, dst.) ditandai
@@ -355,7 +355,7 @@ CREATE INDEX idx_tagihan_tarif       ON tagihan (tarif_id);
 CREATE INDEX idx_tagihan_status      ON tagihan (status);
 CREATE INDEX idx_pembayaran_pencatat ON pembayaran (dicatat_oleh);
 
--- ---------- View: laporan buku besar (UC15) dan piutang (UC21) ----------
+-- ---------- View: laporan buku besar dan piutang ----------
 CREATE VIEW v_buku_besar AS
 SELECT j.bumdes_id, j.tanggal, j.nomor_jurnal, j.jenis_jurnal, a.kode_akun, a.nama_akun,
        ka.nama_kategori, d.debit, d.kredit

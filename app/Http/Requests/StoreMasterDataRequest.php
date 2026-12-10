@@ -75,7 +75,7 @@ class StoreMasterDataRequest extends FormRequest
             'category.required' => 'Kategori jenis data wajib dipilih.',
             'code.required' => 'Kode data unik wajib diisi.',
             'code.regex' => 'Kode hanya boleh berisi huruf kapital, angka, dan tanda hubung (-).',
-            'code.unique' => 'Kode data unik ini sudah digunakan pada unit usaha terpilih (Aturan UC-07).',
+            'code.unique' => 'Kode data unik ini sudah digunakan pada unit usaha terpilih.',
             'name.required' => 'Nama lengkap / nama entitas wajib diisi.',
             'tarif_group.required' => 'Golongan tarif air bersih wajib dipilih untuk pelanggan.',
             'price.required' => 'Harga jual satuan produk wajib diisi.',

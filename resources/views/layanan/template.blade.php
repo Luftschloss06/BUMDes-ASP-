@@ -24,7 +24,7 @@
             <div class="flex items-center gap-3 pt-1">
                 <h1 class="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">Pengaturan Template Layanan Berlangganan</h1>
                 <span class="px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm uppercase tracking-wider font-semibold">
-                    No-Code Config / UC18
+                    No-Code Config
                 </span>
             </div>
 

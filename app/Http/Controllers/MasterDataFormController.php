@@ -27,7 +27,7 @@ class MasterDataFormController extends Controller
     }
 
     /**
-     * Menampilkan Form Tambah Data Master Baru (UC-07)
+     * Menampilkan Form Tambah Data Master Baru
      */
     public function create(): View
     {

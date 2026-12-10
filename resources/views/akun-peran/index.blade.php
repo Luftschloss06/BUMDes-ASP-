@@ -1,6 +1,6 @@
 @extends('layouts.app-akun')
 
-@section('title', 'Manajemen Pengguna & Hak Akses — Desa Tirta App')
+@section('title', 'Manajemen Pengguna & Hak Akses')
 
 @section('content')
     <!-- Page Header & Action Bar -->

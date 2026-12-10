@@ -13,7 +13,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 class AuditLogController extends Controller
 {
     /**
-     * Daftar parameter filter dropdown UC14.
+     * Daftar parameter filter dropdown.
      */
     private function filterOptions(): array
     {
@@ -43,7 +43,7 @@ class AuditLogController extends Controller
     }
 
     /**
-     * Membangun query filter penelusuran audit (UC14).
+     * Membangun query filter penelusuran audit.
      */
     private function buildFilteredQuery(Request $request): Builder
     {
@@ -94,7 +94,7 @@ class AuditLogController extends Controller
     }
 
     /**
-     * Halaman Utama Audit Log & Jejak Aktivitas Sistem (UC-12 & UC-14).
+     * Halaman Utama Audit Log & Jejak Aktivitas Sistem.
      */
     public function index(Request $request): View
     {

@@ -203,8 +203,8 @@ class InputPemakaianTagihanController extends Controller
 
     /**
      * Urutan sumber tarif:
-     * 1. Katalog layanan (Modul 22) yang tersimpan di tabel master_data.
-     * 2. Tarif tersimpan pada data pelanggan (Modul 23) di kolom tarif_label.
+     * 1. Katalog layanan yang tersimpan di tabel master_data.
+     * 2. Tarif tersimpan pada data pelanggan di kolom tarif_label.
      * 3. Skema Perdes No. 04/2023 sebagai cadangan terakhir.
      */
     private function resolveTariff(MasterPelanggan $customer, UnitUsaha $unit, ?TemplateLayananConfig $config): array

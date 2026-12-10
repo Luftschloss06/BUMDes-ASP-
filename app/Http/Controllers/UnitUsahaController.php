@@ -63,7 +63,7 @@ class UnitUsahaController extends Controller
     }
 
     /**
-     * Menampilkan halaman Form Tambah Unit Usaha Baru (UC06 & UC18).
+     * Menampilkan halaman Form Tambah Unit Usaha Baru.
      */
     public function create(): View
     {
@@ -93,7 +93,7 @@ class UnitUsahaController extends Controller
     }
 
     /**
-     * Menyimpan unit usaha baru (UC06 & UC18).
+     * Menyimpan unit usaha baru.
      */
     public function store(Request $request): RedirectResponse
     {
@@ -127,7 +127,7 @@ class UnitUsahaController extends Controller
             'pasang_struktur_meteran' => ['nullable'],
         ], [
             'nama_unit.required' => 'Nama unit usaha wajib diisi.',
-            'nama_unit.unique' => 'Nama unit usaha sudah terdaftar pada BUMDes ini (Aturan Anti-Duplikasi UC06).',
+            'nama_unit.unique' => 'Nama unit usaha sudah terdaftar pada BUMDes ini.',
         ]);
 
         $status = $request->input('status_unit') ?? ($request->boolean('is_active') ? 'aktif' : 'nonaktif');
@@ -233,7 +233,7 @@ class UnitUsahaController extends Controller
     }
 
     /**
-     * Mengubah status operasional unit usaha (Aktif / Nonaktif) tanpa hard delete (UC06).
+     * Mengubah status operasional unit usaha (Aktif / Nonaktif) tanpa hard delete.
      */
     public function toggleStatus(int $unitUsaha): RedirectResponse
     {

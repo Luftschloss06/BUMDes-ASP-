@@ -85,7 +85,7 @@ class JurnalOtomatisController extends Controller
     }
 
     /**
-     * Menampilkan halaman Monitoring Jurnal Otomatis (UC-11 Read-Only Audit View).
+     * Menampilkan halaman Monitoring Jurnal Otomatis (Read-Only Audit View).
      */
     public function index(Request $request): View
     {

@@ -25,7 +25,7 @@
 
     <div class="header">
         <h1>BUMDes Tirta Mandiri Sejahtera — Buku Kas Besar Unit Terpadu</h1>
-        <p>Laporan Daftar Transaksi Keuangan (UC-09) | Dicetak pada: {{ now()->format('d M Y, H:i') }} WIB</p>
+        <p>Laporan Daftar Transaksi Keuangan | Dicetak pada: {{ now()->format('d M Y, H:i') }} WIB</p>
     </div>
 
     <table>

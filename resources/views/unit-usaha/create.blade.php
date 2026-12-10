@@ -269,7 +269,7 @@
                 </div>
             </div>
 
-            {{-- Feature Ecosystem Card (UC18: Should Requirement - Subscription Template) --}}
+            {{-- Feature Ecosystem Card (Should Requirement - Subscription Template) --}}
             <div class="bg-tertiary-fixed/30 rounded-xl p-6 md:p-7 shadow-sm relative overflow-hidden transition-all duration-300"
                  id="subscription-template-card">
                 <div class="absolute -right-12 -top-12 w-48 h-48 rounded-full bg-tertiary-fixed/40 blur-2xl pointer-events-none"></div>
@@ -282,7 +282,7 @@
                         <div>
                             <div class="flex items-center gap-2">
                                 <span class="px-2 py-0.5 rounded text-[11px] font-semibold tracking-wider bg-tertiary-container text-tertiary-fixed uppercase">
-                                    Fitur Ekosistem (UC18)
+                                    Fitur Ekosistem
                                 </span>
                                 <span class="flex items-center gap-1 font-caption text-caption text-tertiary font-medium">
                                     <span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span> Otomatisasi
@@ -562,7 +562,7 @@
             }
         });
 
-        // Auto-reflect or suggest subscription template (UC18)
+        // Auto-reflect or suggest subscription template
         const templateCard = document.getElementById('subscription-template-card');
         const toggle = document.getElementById('toggle-subscription-template');
         if (catValue === 'air_bersih') {

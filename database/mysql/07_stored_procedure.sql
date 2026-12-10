@@ -3,10 +3,10 @@
 -- Setiap proses kritis berjalan dalam SATU TRANSAKSI: semua langkah berhasil
 -- atau semuanya dibatalkan (ROLLBACK), sehingga tidak ada data setengah jadi.
 --
---   sp_catat_transaksi         UC08 + UC11 + UC12  transaksi + jurnal seimbang + audit log
---   sp_batalkan_transaksi      UC10 + UC11 + UC12  status batal + jurnal pembalik + audit log
---   sp_catat_pemakaian_tagihan UC19                pemakaian meter + tagihan dari tarif berlaku
---   sp_catat_pembayaran        UC20 + UC08         pembayaran tagihan + transaksi + jurnal + lunas
+--   sp_catat_transaksi         transaksi + jurnal seimbang + audit log
+--   sp_batalkan_transaksi      status batal + jurnal pembalik + audit log
+--   sp_catat_pemakaian_tagihan pemakaian meter + tagihan dari tarif berlaku
+--   sp_catat_pembayaran        pembayaran tagihan + transaksi + jurnal + lunas
 --   sp_perbarui_status_tunggakan  NF15             penjadwal harian: belum_bayar -> menunggak
 --   sp_buat_transaksi_inti     (internal)          dipanggil prosedur lain; JANGAN dipanggil
 --                                                  langsung karena tidak membuka transaksi sendiri
@@ -92,7 +92,7 @@ BEGIN
           p_pelanggan, p_produk, p_jumlah, p_keterangan, 'aktif', p_pencatat);
   SET o_transaksi = LAST_INSERT_ID();
 
-  -- jurnal otomatis (UC11): pemasukan = debit kas, kredit pendapatan; pengeluaran = debit beban, kredit kas
+  -- jurnal otomatis: pemasukan = debit kas, kredit pendapatan; pengeluaran = debit beban, kredit kas
   SET v_prefix = CONCAT('JRN-', v_kode, '-', DATE_FORMAT(p_tanggal, '%Y%m'), '-');
   SELECT COALESCE(MAX(CAST(SUBSTRING(nomor_jurnal, CHAR_LENGTH(v_prefix) + 1) AS UNSIGNED)), 0) + 1 INTO v_seq
     FROM jurnal WHERE bumdes_id = p_bumdes AND nomor_jurnal LIKE CONCAT(v_prefix, '%');
@@ -106,7 +106,7 @@ BEGIN
     INSERT INTO jurnal_detail (jurnal_id, akun_id, debit, kredit) VALUES (v_jurnal, v_akun, p_jumlah, 0), (v_jurnal, v_kas, 0, p_jumlah);
   END IF;
 
-  -- audit log (UC12)
+  -- audit log
   INSERT INTO audit_log (bumdes_id, pengguna_id, unit_usaha_id, aksi, entitas, entitas_id, nilai_sesudah)
   VALUES (p_bumdes, p_pencatat, p_unit, 'BUAT', 'transaksi', o_transaksi,
           JSON_OBJECT('nomor_transaksi', v_nomor, 'jenis', p_jenis, 'jumlah', p_jumlah));
@@ -326,7 +326,7 @@ BEGIN
     SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Tanggal bayar tidak boleh lebih awal dari tanggal pencatatan meter';
   END IF;
 
-  -- transaksi pemasukan (UC08 include) ke akun 4103 Pendapatan Air Bersih (pemetaan bagian 3.4)
+  -- transaksi pemasukan ke akun 4103 Pendapatan Air Bersih (pemetaan bagian 3.4)
   CALL sp_buat_transaksi_inti(v_bumdes, v_unit, p_tgl_bayar, 'pemasukan', '4103', p_kas_kode,
                               v_pelanggan, NULL, v_jumlah, CONCAT('Pembayaran tagihan ', v_nomor_tagihan),
                               p_pencatat, v_trx);
