@@ -88,7 +88,7 @@
                 <span>Transaksi Keuangan</span>
             </a>
             @endif
-            @if(in_array(auth()->user()->role, ['pengelola', 'admin', 'direktur']))
+            @if(in_array(auth()->user()->role, ['pengelola', 'admin']))
             <a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg font-body-md text-body-md text-on-primary-container hover:bg-primary/40 hover:text-on-primary transition-colors {{ request()->routeIs('jurnal-otomatis.*') ? 'bg-primary text-on-primary font-body-semibold' : '' }}" href="{{ route('jurnal-otomatis.index') }}">
                 <span class="material-symbols-outlined text-[20px]">receipt_long</span>
                 <span>Jurnal Otomatis</span>
@@ -110,7 +110,7 @@
                 <span>Pengaturan Akun &amp; Peran</span>
             </a>
             @endif
-            @if(in_array(auth()->user()->role, ['pengelola', 'admin', 'direktur', 'pemdes']))
+            @if(in_array(auth()->user()->role, ['pengelola', 'admin', 'direktur']))
             <a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg font-body-md text-body-md text-on-primary-container hover:bg-primary/40 hover:text-on-primary transition-colors {{ request()->routeIs('audit-log.*') ? 'bg-primary text-on-primary font-body-semibold' : '' }}"
                href="{{ route('audit-log.index') }}">
                 <span class="material-symbols-outlined text-[20px]">history_edu</span>

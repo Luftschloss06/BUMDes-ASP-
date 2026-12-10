@@ -114,6 +114,14 @@ class RoleAccessTest extends TestCase
         $this->actingAs($direktur)
             ->post('/daftar-tunggakan/segel')
             ->assertForbidden();
+
+        $this->actingAs($direktur)
+            ->get('/jurnal-otomatis')
+            ->assertForbidden();
+
+        $this->actingAs($direktur)
+            ->get('/daftar-akun')
+            ->assertForbidden();
     }
 
     public function test_pemdes_gets_forbidden_on_operator_only_pages(): void
@@ -134,6 +142,10 @@ class RoleAccessTest extends TestCase
 
         $this->actingAs($pemdes)
             ->get('/unit-usaha')
+            ->assertForbidden();
+
+        $this->actingAs($pemdes)
+            ->get('/audit-log')
             ->assertForbidden();
     }
 }

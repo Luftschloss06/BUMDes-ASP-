@@ -146,8 +146,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/print', [App\Http\Controllers\JurnalOtomatisController::class, 'printPdf'])->name('print');
     });
 
-    // Audit Log & Jejak Aktivitas — akses baca untuk pengelola, direktur, admin, & pemdes
-    Route::prefix('audit-log')->name('audit-log.')->middleware('role:pengelola,admin,direktur,pemdes')->group(function () {
+    // Audit Log & Jejak Aktivitas — akses baca untuk pengelola, admin, & direktur
+    Route::prefix('audit-log')->name('audit-log.')->middleware('role:pengelola,admin,direktur')->group(function () {
         Route::get('/', [App\Http\Controllers\AuditLogController::class, 'index'])->name('index');
         Route::post('/verify-chain', [App\Http\Controllers\AuditLogController::class, 'verifyChain'])->name('verify-chain');
         Route::get('/export-csv', [App\Http\Controllers\AuditLogController::class, 'exportCsv'])->name('export-csv');
