@@ -26,8 +26,11 @@
   <section class="auth-right">
     <form method="POST" action="{{ route('login.store') }}">
       @csrf
+      @if (session('sukses'))
+        <div class="notice notice-ok" role="status">{{ session('sukses') }}</div>
+      @endif
       @if (session('status'))
-        <div class="err" role="alert" style="margin-bottom:12px">{{ session('status') }}</div>
+        <div class="notice" role="alert">{{ session('status') }}</div>
       @endif
       <div class="eyebrow"><strong>Autentikasi Akun</strong><span>T.A. {{ date('Y') }} Semester I</span></div>
       <h1>Selamat Datang</h1>
@@ -53,7 +56,7 @@
         @error('username')<div class="err">{{ $message }}</div>@enderror
       </div>
 
-      <div class="field-head"><label class="lbl" for="password" style="margin:0 0 6px">Kata Sandi Portal</label><a href="#">Lupa kata sandi?</a></div>
+      <div class="field-head"><label class="lbl" for="password" style="margin:0 0 6px">Kata Sandi Portal</label><a href="{{ route('password.request') }}">Lupa kata sandi?</a></div>
       <div class="field">
         <input type="password" id="password" name="password" placeholder="Masukkan kata sandi tersertifikasi" autocomplete="current-password" required>
       </div>

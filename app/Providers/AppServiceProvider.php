@@ -30,5 +30,12 @@ class AppServiceProvider extends ServiceProvider
 
             return Limit::perMinute(5)->by($username . '|' . $request->ip());
         });
+
+        // Batasi percobaan verifikasi pemulihan kata sandi dengan pola yang sama.
+        RateLimiter::for('reset-password', function (Request $request) {
+            $username = Str::lower(trim((string) $request->input('username')));
+
+            return Limit::perMinute(5)->by($username . '|' . $request->ip());
+        });
     }
 }

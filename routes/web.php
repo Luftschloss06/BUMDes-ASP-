@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\LoginController;
 use Illuminate\Support\Facades\Route;
 
@@ -7,6 +8,12 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'show'])->name('login');
     Route::post('/login', [LoginController::class, 'store'])->middleware('throttle:login')->name('login.store');
+
+    // Pemulihan kata sandi mandiri: verifikasi username + email, lalu sandi baru.
+    Route::get('/lupa-sandi', [ForgotPasswordController::class, 'showRequest'])->name('password.request');
+    Route::post('/lupa-sandi', [ForgotPasswordController::class, 'verify'])->middleware('throttle:reset-password')->name('password.verify');
+    Route::get('/reset-sandi', [ForgotPasswordController::class, 'showReset'])->name('password.reset');
+    Route::post('/reset-sandi', [ForgotPasswordController::class, 'update'])->middleware('throttle:reset-password')->name('password.update');
 });
 Route::post('/logout', [LoginController::class, 'destroy'])->middleware('auth')->name('logout');
 Route::redirect('/', '/login');

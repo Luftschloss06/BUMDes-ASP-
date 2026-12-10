@@ -112,6 +112,10 @@ Setelah mengubah `.env`: `php artisan config:cache`.
 9. **Branch `main` masih prototype lama.** Tim jaringan harus memakai tag
    `v1.0.7`, bukan `main`, sampai branch default diperbarui.
 10. **Tidak ada CI/CD.** Deploy masih manual mengikuti `DEPLOYMENT.md`.
+11. **Reset kata sandi mandiri memverifikasi username + email terdaftar.**
+    Email akun BUMDes dibuat otomatis dan berpola, sehingga untuk produksi
+    sebaiknya diganti dengan OTP email/SMTP nyata atau persetujuan Admin
+    Platform.
 
 ## 7. Kriteria penerimaan setelah deploy
 
@@ -120,6 +124,8 @@ Setelah mengubah `.env`: `php artisan config:cache`.
       → `200`.
 - [ ] Login `admin.platform1`, `pengelola.bd01`, `direktur.bd01`,
       `pemdes.bd01` berhasil.
+- [ ] "Lupa kata sandi?" membuka verifikasi username + email, sandi baru
+      tersimpan, dan login memakai sandi baru berhasil.
 - [ ] Dashboard, transaksi, jurnal, laba rugi, ekspor CSV terbuka.
 - [ ] Registrasi BUMDes baru membuat 3 akun + 32 akun standar.
 - [ ] Email kredensial registrasi diterima (termasuk cek folder spam).
