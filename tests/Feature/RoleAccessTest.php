@@ -131,5 +131,9 @@ class RoleAccessTest extends TestCase
         $this->actingAs($pemdes)
             ->post('/daftar-tunggakan/segel')
             ->assertForbidden();
+
+        $this->actingAs($pemdes)
+            ->get('/unit-usaha')
+            ->assertForbidden();
     }
 }

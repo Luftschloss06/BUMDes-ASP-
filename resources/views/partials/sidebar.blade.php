@@ -74,11 +74,6 @@
                 <span class="material-symbols-outlined text-[20px]">report</span>
                 <span>Daftar Tunggakan</span>
             </a>
-            @else
-            <a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg font-body-md text-body-md text-on-primary-container hover:bg-primary/40 hover:text-on-primary transition-colors" href="#">
-                <span class="material-symbols-outlined text-[20px]">storefront</span>
-                <span>Unit Usaha BUMDes</span>
-            </a>
             @endif
             @if(auth()->user()->role === 'direktur')
             <a href="{{ route('daftar-tunggakan') }}" class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg font-body-md text-body-md text-on-primary-container hover:bg-primary/40 hover:text-on-primary transition-colors {{ request()->routeIs('daftar-tunggakan*') ? 'bg-primary text-on-primary font-body-semibold' : '' }}">
