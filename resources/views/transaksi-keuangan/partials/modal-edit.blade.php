@@ -69,7 +69,7 @@
                     Berita Acara / Alasan Koreksi (Wajib Audit Log) <span class="text-error">*</span>
                 </label>
                 <textarea name="alasan_koreksi" rows="2" required minlength="10"
-                          placeholder="Tuliskan alasan koreksi secara rinci untuk dicatat di Immutable Audit Ledger..."
+                          placeholder="Tuliskan alasan koreksi secara rinci untuk dicatat di Audit Log..."
                           class="w-full p-2.5 rounded-lg bg-surface-container-lowest text-on-surface text-body-md focus:outline-none"></textarea>
             </div>
 

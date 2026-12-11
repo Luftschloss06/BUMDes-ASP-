@@ -64,7 +64,7 @@
                     @if($isVoided)
                         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-error-container text-error font-label-sm text-label-sm font-semibold">
                             <span class="w-2 h-2 rounded-full bg-error"></span>
-                            Dibatalkan (Voided)
+                            Dibatalkan
                         </span>
                     @else
                         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-semibold">
@@ -234,7 +234,7 @@
                         <div class="p-space-md rounded-lg bg-error-container/60 text-on-error-container">
                             <div class="flex items-center gap-1.5 font-body-semibold text-body-semibold">
                                 <span class="material-symbols-outlined text-[18px] text-error">report</span>
-                                <span>Berita Acara Pembatalan (Void)</span>
+                                <span>Berita Acara Pembatalan</span>
                             </div>
                             <p class="font-body-md text-body-md mt-1">{{ $transaksi->alasan_pembatalan }}</p>
                             <span class="font-caption text-caption block mt-1 opacity-80">
@@ -298,7 +298,7 @@
                             <h2 class="font-title-md text-title-md text-on-surface">Pencatatan Buku Jurnal Otomatis</h2>
                         </div>
                         <p class="font-caption text-caption text-on-surface-variant mt-0.5">
-                            Sistem double-entry pembukuan standar keuangan desa (SAK-ETAP BUMDes)
+                            Pembukuan berpasangan otomatis sesuai standar keuangan desa (SAK-ETAP BUMDes)
                         </p>
                     </div>
                     <div class="flex items-center gap-space-sm">
@@ -314,9 +314,9 @@
                     <div class="px-space-md py-2.5 rounded-lg bg-error-container/50 flex items-center justify-between">
                         <div class="flex items-center gap-2 text-error font-body-semibold text-body-semibold">
                             <span class="material-symbols-outlined text-[18px]">block</span>
-                            <span>Status Jurnal: Dibatalkan (Void Ledger)</span>
+                            <span>Status Jurnal: Dibatalkan</span>
                         </div>
-                        <span class="font-caption text-caption text-error">Tidak Diposting ke Laba Rugi</span>
+                        <span class="font-caption text-caption text-error">Tidak Masuk Laba Rugi</span>
                     </div>
                 @else
                     <div class="px-space-md py-2.5 rounded-lg bg-secondary-container/50 flex items-center justify-between">
@@ -383,7 +383,7 @@
                 <div class="flex items-center gap-2 font-caption text-caption text-on-surface-variant bg-surface-container-lowest p-space-sm rounded">
                     <span class="material-symbols-outlined text-[16px] text-primary">sync_alt</span>
                     <span>
-                        Diposting otomatis ke Buku Besar &amp; Laporan Laba Rugi {{ $transaksi->unitUsaha->nama_unit ?? 'Unit Usaha' }} Periode {{ $transaksi->tanggal_transaksi->translatedFormat('F Y') }}.
+                        Tercatat otomatis ke Buku Besar &amp; Laporan Laba Rugi {{ $transaksi->unitUsaha->nama_unit ?? 'Unit Usaha' }} Periode {{ $transaksi->tanggal_transaksi->translatedFormat('F Y') }}.
                     </span>
                 </div>
             </div>
@@ -442,7 +442,7 @@
                         <span>Ketentuan Kebijakan Audit Transparansi</span>
                     </div>
                     <p class="leading-relaxed">
-                        Direktur BUMDes hanya memiliki hak peninjauan (read-only). Tidak ada opsi penghapusan permanen (<em class="font-medium text-on-surface">hard delete</em>). Pembatalan hanya menandai status batal pada jurnal.
+                        Direktur BUMDes hanya memiliki hak peninjauan. Tidak ada opsi penghapusan permanen. Pembatalan hanya menandai status batal pada jurnal.
                     </p>
                 </div>
             </div>
@@ -515,7 +515,7 @@
                     Protokol Pencegahan Manipulasi Data Desa
                 </span>
                 <p class="font-caption text-caption text-on-surface-variant mt-0.5 leading-relaxed">
-                    Setiap tindakan koreksi nominal, penyesuaian akun, atau pembatalan transaksi secara otomatis disematkan ke dalam audit log abadi tidak terhapus (<em>immutable ledger</em>) dan mewajibkan pengisian berita acara alasan perubahan untuk transparansi akuntabilitas desa.
+                    Setiap tindakan koreksi nominal, penyesuaian akun, atau pembatalan transaksi secara otomatis disematkan ke dalam audit log abadi yang tidak dapat dihapus dan mewajibkan pengisian berita acara alasan perubahan untuk transparansi akuntabilitas desa.
                 </p>
             </div>
             <div class="hidden sm:flex items-center gap-1 font-caption text-caption text-primary shrink-0">

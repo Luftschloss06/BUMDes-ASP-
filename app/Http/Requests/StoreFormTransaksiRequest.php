@@ -64,7 +64,7 @@ class StoreFormTransaksiRequest extends FormRequest
             'unit_usaha.required' => 'Unit usaha terikat wajib dipilih.',
             'tx_date.required' => 'Tanggal transaksi wajib diisi.',
             'tx_date.date' => 'Format tanggal transaksi tidak valid.',
-            'coa_selection.required' => 'Kategori akun (COA) wajib dipilih.',
+            'coa_selection.required' => 'Kategori akun wajib dipilih.',
             'amount.required' => 'Nominal transaksi wajib diisi.',
             'amount_numeric.gt' => 'Nominal transaksi harus berupa angka positif lebih dari Rp 0.',
             'notes.required' => 'Keterangan transaksi / rincian operasional wajib diisi.',

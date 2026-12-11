@@ -61,7 +61,7 @@
         <button class="rounded-lg bg-primary px-5 py-3 font-semibold text-on-primary">Simpan Koreksi</button>
     </form>
     @else
-        <div class="rounded-lg bg-error-container p-4 text-on-error-container">Transaksi void tidak dapat dikoreksi.</div>
+        <div class="rounded-lg bg-error-container p-4 text-on-error-container">Transaksi yang dibatalkan tidak dapat dikoreksi.</div>
     @endif
 </div>
 @endsection

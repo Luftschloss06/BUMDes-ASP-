@@ -191,7 +191,7 @@ class DaftarAkunController extends Controller
             ->orderBy('code')
             ->get();
 
-        $filename = 'COA_SAK_ETAP_' . Tenant::code() . '_' . now()->format('Ymd') . '.xlsx';
+        $filename = 'Daftar_Akun_SAK_ETAP_' . Tenant::code() . '_' . now()->format('Ymd') . '.xlsx';
 
         if (class_exists(ZipArchive::class)) {
             $tempPath = tempnam(sys_get_temp_dir(), 'coa_xlsx_');

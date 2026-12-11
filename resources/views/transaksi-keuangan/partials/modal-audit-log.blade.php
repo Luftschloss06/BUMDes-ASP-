@@ -3,7 +3,7 @@
         <div class="px-6 py-4 bg-primary text-on-primary flex items-center justify-between">
             <div class="flex items-center gap-2">
                 <span class="material-symbols-outlined text-[20px]">history_edu</span>
-                <h3 class="font-title-md text-title-md">Audit Log Lengkap (Immutable Ledger) — {{ $transaksi->nomor_transaksi }}</h3>
+                <h3 class="font-title-md text-title-md">Audit Log Lengkap — {{ $transaksi->nomor_transaksi }}</h3>
             </div>
             <button onclick="closeModal('modal-audit-log')" class="text-primary-fixed hover:text-on-primary" type="button">
                 <span class="material-symbols-outlined text-[20px]">close</span>

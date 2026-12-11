@@ -61,7 +61,7 @@ class TransaksiDetailController extends Controller
         if ($transaksi->status === 'voided') {
             return redirect()
                 ->route('transaksi-keuangan.show', $transaksi->nomor_transaksi)
-                ->with('error', 'Transaksi yang telah dibatalkan (Voided) terkunci permanen dan tidak dapat dikoreksi.');
+                ->with('error', 'Transaksi yang sudah dibatalkan tidak dapat diubah lagi.');
         }
 
         $validated = $request->validate([
@@ -111,7 +111,7 @@ class TransaksiDetailController extends Controller
         if ($transaksi->status === 'voided') {
             return redirect()
                 ->route('transaksi-keuangan.show', $transaksi->nomor_transaksi)
-                ->with('error', 'Transaksi ini sudah berstatus dibatalkan (Void).');
+                ->with('error', 'Transaksi ini sudah dibatalkan.');
         }
 
         try {
@@ -122,7 +122,7 @@ class TransaksiDetailController extends Controller
 
         return redirect()
             ->route('transaksi-keuangan.show', $transaksi->nomor_transaksi)
-            ->with('success', "Transaksi {$transaksi->nomor_transaksi} berhasil dibatalkan (Void) dan dikunci pada Immutable Audit Ledger.");
+            ->with('success', "Transaksi {$transaksi->nomor_transaksi} berhasil dibatalkan dan tercatat permanen di Audit Log.");
     }
 
     public function kuitansi(string $nomorTransaksi): View

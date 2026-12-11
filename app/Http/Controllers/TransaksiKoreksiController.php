@@ -36,7 +36,7 @@ class TransaksiKoreksiController extends Controller
         $transaksi = $this->transaction($nomorTransaksi);
 
         if ($transaksi->status === 'voided') {
-            return back()->with('error', 'Transaksi void tidak dapat dikoreksi.');
+            return back()->with('error', 'Transaksi yang sudah dibatalkan tidak dapat dikoreksi.');
         }
 
         $data = $request->validated();

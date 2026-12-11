@@ -15,7 +15,7 @@
                     <span class="font-headline-sm text-headline-sm text-on-surface">Dashboard Eksekutif Direktur BUMDes</span>
                     <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm">
                         <span class="material-symbols-outlined text-[14px]">lock</span>
-                        Mode Peninjauan Strategis (Read-Only)
+                        Mode Peninjauan Strategis
                     </span>
                 </div>
                 <p class="font-caption text-caption text-on-surface-variant mt-0.5 truncate">
@@ -489,7 +489,7 @@
             </div>
 
             <div class="mt-space-md pt-space-sm border-t-0 flex items-center justify-between">
-                <span class="font-caption text-caption text-outline">Log tersimpan secara permanen &amp; tidak dapat dihapus (Immutable Audit Trail).</span>
+                <span class="font-caption text-caption text-outline">Log tersimpan permanen dan tidak dapat dihapus.</span>
                 <a href="{{ route('audit-log.index') }}" class="font-label-md text-label-md text-primary font-body-semibold hover:underline flex items-center gap-1">
                     Buka Seluruh Audit Log
                     <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
@@ -571,7 +571,7 @@
                     </div>
                     <div>
                         <div class="font-body-semibold text-body-semibold text-on-surface leading-tight">Pantau Transaksi</div>
-                        <div class="font-caption text-caption text-on-surface-variant mt-0.5">Penelusuran multi-filter read-only</div>
+                        <div class="font-caption text-caption text-on-surface-variant mt-0.5">Penelusuran multi-filter hanya baca</div>
                     </div>
                 </a>
 
@@ -624,7 +624,7 @@
                     </li>
                     <li class="flex items-start gap-2">
                         <span class="material-symbols-outlined text-[16px] text-secondary-container shrink-0 mt-0.5">check</span>
-                        <span>Direktur BUMDes memegang hak periksa dan pengawasan menyeluruh (Read-Only) guna menjaga independensi audit.</span>
+                        <span>Direktur BUMDes memegang hak periksa dan pengawasan menyeluruh guna menjaga independensi audit.</span>
                     </li>
                 </ul>
             </div>

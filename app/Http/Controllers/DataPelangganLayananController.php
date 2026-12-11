@@ -86,7 +86,7 @@ class DataPelangganLayananController extends Controller
             'dusunOptions' => $this->dusunOptions(),
             'summary' => [
                 'total_sr' => $total,
-                'growth_text' => 'Data tersimpan di server',
+                'growth_text' => 'Data pelanggan tersimpan aman',
                 'aktif_sr' => $active,
                 'rasio_aktif' => $total > 0 ? number_format(($active / $total) * 100, 1, ',', '.') . '%' : '0%',
                 'segel_sr' => $sealed,

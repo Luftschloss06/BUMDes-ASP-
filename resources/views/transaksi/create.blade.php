@@ -169,7 +169,7 @@
                         <!-- Kategori COA Dinamis -->
                         <div>
                             <label class="block font-label-md text-label-md text-on-surface mb-1.5" for="coaSelect">
-                                Kategori Akun (COA) <span class="text-error">*</span>
+                                Kategori Akun <span class="text-error">*</span>
                             </label>
                             <div class="relative">
                                 <select class="w-full h-[46px] px-3 pr-9 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary appearance-none cursor-pointer" id="coaSelect" name="coa_selection" onchange="updateCOA(this.value)">
@@ -303,10 +303,10 @@
                     <div class="flex flex-col">
                         <div class="flex items-center gap-1.5 text-secondary mb-1">
                             <span class="material-symbols-outlined text-[16px]">visibility</span>
-                            <span class="font-label-sm text-label-sm uppercase tracking-wider font-semibold">Live Ledger Preview</span>
+                            <span class="font-label-sm text-label-sm uppercase tracking-wider font-semibold">Pratinjau Pembukuan</span>
                         </div>
                         <h3 class="font-headline-sm text-headline-sm text-on-surface">Ringkasan Bukti Transaksi</h3>
-                        <span class="font-caption text-caption text-on-surface-variant">Pratinjau sebelum commit ke basis data BUMDes</span>
+                        <span class="font-caption text-caption text-on-surface-variant">Pratinjau sebelum disimpan ke data BUMDes</span>
                     </div>
                     <div class="w-10 h-10 rounded-xl bg-surface-container flex items-center justify-center shrink-0">
                         <span class="material-symbols-outlined text-primary text-[22px]">receipt</span>
@@ -348,7 +348,7 @@
                             <span class="font-body-md text-body-md text-on-surface" id="previewDate">24 Oktober 2024</span>
                         </div>
                         <div class="flex items-center justify-between">
-                            <span class="font-caption text-caption text-on-surface-variant">Bagan Akun COA</span>
+                            <span class="font-caption text-caption text-on-surface-variant">Bagan Akun</span>
                             <span class="font-body-md text-body-md text-on-surface text-right truncate max-w-[220px]" id="previewCOA">{{ $selectedCoa }}</span>
                         </div>
                         <div class="flex items-center justify-between">
@@ -373,7 +373,7 @@
 
                 <div class="mt-space-md flex items-center gap-space-xs text-on-surface-variant font-caption text-caption">
                     <span class="material-symbols-outlined text-[16px] text-secondary">verified</span>
-                    <span>Nomor nota resmi akan di-generate permanen setelah tombol simpan ditekan.</span>
+                    <span>Nomor nota resmi akan dibuat permanen setelah tombol simpan ditekan.</span>
                 </div>
             </div>
 
@@ -444,7 +444,7 @@
             <div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-sm">
                 <div class="flex items-center gap-space-xs">
                     <span class="material-symbols-outlined text-secondary text-[20px]">policy</span>
-                    <h3 class="font-title-md text-title-md text-on-surface">Kepatuhan Sistem &amp; Audit Trail</h3>
+                    <h3 class="font-title-md text-title-md text-on-surface">Kepatuhan Sistem &amp; Riwayat Audit</h3>
                 </div>
                 <p class="font-caption text-caption text-on-surface-variant">
                     Pemeriksaan integritas tata kelola otomatis sebelum transaksi dicatat permanen dalam buku induk desa:

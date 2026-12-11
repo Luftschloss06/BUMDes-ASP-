@@ -227,7 +227,7 @@
                 <div class="text-metric-lg font-metric-lg text-on-surface tracking-tight">{{ $summary['volume_transaksi'] }} <span class="text-body-md font-body-md text-on-surface-variant">Entri Buku</span></div>
                 <div class="flex items-center gap-1.5 pt-1">
                     <span class="inline-flex items-center text-label-sm font-label-sm text-[#A37835] bg-[#C79B58]/15 px-2 py-0.5 rounded-full">
-                        {{ $summary['void_terkoreksi'] }} Void Terkoreksi
+                        {{ $summary['void_terkoreksi'] }} Pembatalan Terkoreksi
                     </span>
                     <span class="text-caption font-caption text-outline">Semua Berbuku</span>
                 </div>
@@ -403,8 +403,8 @@
                                 </div>
                             </td>
                             <td class="px-space-md text-center">
-                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-caption font-body-semibold {{ $trx['status'] === 'Void' ? 'bg-tertiary-container/10 text-tertiary-container' : 'bg-[#3D8057]/10 text-[#3D8057]' }}">
-                                    <span class="w-1.5 h-1.5 rounded-full {{ $trx['status'] === 'Void' ? 'bg-tertiary-container' : 'bg-[#3D8057]' }}"></span>
+                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-caption font-body-semibold {{ $trx['status'] === 'Dibatalkan' ? 'bg-tertiary-container/10 text-tertiary-container' : 'bg-[#3D8057]/10 text-[#3D8057]' }}">
+                                    <span class="w-1.5 h-1.5 rounded-full {{ $trx['status'] === 'Dibatalkan' ? 'bg-tertiary-container' : 'bg-[#3D8057]' }}"></span>
                                     {{ $trx['status'] }}
                                 </span>
                             </td>

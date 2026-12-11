@@ -3,7 +3,7 @@
         <div class="px-6 py-4 bg-error text-on-error flex items-center justify-between">
             <div class="flex items-center gap-2">
                 <span class="material-symbols-outlined text-[20px]">cancel</span>
-                <h3 class="font-title-md text-title-md">Batalkan Transaksi (Void Jurnal)</h3>
+                <h3 class="font-title-md text-title-md">Batalkan Transaksi</h3>
             </div>
             <button onclick="closeModal('modal-void')" class="text-on-error/80 hover:text-on-error" type="button">
                 <span class="material-symbols-outlined text-[20px]">close</span>
@@ -17,7 +17,7 @@
                 <select name="cancellation_reason" required class="w-full p-3 rounded-lg bg-surface-container-low text-on-surface">
                     <option value="dobel_entri">Kesalahan Nominal / Dobel Entri</option>
                     <option value="kuitansi_batal">Kuitansi Fisik Dibatalkan</option>
-                    <option value="salah_unit">Salah Unit Usaha / Akun COA</option>
+                    <option value="salah_unit">Salah Unit Usaha / Akun</option>
                     <option value="lainnya">Alasan Lainnya</option>
                 </select>
             </div>
@@ -37,7 +37,7 @@
                           placeholder="Contoh: Koreksi duplikasi input setoran warga RT 02 oleh kasir loket."
                           class="w-full p-3 rounded-lg bg-surface-container-low text-on-surface text-body-md focus:outline-none"></textarea>
                 <p class="font-caption text-caption text-outline mt-1">
-                    Tidak ada penghapusan permanen (<em>hard delete</em>). Pembatalan hanya menandai status batal pada jurnal {{ $transaksi->nomor_jurnal }}.
+                    Tidak ada penghapusan permanen. Pembatalan hanya menandai status batal pada jurnal {{ $transaksi->nomor_jurnal }}.
                 </p>
             </div>
 

@@ -206,7 +206,7 @@ class BumdesController extends Controller
             $mailSent = true;
         } catch (Throwable $e) {
             report($e);
-            $mailWarning = 'Registrasi berhasil, tetapi email kredensial gagal dikirim. Periksa konfigurasi MAIL_* di server.';
+            $mailWarning = 'Registrasi berhasil, tetapi email berisi kredensial belum dapat dikirim. Silakan hubungi administrator sistem.';
         }
 
         $ringkasanAkun = collect($accounts)
@@ -218,8 +218,7 @@ class BumdesController extends Controller
 
         if ($mailSent) {
             if (config('mail.default') === 'log') {
-                $pesan .= " Email kredensial ditulis ke log aplikasi (MAIL_MAILER=log).";
-                $mailWarning = 'Email kredensial belum terkirim sungguhan karena MAIL_MAILER=log. Atur SMTP untuk pengiriman nyata.';
+                $mailWarning = 'Registrasi berhasil. Email berisi kredensial belum dapat dikirim; silakan hubungi administrator sistem.';
             } else {
                 $pesan .= " Kredensial telah dikirim ke {$validated['email']}.";
             }

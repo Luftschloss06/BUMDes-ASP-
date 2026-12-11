@@ -51,8 +51,8 @@ class EksporLaporanController extends Controller
                 'title' => 'Laporan Jurnal Otomatis Berpasangan',
                 'badge' => 'Debet / Kredit',
                 'badge_class' => 'bg-surface-container-high text-on-surface-variant',
-                'description' => 'Rekonsiliasi kode COA akun akuntansi double-entry terarsip sistem audit internal.',
-                'preview_title' => 'LAPORAN JURNAL OTOMATIS BERPASANGAN (DOUBLE ENTRY)',
+                'description' => 'Rekonsiliasi kode akun akuntansi berpasangan yang tersimpan dalam riwayat audit internal.',
+                'preview_title' => 'LAPORAN JURNAL OTOMATIS BERPASANGAN',
                 'file_prefix' => 'Jurnal_Akuntansi_Otomatis',
             ],
             'deviden_pades' => [
@@ -695,9 +695,9 @@ class EksporLaporanController extends Controller
                 ['', '', '', 'STATUS KESEIMBANGAN', $seimbang ? 'Seimbang' : abs($totalDebit - $totalKredit), '', ''],
             ],
             'summary' => [
-                ['label' => 'Total Debit Ledger', 'value' => $this->rupiah($totalDebit), 'class' => 'font-semibold text-primary'],
-                ['label' => 'Total Kredit Ledger', 'value' => $this->rupiah($totalKredit), 'class' => 'font-semibold text-secondary'],
-                ['label' => 'STATUS KESEIMBANGAN', 'value' => $seimbang ? 'Seimbang (Balanced)' : 'Selisih ' . $this->rupiah(abs($totalDebit - $totalKredit)), 'class' => $seimbang ? 'text-primary font-bold' : 'text-error font-bold', 'highlight' => true],
+                ['label' => 'Total Debit', 'value' => $this->rupiah($totalDebit), 'class' => 'font-semibold text-primary'],
+                ['label' => 'Total Kredit', 'value' => $this->rupiah($totalKredit), 'class' => 'font-semibold text-secondary'],
+                ['label' => 'STATUS KESEIMBANGAN', 'value' => $seimbang ? 'Seimbang' : 'Selisih ' . $this->rupiah(abs($totalDebit - $totalKredit)), 'class' => $seimbang ? 'text-primary font-bold' : 'text-error font-bold', 'highlight' => true],
             ],
             'preview_rows' => $this->previewRows($rows, 5, [2, 3, 4], 5),
             'numeric' => ['debit' => $totalDebit, 'kredit' => $totalKredit, 'seimbang' => $seimbang],
@@ -833,7 +833,7 @@ class EksporLaporanController extends Controller
             $put(['Unit Usaha', $report['unit_label']]);
             $put(['Periode', $report['period_label']]);
             $put(['Jumlah Baris', count($report['rows'])]);
-            $put(['Sandi Hash Audit', 'SHA-256: ' . $report['hash']]);
+            $put(['Kode Verifikasi Audit', $report['hash']]);
             $put([]);
 
             $put($report['columns']);

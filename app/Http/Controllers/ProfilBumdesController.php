@@ -87,7 +87,7 @@ class ProfilBumdesController extends Controller
 
         return redirect()
             ->route('profil-bumdes.index')
-            ->with('success', 'Perubahan data profil BUMDes berhasil disimpan ke basis data terverifikasi.');
+            ->with('success', 'Perubahan data profil BUMDes berhasil disimpan.');
     }
 
     /**

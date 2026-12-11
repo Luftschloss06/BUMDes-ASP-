@@ -82,10 +82,10 @@
     <div class="header">
         <div>
             <h1>BUMDes TIRTA MANDIRI SEJAHTERA</h1>
-            <p>Buku Jurnal Otomatis (Double-Entry Ledger) — Standar Akuntansi SAK-ETAP v2.4</p>
+            <p>Buku Jurnal Otomatis (Pembukuan Berpasangan) — Standar Akuntansi SAK-ETAP v2.4</p>
         </div>
         <div class="text-right">
-            <strong>Tenant ID: TMS-5301-PROV</strong><br/>
+            <strong>ID Sistem: TMS-5301-PROV</strong><br/>
             <span>Periode: {{ $periodLabel }}</span>
         </div>
     </div>
@@ -117,7 +117,7 @@
                     <td>{{ $jrn->source_transaction_number }}<br/><small>{{ $jrn->unit_usaha }}</small></td>
                     <td>
                         <strong>{{ $jrn->description }}</strong><br/>
-                        <small>Audit Hash: {{ $jrn->short_audit_hash }}</small>
+                        <small>Kode Audit: {{ $jrn->short_audit_hash }}</small>
                     </td>
                     <td class="text-right"><strong>{{ number_format($jrn->total_debit, 0, ',', '.') }}</strong></td>
                     <td class="text-right"><strong>{{ number_format($jrn->total_credit, 0, ',', '.') }}</strong></td>

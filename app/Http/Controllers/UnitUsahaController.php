@@ -135,7 +135,7 @@ class UnitUsahaController extends Controller
 
         if ($allUnits->count() >= 10) {
             return back()
-                ->withErrors(['quota' => 'Kapasitas maksimum 10 slot unit usaha pada paket registrasi BUMDes telah tercapai.'])
+                ->withErrors(['quota' => 'Jumlah unit usaha sudah mencapai batas maksimum 10 unit.'])
                 ->withInput();
         }
 
@@ -161,7 +161,7 @@ class UnitUsahaController extends Controller
 
         return redirect()
             ->route('unit-usaha.index')
-            ->with('success', "Unit \"{$namaUnit}\" berhasil disimpan ke sistem!");
+            ->with('success', "Unit \"{$namaUnit}\" berhasil disimpan!");
     }
 
     /**

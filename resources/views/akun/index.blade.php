@@ -43,7 +43,7 @@
         <div class="flex items-center gap-space-sm shrink-0">
             <a class="h-11 px-4 rounded-lg bg-surface-container-lowest text-on-surface font-body-semibold text-body-semibold shadow-sm hover:bg-surface-container-high transition-all flex items-center gap-2" href="{{ route('daftar-akun.export') }}" onclick="showToast('Mengekspor bagan akun SAK-ETAP (.xlsx) untuk Tirta Mandiri...')">
                 <span class="material-symbols-outlined text-[19px] text-secondary">download</span>
-                <span>Ekspor COA (.xlsx)</span>
+                <span>Ekspor Daftar Akun (.xlsx)</span>
             </a>
             <button class="h-11 px-5 rounded-lg bg-primary text-on-primary font-body-semibold text-body-semibold shadow-md hover:bg-primary/90 active:scale-95 transition-all flex items-center gap-2" onclick="openAddAccountModal()" type="button">
                 <span class="material-symbols-outlined text-[20px]">add_circle</span>
@@ -77,7 +77,7 @@
             </div>
             <div class="flex flex-col">
                 <div class="flex items-center gap-2 flex-wrap">
-                    <span class="font-title-md text-title-md text-primary">Kebijakan Anti-Hard Delete &amp; Isolasi Multi-Tenant</span>
+                    <span class="font-title-md text-title-md text-primary">Kebijakan Data Permanen &amp; Terpisah per BUMDes</span>
                     <span class="text-caption font-caption px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm">SAK Kemendesa v2.4</span>
                 </div>
                 <p class="font-body-md text-body-md text-on-surface-variant text-xs mt-0.5">

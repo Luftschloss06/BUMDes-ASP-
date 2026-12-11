@@ -458,11 +458,11 @@
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-2">
                         <span class="material-symbols-outlined text-primary text-[20px]">preview</span>
-                        <h2 class="font-title-md text-title-md text-primary">Live Badge Transaksi</h2>
+                        <h2 class="font-title-md text-title-md text-primary">Pratinjau Transaksi</h2>
                     </div>
                     <span class="font-caption text-caption text-secondary flex items-center gap-1">
                         <span class="w-2 h-2 rounded-full bg-secondary animate-pulse"></span>
-                        Real-time
+                        Langsung
                     </span>
                 </div>
                 <p class="font-caption text-caption text-on-surface-variant">
@@ -524,7 +524,7 @@
                     </div>
                     <div>
                         <h2 class="font-title-md text-title-md text-primary">Validasi &amp; Aturan Data Master</h2>
-                        <p class="font-caption text-caption text-on-surface-variant">Pemeriksaan integritas basis data</p>
+                        <p class="font-caption text-caption text-on-surface-variant">Pemeriksaan keutuhan data</p>
                     </div>
                 </div>
                 <ul class="space-y-3">
@@ -545,14 +545,14 @@
                     <li class="flex items-start gap-2.5">
                         <span class="material-symbols-outlined text-[18px] text-secondary shrink-0 mt-0.5">check_circle</span>
                         <div class="flex flex-col">
-                            <span class="font-label-md text-label-md text-on-surface">Isolasi Database Tenant</span>
+                            <span class="font-label-md text-label-md text-on-surface">Data Terpisah per BUMDes</span>
                             <span class="font-caption text-caption text-on-surface-variant">Terproteksi dalam pembukuan BUMDes Tirta Mandiri ID-5301.</span>
                         </div>
                     </li>
                     <li class="flex items-start gap-2.5">
                         <span class="material-symbols-outlined text-[18px] text-secondary shrink-0 mt-0.5">check_circle</span>
                         <div class="flex flex-col">
-                            <span class="font-label-md text-label-md text-on-surface">Kebijakan Soft Delete</span>
+                            <span class="font-label-md text-label-md text-on-surface">Kebijakan Data Tidak Dihapus</span>
                             <span class="font-caption text-caption text-on-surface-variant">Data nonaktif tidak dihapus permanen agar historis kuitansi/faktur lampau tetap valid.</span>
                         </div>
                     </li>
@@ -560,7 +560,7 @@
                 <div class="p-3 rounded-lg bg-surface-container-low flex items-center gap-2.5 mt-1">
                     <span class="material-symbols-outlined text-secondary text-[20px] shrink-0">verified_user</span>
                     <p class="font-caption text-caption text-on-surface-variant">
-                        Data master ini langsung disinkronkan ke server lokal kantor BUMDes saat koneksi daring pulih.
+                        Data master ini otomatis tersimpan dan disinkronkan saat koneksi internet pulih.
                     </p>
                 </div>
             </div>

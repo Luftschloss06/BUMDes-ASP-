@@ -132,7 +132,7 @@ class MasterDataFormController extends Controller
 
         $message = $isDraft
             ? "Draf Data Master [{$validated['code']}] {$validated['name']} berhasil disimpan."
-            : "Sukses! Data Master [{$validated['code']}] {$validated['name']} berhasil ditambahkan ke database {$unit->nama_unit}.";
+            : "Sukses! Data Master [{$validated['code']}] {$validated['name']} berhasil ditambahkan ke unit {$unit->nama_unit}.";
 
         return redirect()
             ->route('data-master.create')

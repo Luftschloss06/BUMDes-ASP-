@@ -21,7 +21,7 @@
                     SAK-ETAP Kemendesa v2.4
                 </span>
                 <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-caption text-caption">
-                    Otomatis dari Jurnal (Read-Only)
+                    Otomatis dari Jurnal (Hanya Baca)
                 </span>
             </div>
             <p class="font-caption text-caption text-on-surface-variant mt-1">
@@ -390,7 +390,7 @@
                 <span>Laporan ini dibentuk otomatis secara digital dari <strong>{{ $summary['jumlah_jurnal'] }} entri Jurnal Berpasangan</strong> tanpa intervensi manual pengeditan angka.</span>
             </div>
             <div class="flex items-center gap-3">
-                <span>Kredensial Hash: <strong>{{ $summary['hash_kredensial'] }}</strong></span>
+                <span>Kode Verifikasi: <strong>{{ $summary['hash_kredensial'] }}</strong></span>
                 <span>Dicetak: {{ $summary['waktu_cetak'] }}</span>
             </div>
         </div>

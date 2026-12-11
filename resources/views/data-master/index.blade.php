@@ -20,7 +20,7 @@
                 <span class="hidden sm:inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-label-sm bg-secondary-container text-on-secondary-fixed-variant uppercase tracking-wider">Modul Operasional</span>
             </div>
             <p class="font-body-md text-body-md text-on-surface-variant max-w-3xl">
-                Kelola entitas pendukung aktivitas operasional seperti basis data pelanggan langganan, master komoditas produk, dan katalog tarif layanan terdistribusi per unit usaha.
+                Kelola entitas pendukung aktivitas operasional seperti data pelanggan langganan, master komoditas produk, dan katalog tarif layanan terdistribusi per unit usaha.
             </p>
         </div>
 
@@ -572,7 +572,7 @@
                     <div class="bg-surface-container-lowest p-space-md rounded-lg flex flex-col justify-start">
                         <div class="flex items-center gap-2 text-primary font-body-semibold text-[13px] mb-1">
                             <span class="material-symbols-outlined text-[18px] text-secondary">lock_clock</span>
-                            <span>Proteksi Audit Trail</span>
+                            <span>Proteksi Riwayat Audit</span>
                         </div>
                         <p class="font-caption text-caption text-on-surface-variant leading-relaxed">
                             Data pelanggan tidak dihapus permanen melainkan dinonaktifkan (<em>soft-disable</em>) agar tidak merusak konsistensi jejak riwayat invoice tahun lalu.

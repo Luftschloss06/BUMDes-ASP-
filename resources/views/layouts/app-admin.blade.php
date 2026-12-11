@@ -118,7 +118,7 @@
                         <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
                         <div>
                             <div class="text-[11.5px] font-semibold text-white leading-tight">Server Online</div>
-                            <div class="text-[10px] text-forest-sage">Desa Tirta Tenancy</div>
+                            <div class="text-[10px] text-forest-sage">Desa Tirta</div>
                         </div>
                     </div>
                     <svg class="w-4 h-4 text-forest-sage" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">

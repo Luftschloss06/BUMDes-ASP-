@@ -30,7 +30,7 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
             </svg>
             <span class="text-[11.5px] font-semibold text-[#2A402D] tracking-wide">
-                Privasi Data Terjamin: Sistem multi-tenant independen per BUMDes
+                Privasi Data Terjamin: Data setiap BUMDes terpisah dan aman
             </span>
         </div>
     </div>
@@ -178,7 +178,7 @@
                         </div>
                     </div>
                     <span class="px-2.5 py-0.5 rounded-full bg-mint-badge text-[11px] font-medium text-[#2A402D] shrink-0">
-                        Tingkat Superuser Tenant
+                        Tingkat Admin BUMDes
                     </span>
                 </div>
 
@@ -258,7 +258,7 @@
                         <div>
                             <h4 class="text-[13px] font-semibold text-forest-text">Tingkat Hak Akses Default: Admin Pengelola BUMDes</h4>
                             <p class="text-xs text-forest-muted leading-relaxed mt-1">
-                                Akun ini memiliki kendali penuh atas manajemen unit usaha lokal, penugasan bendahara, dan katalog transaksi dalam skop tenant ini secara otomatis.
+                                Akun ini memiliki kendali penuh atas manajemen unit usaha lokal, penugasan bendahara, dan katalog transaksi dalam lingkup BUMDes ini secara otomatis.
                             </p>
                         </div>
                     </div>
@@ -273,7 +273,7 @@
                 <div>
                     <h3 class="font-heading font-semibold text-sm text-forest-text">Klausul Batasan Privasi Platform</h3>
                     <p class="text-[12.5px] text-forest-muted leading-relaxed mt-1">
-                        Sesuai regulasi tata kelola <strong class="text-forest-text">multi-tenant terisolasi</strong>, Admin Platform tidak memiliki wewenang atau visibilitas untuk memeriksa pembukuan buku besar, arus kas, maupun arsip keuangan internal BUMDes setelah registrasi disahkan. Hak mutlak pencatatan tetap berada di otoritas Pengurus Desa.
+                        Sesuai regulasi tata kelola <strong class="text-forest-text">data yang terpisah per BUMDes</strong>, Admin Platform tidak memiliki wewenang atau visibilitas untuk memeriksa pembukuan buku besar, arus kas, maupun arsip keuangan internal BUMDes setelah registrasi disahkan. Hak mutlak pencatatan tetap berada di otoritas Pengurus Desa.
                     </p>
                 </div>
             </div>
@@ -308,7 +308,7 @@
                 <div class="p-5 bg-forest-dark text-white space-y-3">
                     <div class="flex items-center justify-between">
                         <span class="px-2 py-0.5 rounded bg-white/15 text-[10px] font-bold uppercase tracking-wider">
-                            Tenant Preview
+                            Pratinjau BUMDes
                         </span>
                         <span class="inline-flex items-center gap-1.5 text-[11px] font-medium text-forest-sage">
                             <span class="w-2 h-2 rounded-full bg-forest-sage"></span>
@@ -316,10 +316,10 @@
                         </span>
                     </div>
                     <div>
-                        <div class="text-[11px] font-medium text-forest-sage">ID Tenant Sistem:</div>
+                        <div class="text-[11px] font-medium text-forest-sage">ID Sistem:</div>
                         <div class="flex items-center justify-between mt-0.5">
                             <span class="font-mono font-bold text-lg tracking-wider">#BD-2025-089</span>
-                            <button type="button" @click="navigator.clipboard.writeText('#BD-2025-089')" title="Salin ID Tenant" class="text-forest-sage hover:text-white transition">
+                            <button type="button" @click="navigator.clipboard.writeText('#BD-2025-089')" title="Salin ID Sistem" class="text-forest-sage hover:text-white transition">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
                             </button>
                         </div>
@@ -379,21 +379,21 @@
             <div class="p-5 bg-white border border-mint-border rounded-xl shadow-sm space-y-3">
                 <div class="flex items-center gap-2.5">
                     <svg class="w-4 h-4 text-forest" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"/></svg>
-                    <h4 class="font-heading font-semibold text-sm text-forest-text">Skema Partisi Basis Data</h4>
+                    <h4 class="font-heading font-semibold text-sm text-forest-text">Penyimpanan Data Terpisah</h4>
                 </div>
                 <p class="text-xs text-forest-muted leading-relaxed">
-                    Setiap entitas BUMDes menerima ruang tabel terisolasi (Isolated Logical Partition) berstandar enkripsi AES-256. Audit trail transaksi lokal tidak akan bercampur dengan BUMDes lain pada tingkat kluster database.
+                    Setiap BUMDes memiliki ruang penyimpanan data sendiri yang terpisah dan terlindungi. Riwayat transaksi tidak akan bercampur dengan data BUMDes lain.
                 </p>
                 <div class="p-3 bg-mint-surface border border-mint-border rounded-lg space-y-2">
                     <div class="flex items-center justify-between text-[11px]">
-                        <span class="text-forest-muted">Alokasi Storage Awal:</span>
+                        <span class="text-forest-muted">Ruang Penyimpanan Awal:</span>
                         <span class="font-semibold text-forest-text">250 MB / 5 GB</span>
                     </div>
                     <div class="w-full h-1.5 bg-mint-border rounded-full overflow-hidden">
                         <div class="h-full bg-forest-progress rounded-full" style="width: 12%"></div>
                     </div>
                     <div class="text-right text-[10.5px] font-medium text-forest-muted">
-                        Otomatisasi Backup Harian (00:00 WIB)
+                        Pencadangan Otomatis Harian (00:00 WIB)
                     </div>
                 </div>
             </div>

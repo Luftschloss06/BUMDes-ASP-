@@ -154,7 +154,7 @@
                     <span class="w-2.5 h-2.5 rounded-full bg-secondary-container animate-pulse"></span>
                     <div class="flex flex-col">
                         <span class="font-label-sm text-label-sm text-on-primary">Server Online</span>
-                        <span class="font-caption text-caption text-on-primary-container">Desa Tirta Tenancy</span>
+                        <span class="font-caption text-caption text-on-primary-container">Desa Tirta</span>
                     </div>
                 </div>
                 <span class="material-symbols-outlined text-on-primary-container text-[18px]">verified_user</span>

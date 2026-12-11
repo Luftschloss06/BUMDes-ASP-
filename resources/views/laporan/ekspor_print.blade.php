@@ -107,7 +107,7 @@
 
     @if($includeHash)
         <div class="footer-audit">
-            <strong>SI-BUMDes Kemendesa Auth</strong> • Sandi Verifikasi SHA-256: <code>{{ $auditHash }}</code>
+            <strong>SI-BUMDes Kemendesa Auth</strong> • Sandi Verifikasi: <code>{{ $auditHash }}</code>
             • Jumlah baris: {{ count($report['rows']) }} • Dicetak pada {{ $generatedAt }}
         </div>
     @endif

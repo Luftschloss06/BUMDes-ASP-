@@ -63,12 +63,12 @@
                     <span class="w-2 h-2 rounded-full bg-secondary animate-ping"></span>
                 </span>
                 <p class="font-body-md text-body-md text-on-surface-variant mt-0.5">
-                    Nilai pemasukan dan pengeluaran dihitung langsung dari transaksi pada periode terpilih. Transaksi dengan status <em>Dibatalkan (Void)</em> tetap diaudit dan direkam namun dikecualikan dari kalkulasi subtotal.
+                    Nilai pemasukan dan pengeluaran dihitung langsung dari transaksi pada periode terpilih. Transaksi dengan status <em>Dibatalkan</em> tetap diaudit dan direkam namun dikecualikan dari kalkulasi subtotal.
                 </p>
             </div>
             <div class="flex items-center gap-2 bg-surface-container-lowest px-3 py-1.5 rounded-lg shrink-0">
                 <span class="material-symbols-outlined text-secondary text-[18px]">lock</span>
-                <span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Read-Only Mode: Pengelola</span>
+                <span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Mode Hanya Baca: Pengelola</span>
             </div>
         </div>
     </div>
@@ -213,7 +213,7 @@
             <div class="md:col-span-3 flex flex-col gap-1.5">
                 <label class="font-label-md text-label-md text-on-surface font-semibold flex items-center gap-1.5" for="filter-coa">
                     <span class="material-symbols-outlined text-[16px] text-primary">account_tree</span>
-                    Kategori Akun (COA)
+                    Kategori Akun
                 </label>
                 <div class="relative">
                     <select name="coa" class="w-full h-11 pl-3.5 pr-10 bg-surface-container-lowest text-on-surface font-body-md text-body-md rounded-lg focus:outline-none focus:ring-2 focus:ring-primary shadow-xs appearance-none cursor-pointer" id="filter-coa">
@@ -272,7 +272,7 @@
                         <th class="py-3.5 px-4 whitespace-nowrap" scope="col">Tanggal &amp; Jam</th>
                         <th class="py-3.5 px-4 whitespace-nowrap" scope="col">No. Transaksi</th>
                         <th class="py-3.5 px-4 whitespace-nowrap" scope="col">Unit Usaha</th>
-                        <th class="py-3.5 px-4 whitespace-nowrap" scope="col">Kategori Akun (COA)</th>
+                        <th class="py-3.5 px-4 whitespace-nowrap" scope="col">Kategori Akun</th>
                         <th class="py-3.5 px-4 min-w-[260px]" scope="col">Keterangan / Uraian Rinci</th>
                         <th class="py-3.5 px-4 text-right whitespace-nowrap" scope="col">Pemasukan (Rp)</th>
                         <th class="py-3.5 px-4 text-right whitespace-nowrap" scope="col">Pengeluaran (Rp)</th>
@@ -413,7 +413,7 @@
                             Rp {{ number_format($subtotalPengeluaran, 0, ',', '.') }}
                         </td>
                         <td class="py-3 px-4 text-left font-caption text-caption text-on-surface-variant" colspan="2">
-                            *Entri Void dikecualikan dari subtotal
+                            *Entri yang dibatalkan dikecualikan dari subtotal
                         </td>
                     </tr>
 
@@ -453,7 +453,7 @@
         <!-- Pagination & Audit Trace Status -->
         <div class="px-space-md py-space-sm bg-surface-container-lowest flex flex-col sm:flex-row items-center justify-between gap-space-sm no-print">
             <div class="font-caption text-caption text-on-surface-variant">
-                Menampilkan <strong>{{ $totalRecordsDisplay ? (($currentPage - 1) * $perPage + 1) : 0 }} - {{ min($currentPage * $perPage, $totalRecordsDisplay) }}</strong> dari <strong>{{ $totalRecordsDisplay }}</strong> entri jurnal transaksi (Termasuk {{ $kpi['entri_void'] }} transaksi void audit)
+                Menampilkan <strong>{{ $totalRecordsDisplay ? (($currentPage - 1) * $perPage + 1) : 0 }} - {{ min($currentPage * $perPage, $totalRecordsDisplay) }}</strong> dari <strong>{{ $totalRecordsDisplay }}</strong> entri jurnal transaksi (Termasuk {{ $kpi['entri_void'] }} transaksi yang dibatalkan)
             </div>
             <div class="flex items-center gap-1.5">
                 <a href="{{ request()->fullUrlWithQuery(['page' => max(1, $currentPage - 1)]) }}" class="px-3 py-1.5 rounded-lg bg-surface-container text-on-surface-variant font-label-sm text-label-sm {{ $currentPage <= 1 ? 'opacity-50 pointer-events-none' : 'hover:bg-surface-container-high text-on-surface' }}">

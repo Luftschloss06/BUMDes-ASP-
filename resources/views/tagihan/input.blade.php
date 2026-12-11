@@ -149,7 +149,7 @@
                             <span class="font-metric-lg text-metric-lg text-on-surface" id="meterAwalVal">{{ $meterAwal }}</span>
                             <span class="font-caption text-caption text-on-surface-variant font-semibold">m³</span>
                         </div>
-                        <p class="font-caption text-caption text-outline mt-1 truncate">Data tersimpan di server</p>
+                        <p class="font-caption text-caption text-outline mt-1 truncate">Tersimpan otomatis</p>
                     </div>
 
                     <!-- Meter Akhir (Input Field) -->
@@ -440,7 +440,7 @@
                         <div class="min-w-0">
                             @if($hasPosted)
                                 <span class="font-body-semibold text-body-semibold text-on-surface block leading-tight">Tagihan Periode Ini Sudah Terbit</span>
-                                <p class="font-caption text-caption text-outline">Invoice {{ $existingInvoice }} sudah diposting dan tidak dapat diubah dari halaman ini (mencegah tagihan ganda).</p>
+                                <p class="font-caption text-caption text-outline">Invoice {{ $existingInvoice }} sudah diterbitkan dan tidak dapat diubah dari halaman ini (mencegah tagihan ganda).</p>
                             @else
                                 <span class="font-body-semibold text-body-semibold text-on-surface block leading-tight">Anti-Duplikasi Tagihan Lolos</span>
                                 <p class="font-caption text-caption text-outline">Belum ada nota terbit untuk pelanggan ini pada {{ $periode['nama'] }}.</p>
@@ -456,7 +456,7 @@
                     <!-- Terbitkan Tagihan Resmi (Primary CTA) -->
                     <button class="w-full h-12 px-space-lg bg-primary hover:bg-primary-container text-on-primary rounded-xl font-body-semibold text-body-semibold flex items-center justify-center gap-space-sm transition-all active:scale-[0.98] shadow-md group disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100" id="btnTerbitkan" type="button" {{ $hasPosted ? 'disabled' : '' }}>
                         <span class="material-symbols-outlined text-[20px] transition-transform group-hover:scale-110">{{ $hasPosted ? 'lock' : 'send_and_archive' }}</span>
-                        <span>{{ $hasPosted ? 'Tagihan Sudah Terbit (Posted)' : 'Terbitkan Tagihan Resmi (Posting)' }}</span>
+                        <span>{{ $hasPosted ? 'Tagihan Sudah Terbit' : 'Terbitkan Tagihan Resmi' }}</span>
                     </button>
 
                     <div class="grid grid-cols-2 gap-space-sm">

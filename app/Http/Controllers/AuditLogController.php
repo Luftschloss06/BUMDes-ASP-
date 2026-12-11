@@ -143,8 +143,8 @@ class AuditLogController extends Controller
             'total_checked' => $result['total_checked'],
             'broken_log_code' => $result['broken_log_code'],
             'message' => $result['valid']
-                ? "Verifikasi Berhasil: Seluruh {$result['total_checked']} entri audit log memiliki hash SHA-256 unik dan utuh!"
-                : "Peringatan Integritas: Ditemukan ketidaksesuaian hash pada entri {$result['broken_log_code']}.",
+                ? "Verifikasi Berhasil: Seluruh {$result['total_checked']} entri audit log utuh dan tidak ada yang diubah."
+                : "Peringatan: Ditemukan data audit yang tidak sesuai pada entri {$result['broken_log_code']}. Silakan hubungi administrator.",
         ]);
     }
 
@@ -154,7 +154,7 @@ class AuditLogController extends Controller
     public function exportCsv(Request $request): StreamedResponse
     {
         $logs = $this->buildFilteredQuery($request)->get();
-        $filename = 'Audit_Log_Immutable_BUMDes_' . now()->format('Ymd_His') . '.csv';
+        $filename = 'Audit_Log_BUMDes_' . now()->format('Ymd_His') . '.csv';
 
         return response()->streamDownload(function () use ($logs) {
             $out = fopen('php://output', 'w');
@@ -173,8 +173,8 @@ class AuditLogController extends Controller
                 'Unit Usaha',
                 'Ringkasan Mutasi',
                 'Catatan / Alasan',
-                'SHA-256 Hash',
-                'Merkle Tree Root',
+                'Kode Verifikasi',
+                'Kode Akar Verifikasi',
             ]);
 
             foreach ($logs as $log) {

@@ -11,7 +11,7 @@
                 <span class="material-symbols-outlined text-[22px]">group</span>
             </div>
             <span class="bg-surface-container-high text-on-surface-variant px-2 py-0.5 rounded-full font-caption text-caption font-semibold">
-                Tenant Lokal
+                BUMDes Lokal
             </span>
         </div>
         <div class="mt-4">
@@ -21,7 +21,7 @@
             <div class="font-label-md text-label-md text-on-surface-variant mt-0.5">Total Pengguna Terdaftar</div>
         </div>
         <div class="mt-3 pt-3 flex items-center justify-between text-on-surface-variant font-caption text-caption border-t border-surface-container">
-            <span>Kapasitas Tenancy</span>
+            <span>Kapasitas Akun</span>
             <span class="font-body-semibold text-primary">Maks {{ $stat['kapasitas'] }} Akun</span>
         </div>
     </div>

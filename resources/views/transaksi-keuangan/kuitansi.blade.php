@@ -62,7 +62,7 @@
         <div class="amount-box">
             <div>
                 <span class="label">Jumlah Nominal ({{ $transaksi->akunKeuangan->label_lengkap ?? '' }})</span>
-                <span style="font-size: 12px; color: #516449;">Status: {{ $transaksi->status === 'voided' ? 'DIBATALKAN (VOID)' : 'LUNAS / TERVALIDASI' }}</span>
+                <span style="font-size: 12px; color: #516449;">Status: {{ $transaksi->status === 'voided' ? 'DIBATALKAN' : 'LUNAS / TERVALIDASI' }}</span>
             </div>
             <div class="nominal">{{ $transaksi->nominal_rupiah }}</div>
         </div>

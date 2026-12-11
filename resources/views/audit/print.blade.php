@@ -88,10 +88,10 @@
     <div class="header">
         <div>
             <h1>BUMDes TIRTA MANDIRI SEJAHTERA</h1>
-            <p>{{ $singleLog ? 'Sertifikat Bukti Jejak Audit Digital (Immutable Audit Proof)' : 'Buku Besar Audit Log & Jejak Aktivitas Sistem (Immutable Ledger)' }}</p>
+            <p>{{ $singleLog ? 'Sertifikat Bukti Jejak Audit Digital' : 'Buku Besar Audit Log & Jejak Aktivitas Sistem' }}</p>
         </div>
         <div style="text-align: right;">
-            <strong>Tenant ID: TMS-5301-PROV</strong><br/>
+            <strong>ID Sistem: TMS-5301-PROV</strong><br/>
             <span>Dasar Hukum: UU Desa No. 6/2014 &amp; PP 11/2021</span>
         </div>
     </div>
@@ -104,8 +104,8 @@
             <strong>Klasifikasi Aktivitas:</strong> {{ $singleLog->action_label }} | <strong>Objek:</strong> <span class="mono">{{ $singleLog->object_ref }}</span> | <strong>Unit Usaha:</strong> {{ $singleLog->unit_name }}<br/><br/>
             <strong>Ringkasan Mutasi:</strong> {{ $singleLog->summary_plain }}<br/>
             <strong>Alasan &amp; Justifikasi:</strong> {{ $singleLog->reason_note }}<br/><br/>
-            <strong>SHA-256 Hash:</strong> <span class="mono">sha256:{{ $singleLog->sha256_hash }}</span><br/>
-            <strong>Merkle Tree Root:</strong> <span class="mono">{{ $singleLog->merkle_root }}</span> (Status: Immutable &amp; Non-Repudiable)
+            <strong>Kode Verifikasi:</strong> <span class="mono">{{ $singleLog->sha256_hash }}</span><br/>
+            <strong>Kode Akar Verifikasi:</strong> <span class="mono">{{ $singleLog->merkle_root }}</span> (Status: Terkunci &amp; Tidak Dapat Diubah)
         </div>
 
         <table>
@@ -134,7 +134,7 @@
         <div class="meta">
             <strong>Total Seluruh Siklus:</strong> {{ number_format($totalAll, 0, ',', '.') }} Entri &nbsp;|&nbsp;
             <strong>Entri Dicetak:</strong> {{ $logs->count() }} Entri &nbsp;|&nbsp;
-            <strong>Status Rantai Hash:</strong> 100% Valid (SHA-256 Chain Verified)
+            <strong>Status Keaslian Data:</strong> 100% Valid (Terverifikasi)
         </div>
 
         <table>
@@ -145,7 +145,7 @@
                     <th>Aktivitas</th>
                     <th>Objek &amp; Unit</th>
                     <th>Ringkasan Mutasi</th>
-                    <th>SHA-256 Hash</th>
+                    <th>Kode Verifikasi</th>
                 </tr>
             </thead>
             <tbody>

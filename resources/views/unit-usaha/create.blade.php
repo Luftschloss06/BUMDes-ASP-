@@ -161,7 +161,7 @@
                         <div class="flex items-start gap-2 pt-1">
                             <span class="material-symbols-outlined text-[16px] text-on-surface-variant shrink-0 mt-0.5">info</span>
                             <p class="font-caption text-caption text-on-surface-variant leading-relaxed">
-                                Nama unit usaha wajib diisi dan harus unik di BUMDes Tirta Mandiri Sejahtera. Duplikat nama pada tenant ini akan otomatis ditolak sistem secara real-time.
+                                Nama unit usaha wajib diisi dan harus unik di BUMDes Tirta Mandiri Sejahtera. Duplikat nama pada BUMDes ini akan otomatis ditolak sistem.
                             </p>
                         </div>
                     </div>
@@ -219,7 +219,7 @@
                                 <div class="flex flex-col">
                                     <div class="flex items-center gap-2">
                                         <span class="font-title-md text-title-md text-on-surface font-semibold">Aktif Operasional</span>
-                                        <span class="px-2 py-0.5 rounded-full font-label-sm text-label-sm bg-secondary-container text-on-secondary-container">Live</span>
+                                        <span class="px-2 py-0.5 rounded-full font-label-sm text-label-sm bg-secondary-container text-on-secondary-container">Aktif</span>
                                     </div>
                                     <span class="font-caption text-caption text-on-surface-variant mt-0.5">
                                         Siap transaksi kasir, input buku kas harian, dan terkoneksi mutasi bank
@@ -308,7 +308,7 @@
                 </div>
 
                 <p class="font-body-md text-body-md text-on-tertiary-fixed-variant leading-relaxed mb-5 relative z-10">
-                    Dirancang untuk unit usaha berbasis langganan (Air Bersih/HIPPAM/Sampah Bulanan). Sistem akan secara otomatis menginjeksi tabel pelanggan, parameter golongan tarif (R1, R2, Niaga), skema pencatatan angka meter, dan penerbitan nota jatuh tempo berulang.
+                    Dirancang untuk unit usaha berbasis langganan (Air Bersih/HIPPAM/Sampah Bulanan). Sistem akan otomatis menambahkan data pelanggan, golongan tarif (R1, R2, Niaga), pencatatan angka meter, dan penerbitan tagihan jatuh tempo berulang.
                 </p>
 
                 {{-- Dynamic Extended Configuration (Activated with Template) --}}
@@ -323,10 +323,10 @@
                                value="1"/>
                         <div class="flex flex-col">
                             <label class="font-title-md text-title-md text-on-surface cursor-pointer select-none font-semibold" for="pasang_struktur_meteran">
-                                Pasang struktur tabel meteran &amp; tarif kelompok air otomatis
+                                Pasang pencatatan meteran &amp; tarif kelompok air otomatis
                             </label>
                             <span class="font-caption text-caption text-on-surface-variant">
-                                Mengintegrasikan skema tarif progresif (0-10 m&sup3;, 11-20 m&sup3;, &gt;20 m&sup3;), denda keterlambatan tanggal 20, dan integrasi WhatsApp gateway tagihan.
+                                Mengintegrasikan skema tarif progresif (0-10 m&sup3;, 11-20 m&sup3;, &gt;20 m&sup3;), denda keterlambatan tanggal 20, dan pengingat tagihan WhatsApp.
                             </span>
                         </div>
                     </div>
@@ -361,7 +361,7 @@
                     </div>
                     <div>
                         <h3 class="font-title-md text-title-md text-on-surface font-semibold">Lembaga Terikat</h3>
-                        <span class="font-caption text-caption text-on-surface-variant">Multi-tenant context</span>
+                        <span class="font-caption text-caption text-on-surface-variant">Konteks BUMDes</span>
                     </div>
                 </div>
 
@@ -371,7 +371,7 @@
                         <span class="font-body-semibold text-body-semibold text-primary text-right">BUMDes Tirta Mandiri</span>
                     </div>
                     <div class="flex items-center justify-between pb-2">
-                        <span class="font-caption text-caption text-on-surface-variant">ID Tenant / Registrasi</span>
+                        <span class="font-caption text-caption text-on-surface-variant">ID BUMDes / Registrasi</span>
                         <span class="font-body-semibold text-body-semibold text-on-surface font-mono bg-surface-container-high px-2 py-0.5 rounded">#BD-2025-089</span>
                     </div>
                     <div class="flex items-center justify-between pb-2">
@@ -427,7 +427,7 @@
                     <li class="flex items-start gap-2.5" id="rule-unique">
                         <span class="material-symbols-outlined text-[18px] text-outline-variant shrink-0 mt-0.5" id="icon-rule-unique">radio_button_unchecked</span>
                         <div>
-                            <span class="font-body-semibold text-body-semibold text-on-surface block">Anti-Duplikasi Lokal Per-Tenant</span>
+                            <span class="font-body-semibold text-body-semibold text-on-surface block">Anti-Duplikasi per BUMDes</span>
                             <span class="text-on-surface-variant">Tidak boleh sama dengan unit eksisting dalam BUMDes ini.</span>
                         </div>
                     </li>

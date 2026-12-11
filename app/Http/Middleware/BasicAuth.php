@@ -26,7 +26,7 @@ class BasicAuth
         }
 
         if ($user === '' || $pass === '') {
-            return response('Konfigurasi Basic Auth belum lengkap.', 503);
+            return response('Layanan sedang tidak dapat diakses. Silakan hubungi administrator sistem.', 503);
         }
 
         $givenUser = (string) $request->getUser();

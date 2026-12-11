@@ -21,7 +21,7 @@
                     </span>
                     <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-caption text-caption">
                         <span class="material-symbols-outlined text-[14px]">visibility</span>
-                        Mode Verifikasi &amp; Read-Only
+                        Mode Verifikasi &amp; Hanya Baca
                     </span>
                 </div>
                 <h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight mt-1">

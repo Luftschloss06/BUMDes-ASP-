@@ -124,7 +124,7 @@ class DaftarTunggakanController extends Controller
                 'status' => 'success',
                 'message' => $count > 0
                     ? 'Antrean notifikasi pengingat tagihan WhatsApp untuk ' . $count
-                        . ' pelanggan menunggak telah dibuat melalui gateway BUMDes.'
+                        . ' pelanggan menunggak telah dibuat melalui layanan pesan BUMDes.'
                     : 'Tidak ada pelanggan menunggak untuk dikirimi notifikasi.',
             ]);
         }

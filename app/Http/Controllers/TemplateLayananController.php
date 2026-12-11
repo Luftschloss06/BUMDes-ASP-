@@ -93,14 +93,14 @@ class TemplateLayananController extends Controller
         if ($request->expectsJson()) {
             return response()->json([
                 'status' => 'success',
-                'message' => 'Konfigurasi template layanan tersimpan di server.',
+                'message' => 'Konfigurasi template layanan berhasil disimpan.',
                 'last_saved_at' => $lastSaved->format('d M Y, H:i') . ' WIB',
             ]);
         }
 
         return redirect()
             ->route('template-layanan', ['unit_id' => $validated['unit_id'], 'template' => $validated['selected_template']])
-            ->with('success', 'Konfigurasi template layanan tersimpan di server.');
+            ->with('success', 'Konfigurasi template layanan berhasil disimpan.');
     }
 
     public function tambahGolongan(Request $request): RedirectResponse

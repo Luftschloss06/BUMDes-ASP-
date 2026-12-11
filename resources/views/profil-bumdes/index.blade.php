@@ -52,7 +52,7 @@
         <div class="flex items-center gap-space-sm">
             <span class="material-symbols-outlined text-secondary text-[22px]">check_circle</span>
             <p class="font-body-semibold text-body-semibold">
-                {{ session('success', 'Perubahan data profil BUMDes berhasil disimpan ke basis data terverifikasi.') }}
+                {{ session('success', 'Perubahan data profil BUMDes berhasil disimpan.') }}
             </p>
         </div>
         <button class="p-1 rounded-lg hover:bg-secondary/10"
@@ -234,7 +234,7 @@
                         <div class="flex flex-col sm:flex-row items-center gap-4 p-4 rounded-lg bg-surface-container-low">
                             <div class="w-16 h-16 rounded-lg bg-surface-container-lowest flex items-center justify-center p-2 shadow-sm shrink-0 overflow-hidden">
                                 <span class="material-symbols-outlined text-[32px] text-outline" id="form-logo-placeholder">photo_library</span>
-                                <img alt="Preview Logo Baru" class="hidden w-12 h-12 object-contain" id="form-logo-thumb" src=""/>
+                                <img alt="Pratinjau Logo Baru" class="hidden w-12 h-12 object-contain" id="form-logo-thumb" src=""/>
                             </div>
                             <div class="flex-1 space-y-1 text-center sm:text-left">
                                 <input accept=".png,.svg,.jpg,.jpeg"
@@ -487,7 +487,7 @@
                         <div class="flex flex-col min-w-0">
                             <span class="font-label-sm text-label-sm text-on-surface-variant">Status Badan Hukum</span>
                             <span class="font-body-semibold text-body-semibold text-on-surface">{{ $profil->status_badan_hukum }}</span>
-                            <span class="font-caption text-caption text-secondary mt-0.5">Terdaftar resmi pada basis data Kemendesa PDTT</span>
+                            <span class="font-caption text-caption text-secondary mt-0.5">Terdaftar resmi pada data Kemendesa PDTT</span>
                         </div>
                     </div>
                     <div class="flex items-start gap-3 p-3 rounded-lg bg-surface-container-low">

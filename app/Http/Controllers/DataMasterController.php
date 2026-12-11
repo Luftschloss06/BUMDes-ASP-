@@ -186,7 +186,7 @@ class DataMasterController extends Controller
 
         return redirect()
             ->route('data-master.index', ['unit' => $unitKode, 'tab' => 'pelanggan'])
-            ->with('success', "Pelanggan {$namaPelanggan} ({$kodePelanggan}) berhasil didaftarkan dan disinkronkan!");
+            ->with('success', "Pelanggan {$namaPelanggan} ({$kodePelanggan}) berhasil didaftarkan dan tersimpan!");
     }
 
     /**

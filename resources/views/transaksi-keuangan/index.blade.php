@@ -53,7 +53,7 @@
                 <span class="font-caption text-caption text-outline">Buku Kas Besar Unit Terpadu</span>
             </div>
             <p class="font-body-md text-body-md text-on-surface-variant mt-1 max-w-3xl">
-                Kelola dan pantau seluruh arus kas masuk, pengeluaran operasional, dan mutasi antar unit usaha BUMDes Tirta Mandiri Sejahtera secara real-time.
+                Kelola dan pantau seluruh arus kas masuk, pengeluaran operasional, dan mutasi antar unit usaha BUMDes Tirta Mandiri Sejahtera secara langsung.
             </p>
         </div>
 
@@ -179,7 +179,7 @@
                     <span class="w-2 h-2 rounded-full bg-error"></span>
                     <span class="font-label-sm text-label-sm font-semibold text-error">{{ $summary['total_dibatalkan'] }} Dibatalkan</span>
                 </div>
-                <span class="font-caption text-caption text-outline">Audit Trail Aktif</span>
+                <span class="font-caption text-caption text-outline">Riwayat Audit Aktif</span>
             </div>
         </div>
     </div>
@@ -234,7 +234,7 @@
                 <select name="status" onchange="this.form.submit()" class="h-11 px-3 rounded-lg bg-surface-container-low text-on-surface font-label-md text-label-md focus:outline-none cursor-pointer">
                     <option value="">Semua Status</option>
                     <option value="success" {{ request('status') === 'success' ? 'selected' : '' }}>Selesai / Terverifikasi</option>
-                    <option value="voided" {{ request('status') === 'voided' ? 'selected' : '' }}>Dibatalkan (Voided)</option>
+                    <option value="voided" {{ request('status') === 'voided' ? 'selected' : '' }}>Dibatalkan</option>
                 </select>
 
                 <button type="submit" class="h-11 w-11 shrink-0 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface flex items-center justify-center transition-colors" title="Segarkan Data">
@@ -446,7 +446,7 @@
                                         </button>
                                         <button onclick='openVoidModal(@json($trx))'
                                                 class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-error-container hover:text-error transition-colors"
-                                                title="Batalkan Transaksi (Void)"
+                                                title="Batalkan Transaksi"
                                                 type="button">
                                             <span class="material-symbols-outlined text-[18px]">block</span>
                                         </button>
@@ -559,16 +559,16 @@
                             <span class="font-body-semibold text-body-semibold text-on-surface text-[13px]">Pengelola BUMDes (Bpk. Hartono)</span>
                         </div>
                         <p class="font-caption text-caption text-on-surface-variant leading-relaxed">
-                            Memiliki wewenang penuh untuk mencatat transaksi kas baru, memperbarui entri yang belum diverifikasi, dan melakukan koreksi (void). Setiap pembatalan wajib menyertakan berita acara/catatan audit.
+                            Memiliki wewenang penuh untuk mencatat transaksi kas baru, memperbarui entri yang belum diverifikasi, dan melakukan pembatalan. Setiap pembatalan wajib menyertakan berita acara/catatan audit.
                         </p>
                     </div>
                     <div class="p-3 rounded-lg bg-surface-container-lowest">
                         <div class="flex items-center gap-1.5 text-secondary mb-1">
                             <span class="material-symbols-outlined text-[17px]">visibility</span>
-                            <span class="font-body-semibold text-body-semibold text-on-surface text-[13px]">Direktur BUMDes (Mode Read-Only)</span>
+                            <span class="font-body-semibold text-body-semibold text-on-surface text-[13px]">Direktur BUMDes (Mode Hanya Baca)</span>
                         </div>
                         <p class="font-caption text-caption text-on-surface-variant leading-relaxed">
-                            Memiliki akses penelusuran tak terbatas, penyaringan menyeluruh, ekspor laporan berkala, serta rekapitulasi audit trail tanpa hak mengubah nominal data yang tersimpan.
+                            Memiliki akses penelusuran tak terbatas, penyaringan menyeluruh, ekspor laporan berkala, serta rekapitulasi riwayat audit tanpa hak mengubah nominal data yang tersimpan.
                         </p>
                     </div>
                 </div>
@@ -674,7 +674,7 @@
         const voidSection = document.getElementById('detail-void-info');
 
         if (trx.status === 'voided') {
-            statusBadge.textContent = 'Dibatalkan (Voided)';
+            statusBadge.textContent = 'Dibatalkan';
             statusBadge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full bg-error-container text-error font-label-sm font-semibold';
             voidSection.classList.remove('hidden');
             document.getElementById('detail-void-reason').textContent = trx.alasan_pembatalan || '-';

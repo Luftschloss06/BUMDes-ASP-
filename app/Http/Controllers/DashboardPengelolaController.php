@@ -331,7 +331,7 @@ class DashboardPengelolaController extends Controller
                 'petugas' => $trx->pencatat_nama ?: 'Sistem',
                 'petugas_inisial' => \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($trx->pencatat_nama ?: 'S', 0, 1)),
                 'petugas_badge' => $trx->jenis_arus === 'in' ? 'bg-primary/20 text-primary' : 'bg-secondary/20 text-secondary',
-                'status' => $trx->status === 'voided' ? 'Void' : 'Selesai',
+                'status' => $trx->status === 'voided' ? 'Dibatalkan' : 'Selesai',
             ];
         })->all();
     }

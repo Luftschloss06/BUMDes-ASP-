@@ -437,7 +437,7 @@
             </div>
             <h4 class="font-title-md text-title-md text-on-surface font-semibold">Sinkronisasi Pelunasan Kasir</h4>
             <p class="font-body-md text-body-md text-on-surface-variant">
-                Saat loket menerima pelunasan tunai/QRIS, data tunggakan seketika terhapus dari daftar ini. Status sambungan pelanggan terverifikasi kembali aktif secara real-time pada aplikasi petugas lapangan.
+                Saat loket menerima pelunasan tunai/QRIS, data tunggakan seketika terhapus dari daftar ini. Status sambungan pelanggan terverifikasi kembali aktif secara langsung pada aplikasi petugas lapangan.
             </p>
         </div>
 

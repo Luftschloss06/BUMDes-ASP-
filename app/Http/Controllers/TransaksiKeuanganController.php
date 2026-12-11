@@ -187,7 +187,7 @@ class TransaksiKeuanganController extends Controller
         if ($transaksi->status !== 'success') {
             return redirect()
                 ->route('transaksi-keuangan.index')
-                ->with('error', 'Transaksi yang telah dibatalkan (Voided) bersifat permanen dan tidak dapat diubah.');
+                ->with('error', 'Transaksi yang sudah dibatalkan bersifat permanen dan tidak dapat diubah.');
         }
 
         $validated = $request->validate([
@@ -239,7 +239,7 @@ class TransaksiKeuanganController extends Controller
 
         return redirect()
             ->route('transaksi-keuangan.index')
-            ->with('success', "Transaksi {$transaksi->nomor_transaksi} telah dibatalkan (Void) dan tercatat di Audit Log.");
+            ->with('success', "Transaksi {$transaksi->nomor_transaksi} telah dibatalkan dan tercatat di Audit Log.");
     }
 
     public function exportXls(): StreamedResponse

@@ -21,11 +21,11 @@
                 <h1 class="font-headline-lg text-headline-lg text-primary">Audit Log &amp; Jejak Aktivitas Sistem</h1>
                 <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-label-sm font-label-sm bg-secondary-container text-on-secondary-container">
                     <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
-                    Immutable Ledger
+                    Terkunci Permanen
                 </span>
             </div>
             <p class="font-body-md text-body-md text-on-surface-variant max-w-3xl">
-                Rekaman jejak digital (Audit Trail) seluruh aktivitas, perubahan data, dan otorisasi pengguna secara permanen dan tidak dapat dimanipulasi sesuai protokol transparansi BUMDes.
+                Rekaman jejak digital seluruh aktivitas, perubahan data, dan otorisasi pengguna secara permanen dan tidak dapat dimanipulasi sesuai protokol transparansi BUMDes.
             </p>
         </div>
 
@@ -56,7 +56,7 @@
 
             <button class="h-11 px-5 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-body-semibold text-body-semibold transition-all shadow-sm flex items-center gap-2 active:scale-95" id="verifyChainBtn" onclick="verifyLedgerIntegrity(this)" type="button">
                 <span class="material-symbols-outlined text-[18px]">verified_user</span>
-                <span>Validasi Rantai Hash</span>
+                <span>Periksa Keaslian Data</span>
             </button>
         </div>
     </div>
@@ -115,10 +115,10 @@
             <div class="absolute bottom-0 left-0 right-0 h-1 bg-tertiary-container"></div>
         </div>
 
-        <!-- Aktivitas Pembatalan (Void) -->
+        <!-- Aktivitas Pembatalan -->
         <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm relative overflow-hidden flex flex-col justify-between">
             <div class="flex items-center justify-between">
-                <span class="font-title-md text-title-md text-on-surface-variant">Pembatalan (Void)</span>
+                <span class="font-title-md text-title-md text-on-surface-variant">Pembatalan</span>
                 <span class="w-8 h-8 rounded-lg bg-error-container flex items-center justify-center text-error">
                     <span class="material-symbols-outlined text-[18px]">block</span>
                 </span>
@@ -148,8 +148,8 @@
                     Valid
                 </span>
             </div>
-            <div class="mt-2 text-caption font-caption text-outline truncate" title="Cryptographic SHA-256 Ledger passed">
-                SHA-256 Chain Verified
+            <div class="mt-2 text-caption font-caption text-outline truncate" title="Pemeriksaan keaslian data berhasil">
+                Data Terverifikasi
             </div>
             <div class="absolute bottom-0 left-0 right-0 h-1 bg-primary"></div>
         </div>
@@ -239,7 +239,7 @@
                     Koreksi Hari Ini
                 </a>
                 <a class="h-8 px-3 rounded-full transition-colors text-label-sm font-label-sm shrink-0 inline-flex items-center {{ $shortcutVoid ? 'bg-primary text-on-primary shadow-sm font-semibold' : 'bg-surface-container text-on-surface-variant hover:bg-error-container hover:text-on-error-container' }}" href="{{ route('audit-log.index', ['date_range' => 'all', 'action' => 'void']) }}" @if($shortcutVoid) aria-current="true" @endif>
-                    Semua Void
+                    Semua Pembatalan
                 </a>
                 <a class="h-8 px-3 rounded-full transition-colors text-label-sm font-label-sm shrink-0 inline-flex items-center {{ $shortcutPam ? 'bg-primary text-on-primary shadow-sm font-semibold' : 'bg-surface-container text-on-surface-variant hover:bg-secondary-container hover:text-on-secondary-fixed' }}" href="{{ route('audit-log.index', ['date_range' => 'all', 'unit' => 'pam']) }}" @if($shortcutPam) aria-current="true" @endif>
                     PAM Tirta
@@ -254,7 +254,7 @@
         <div class="px-space-lg py-space-md bg-surface-container-low flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
             <div class="flex items-center gap-space-sm">
                 <div class="w-2.5 h-2.5 rounded-full bg-secondary animate-pulse"></div>
-                <span class="font-title-md text-title-md text-on-surface">Buku Besar Audit Log (Immutable Chronology)</span>
+                <span class="font-title-md text-title-md text-on-surface">Buku Besar Audit Log (Urutan Permanen)</span>
                 <span class="text-caption font-caption text-outline" id="activeFilterCount">(Menampilkan {{ $logs->count() }} entri terbaru)</span>
             </div>
             <div class="flex items-center gap-space-md text-caption font-caption text-on-surface-variant">
@@ -530,7 +530,7 @@
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-2">
                             <span class="material-symbols-outlined text-primary text-[18px]">fingerprint</span>
-                            <span class="font-title-md text-title-md text-on-surface">Bukti Kriptografis Integritas (SHA-256)</span>
+                            <span class="font-title-md text-title-md text-on-surface">Bukti Keaslian Data</span>
                         </div>
                         <span class="font-label-sm text-label-sm bg-secondary-container text-on-secondary-container px-2 py-0.5 rounded-full font-body-semibold">
                             Terkunci Sistem
@@ -538,8 +538,8 @@
                     </div>
                     <div class="font-mono text-caption text-caption text-outline break-all bg-surface-container-low p-2 rounded-lg" id="modalHash"></div>
                     <div class="flex items-center justify-between text-caption font-caption text-on-surface-variant pt-1">
-                        <span>Merkle Tree Root: <span class="font-mono" id="modalMerkleRoot">#MTR-2024-Q4-019</span></span>
-                        <span class="text-secondary font-body-semibold">Status: Immutable &amp; Non-Repudiable</span>
+                        <span>Kode Verifikasi: <span class="font-mono" id="modalMerkleRoot">#MTR-2024-Q4-019</span></span>
+                        <span class="text-secondary font-body-semibold">Status: Terkunci &amp; Tidak Dapat Diubah</span>
                     </div>
                 </div>
             </div>
@@ -564,9 +564,9 @@
                 <span class="material-symbols-outlined text-[22px]">policy</span>
             </div>
             <div>
-                <h4 class="font-title-md text-title-md text-on-surface">Protokol Anti-Tamper &amp; Batasan Wewenang Akses</h4>
+                <h4 class="font-title-md text-title-md text-on-surface">Protokol Keamanan Data &amp; Batasan Wewenang Akses</h4>
                 <p class="font-body-md text-body-md text-on-surface-variant mt-0.5">
-                    Sistem mencatat otomatis setiap mutasi dan peristiwa tanpa intervensi manual. Seluruh entri bersifat <strong>kekal (immutable)</strong>; Pengelola maupun Admin Sistem tidak memiliki izin edit atau hapus. Penelusuran audit ini terbatas hanya bagi <strong>Pengelola BUMDes</strong> dan <strong>Direktur BUMDes</strong> demi transparansi internal dan kepatuhan akuntansi.
+                    Sistem mencatat otomatis setiap mutasi dan peristiwa tanpa intervensi manual. Seluruh entri bersifat <strong>kekal dan tidak dapat diubah</strong>; Pengelola maupun Admin Sistem tidak memiliki izin edit atau hapus. Penelusuran audit ini terbatas hanya bagi <strong>Pengelola BUMDes</strong> dan <strong>Direktur BUMDes</strong> demi transparansi internal dan kepatuhan akuntansi.
                 </p>
             </div>
         </div>
@@ -623,7 +623,7 @@
             }
             alert(data.message);
         } catch (err) {
-            alert('Gagal menghubungi layanan verifikasi rantai hash.');
+            alert('Gagal memeriksa keaslian data audit. Silakan coba lagi.');
         } finally {
             setTimeout(() => {
                 btn.innerHTML = originalText;
@@ -649,7 +649,7 @@
         document.getElementById('modalObject').textContent = payload.object_ref;
         document.getElementById('modalDiffCount').textContent = (payload.changed_count || 1) + ' Properti Diubah';
         document.getElementById('modalReason').textContent = payload.reason_note;
-        document.getElementById('modalHash').textContent = 'sha256:' + payload.sha256_hash;
+        document.getElementById('modalHash').textContent = payload.sha256_hash;
         document.getElementById('modalMerkleRoot').textContent = payload.merkle_root || '#MTR-2024-Q4-019';
         document.getElementById('modalPrintProofBtn').setAttribute('href', payload.proof_url || '#');
 

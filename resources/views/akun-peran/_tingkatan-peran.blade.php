@@ -47,11 +47,11 @@
                         <span class="material-symbols-outlined text-[18px]">policy</span>
                     </div>
                     <div class="font-body-semibold text-body-semibold text-on-surface">Pemerintah Desa</div>
-                    <p class="font-caption text-caption text-on-surface-variant">Kepala Desa dan Badan Permusyawaratan Desa (BPD) berhak melihat neraca, dividen PADes, dan audit trail.</p>
+                    <p class="font-caption text-caption text-on-surface-variant">Kepala Desa dan Badan Permusyawaratan Desa (BPD) berhak melihat neraca, dividen PADes, dan riwayat audit.</p>
                 </div>
                 <div class="text-[11px] font-caption text-tertiary-container font-semibold flex items-center gap-1">
                     <span class="material-symbols-outlined text-[14px]">visibility</span>
-                    Pengawasan &amp; Read-Only
+                    Pengawasan &amp; Hanya Baca
                 </div>
             </div>
         </div>
@@ -65,13 +65,13 @@
         <div class="space-y-3 relative z-10">
             <div class="flex items-center gap-2 text-on-primary-container">
                 <span class="material-symbols-outlined text-[20px]">encrypted</span>
-                <span class="font-caption text-caption uppercase tracking-wider font-semibold">Tenant Data Isolation</span>
+                <span class="font-caption text-caption uppercase tracking-wider font-semibold">Data BUMDes Terpisah</span>
             </div>
             <div class="font-headline-sm text-headline-sm text-surface font-semibold leading-snug">
                 Otoritas Berlaku Khusus Desa Tirta Mandiri
             </div>
             <p class="font-caption text-caption text-on-primary-container leading-relaxed">
-                Kredensial dan sesi login terisolasi oleh arsitektur Multi-Tenancy. Administrator tidak dapat memindahkan akun lintas BUMDes lain tanpa proses migrasi data resmi.
+                Kredensial dan sesi login setiap BUMDes terpisah. Administrator tidak dapat memindahkan akun ke BUMDes lain tanpa proses resmi.
             </p>
         </div>
 

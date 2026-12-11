@@ -398,7 +398,7 @@
                                         <span class="text-primary font-medium">[D] {{ $invoice['coa_debit'] }}: <strong>{{ $invoice['total_formatted'] }}</strong></span>
                                         <span class="text-secondary font-medium">[K] {{ $invoice['coa_credit'] }}: <strong>{{ $invoice['total_formatted'] }}</strong></span>
                                     </div>
-                                    <span class="text-on-surface-variant block mt-1">Nominal ledger tidak diubah saat pembayaran agar tidak terjadi pencatatan ganda dengan modul transaksi keuangan.</span>
+                                    <span class="text-on-surface-variant block mt-1">Nominal tagihan tidak diubah saat pembayaran agar tidak terjadi pencatatan ganda dengan modul transaksi keuangan.</span>
                                 </div>
                             </div>
 
@@ -459,7 +459,7 @@
                 </div>
                 <div class="flex justify-between">
                     <span class="text-on-surface-variant">Buku Kas &amp; Jurnal</span>
-                    <span class="text-primary font-medium">Terposting ke BKU PAM &amp; COA 1-101</span>
+                    <span class="text-primary font-medium">Tercatat ke BKU PAM &amp; Akun 1-101</span>
                 </div>
             </div>
 

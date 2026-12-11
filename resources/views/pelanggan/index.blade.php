@@ -311,13 +311,13 @@
                     <div class="flex items-start gap-2.5">
                         <span class="material-symbols-outlined text-secondary text-[18px] shrink-0 mt-0.5">archive</span>
                         <p>
-                            <strong class="text-on-surface font-semibold">Kebijakan Arsip Permanen (Non-Delete):</strong> Sambungan rumah yang diputus atau disegel tidak pernah dihapus dari basis data. Catatan meteran dan rekonsiliasi kas masa lalu tetap terikat pada audit trail desa.
+                            <strong class="text-on-surface font-semibold">Kebijakan Arsip Permanen:</strong> Sambungan rumah yang diputus atau disegel tidak pernah dihapus. Catatan meteran dan rekonsiliasi kas masa lalu tetap terikat pada riwayat audit desa.
                         </p>
                     </div>
                 </div>
             </div>
             <div class="pt-4 mt-4 bg-surface-container-low rounded-lg p-3 flex items-center justify-between">
-                <span class="font-caption text-caption text-on-surface-variant">Data pelanggan {{ $unit->nama_unit }} tersimpan di server</span>
+                <span class="font-caption text-caption text-on-surface-variant">Data pelanggan {{ $unit->nama_unit }} tersimpan aman</span>
                 <span class="font-label-sm text-label-sm font-semibold text-primary">SOP Perdes No. 04/2021</span>
             </div>
         </div>

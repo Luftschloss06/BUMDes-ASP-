@@ -76,7 +76,7 @@
                             <span class="font-headline-sm text-headline-sm text-on-surface font-bold">{{ $selectedTemplateName }}</span>
                             <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-semibold">
                                 <span class="w-2 h-2 rounded-full {{ $config['is_active'] ? 'bg-secondary animate-pulse' : 'bg-error' }}"></span>
-                                {{ $config['is_active'] ? 'Aktif Berjalan (Live)' : 'Template Nonaktif' }}
+                                {{ $config['is_active'] ? 'Aktif Berjalan' : 'Template Nonaktif' }}
                             </span>
                         </div>
                         <div class="flex flex-wrap items-center gap-x-4 gap-y-1 font-body-md text-body-md text-on-surface-variant">
@@ -245,7 +245,7 @@
                             <code id="invoiceFormatDisplay" class="px-2.5 py-1 rounded bg-surface-container-highest text-primary font-mono font-bold text-label-md">{{ $config['invoice_format'] }}</code>
                             <input type="text" name="invoice_format" id="invoiceFormatInput" value="{{ $config['invoice_format'] }}" class="hidden px-2.5 py-1 rounded bg-surface-container-lowest text-primary font-mono font-bold text-label-md ring-1 ring-primary focus:outline-none"/>
                         </div>
-                        <p class="font-caption text-caption text-on-surface-variant">Contoh hasil generate: <strong>{{ $config['invoice_format'] }}</strong> (Otomatis tercetak di struk thermal loket &amp; invoice PDF WhatsApp).</p>
+                        <p class="font-caption text-caption text-on-surface-variant">Contoh hasil cetak: <strong>{{ $config['invoice_format'] }}</strong> (Otomatis tercetak di struk thermal loket &amp; invoice PDF WhatsApp).</p>
                     </div>
                     <button onclick="toggleFormulaEdit()" class="px-4 py-2 rounded-lg bg-surface-container-lowest text-on-surface hover:bg-surface-container font-label-md text-label-md font-semibold transition-colors shrink-0 shadow-sm flex items-center gap-1.5" type="button">
                         <span class="material-symbols-outlined text-[16px]">code</span>
@@ -386,7 +386,7 @@
                     Integritas Alur Data &amp; Jurnal Finansial Otomatis
                 </h3>
                 <p class="font-caption text-caption text-on-surface-variant">
-                    Template berlangganan terhubung otomatis ke siklus akuntansi standar BUMDes tanpa butuh entri ganda (double-entry manual).
+                    Template berlangganan terhubung otomatis ke siklus akuntansi standar BUMDes tanpa perlu pencatatan ganda manual.
                 </p>
             </div>
             <span class="px-3 py-1 bg-surface-container text-on-surface font-label-sm text-label-sm font-semibold rounded-lg self-start">
@@ -500,7 +500,7 @@
         <span class="material-symbols-outlined text-secondary-fixed text-[24px]">task_alt</span>
         <div>
             <div class="font-body-semibold text-body-semibold">Konfigurasi Berhasil Diperbarui!</div>
-            <div id="toastMessage" class="font-caption text-caption text-primary-fixed-dim">{{ session('success', 'Konfigurasi template layanan telah disinkronkan ke server.') }}</div>
+            <div id="toastMessage" class="font-caption text-caption text-primary-fixed-dim">{{ session('success', 'Konfigurasi template layanan berhasil disimpan.') }}</div>
         </div>
     </div>
 </div>

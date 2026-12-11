@@ -3,7 +3,7 @@
         <div class="px-6 py-4 bg-primary-container text-on-primary flex items-center justify-between">
             <div class="flex items-center gap-2">
                 <span class="material-symbols-outlined text-[20px]">receipt_long</span>
-                <h3 class="font-title-md text-title-md">Detail &amp; Audit Trail Transaksi</h3>
+                <h3 class="font-title-md text-title-md">Detail &amp; Riwayat Audit Transaksi</h3>
             </div>
             <button onclick="closeModal('modal-detail')" class="text-on-primary-container hover:text-on-primary" type="button">
                 <span class="material-symbols-outlined text-[20px]">close</span>
@@ -45,7 +45,7 @@
             </div>
 
             <div id="detail-void-info" class="hidden p-3 rounded-lg bg-error-container/60 text-on-error-container">
-                <span class="font-label-sm font-semibold block">Catatan Pembatalan (Void Audit):</span>
+                <span class="font-label-sm font-semibold block">Catatan Pembatalan:</span>
                 <p id="detail-void-reason" class="font-caption mt-0.5"></p>
             </div>
 

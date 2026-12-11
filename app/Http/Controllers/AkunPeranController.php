@@ -47,7 +47,7 @@ class AkunPeranController extends Controller
     public function store(Request $request)
     {
         if (Pengguna::count() >= self::KAPASITAS_TENANCY) {
-            return back()->withErrors(['kapasitas' => 'Kapasitas tenancy sudah penuh (maks. ' . self::KAPASITAS_TENANCY . ' akun).']);
+            return back()->withErrors(['kapasitas' => 'Jumlah akun pengguna sudah mencapai batas maksimum (' . self::KAPASITAS_TENANCY . ' akun).']);
         }
 
         // Bersihkan awalan '@' jika pengguna mengetikkannya.

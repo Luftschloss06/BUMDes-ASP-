@@ -38,11 +38,11 @@
             <div class="flex items-center gap-3 flex-wrap">
                 <h1 class="font-headline-lg text-headline-lg text-primary tracking-tight">Monitoring Jurnal Otomatis</h1>
                 <span class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">
-                    Audit Read-Only
+                    Hanya Baca
                 </span>
             </div>
             <p class="font-body-md text-body-md text-on-surface-variant max-w-3xl mt-1">
-                Rekapitulasi pencatatan pembukuan berpasangan (<em class="not-italic font-body-semibold text-on-surface">Double-Entry Ledger</em>) yang dibentuk otomatis oleh sistem. Menjamin integritas keseimbangan mutasi debit dan kredit secara <span class="text-primary font-body-semibold">real-time</span> sesuai standar akuntansi BUMDes.
+                Rekapitulasi pencatatan pembukuan berpasangan yang dibentuk otomatis oleh sistem. Menjamin keseimbangan mutasi debit dan kredit secara langsung sesuai standar akuntansi BUMDes.
             </p>
         </div>
 
@@ -157,7 +157,7 @@
         <!-- Keseimbangan Ledger (Status Utama) -->
         <div class="bg-primary text-on-primary rounded-xl p-5 shadow-sm flex flex-col justify-between relative overflow-hidden">
             <div class="flex items-center justify-between">
-                <span class="font-title-md text-title-md text-on-primary-container">Keseimbangan Ledger</span>
+                <span class="font-title-md text-title-md text-on-primary-container">Keseimbangan Pembukuan</span>
                 <div class="w-8 h-8 rounded-lg bg-on-primary-fixed-variant/50 flex items-center justify-center text-secondary-container">
                     <span class="material-symbols-outlined text-[18px]">balance</span>
                 </div>
@@ -247,7 +247,7 @@
                 </a>
                 <a class="h-8 px-3 rounded-md font-label-sm text-label-sm transition-all flex items-center gap-1.5 {{ $activeStatus === 'REVERSED' ? 'bg-primary text-on-primary shadow-sm' : 'bg-surface-container hover:bg-surface-container-high text-on-surface-variant' }}" href="{{ route('jurnal-otomatis.index', array_filter(['period' => $activePeriod, 'unit' => $activeUnit, 'status' => 'REVERSED', 'search' => $searchQuery ?: null])) }}">
                     <span class="w-1.5 h-1.5 rounded-full {{ $activeStatus === 'REVERSED' ? 'bg-tertiary-fixed' : 'bg-tertiary' }}"></span>
-                    Dibalikkan / Void ({{ $reversedCount }})
+                    Dibalikkan / Dibatalkan ({{ $reversedCount }})
                 </a>
 
                 <div class="h-5 w-px bg-surface-container-highest mx-1 hidden sm:block"></div>
@@ -272,7 +272,7 @@
             @endif
 
             <div>
-                <label class="block font-caption text-caption text-on-surface-variant mb-1">Kode Akun COA</label>
+                <label class="block font-caption text-caption text-on-surface-variant mb-1">Kode Akun</label>
                 <input class="w-full h-9 px-3 rounded-lg bg-surface font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none" name="account_code" placeholder="Contoh: 1-101, 4-101" type="text" value="{{ $accountCodeFilter }}"/>
             </div>
             <div>
@@ -373,7 +373,7 @@
                                 @if ($isReversed)
                                     <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm">
                                         <span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
-                                        Dibalikkan / Void
+                                        Dibalikkan / Dibatalkan
                                     </span>
                                 @else
                                     <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm">
@@ -400,10 +400,10 @@
                                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 mb-3 bg-surface-container/50 px-3 py-2 rounded-lg">
                                         <div class="flex items-center gap-2">
                                             <span class="material-symbols-outlined text-primary text-[20px]">account_tree</span>
-                                            <span class="font-title-md text-title-md text-primary">Detail Entri Pembukuan Berpasangan (Double-Entry Ledger)</span>
+                                            <span class="font-title-md text-title-md text-primary">Detail Entri Pembukuan Berpasangan</span>
                                         </div>
                                         <div class="flex items-center gap-3 flex-wrap">
-                                            <span class="font-label-sm text-label-sm text-on-surface-variant">Posting Engine: <strong class="text-on-surface">{{ $jurnal->posting_engine }}</strong></span>
+                                            <span class="font-label-sm text-label-sm text-on-surface-variant">Dicatat oleh: <strong class="text-on-surface">{{ $jurnal->posting_engine }}</strong></span>
                                             <span class="px-2 py-0.5 rounded bg-secondary-container text-on-secondary-container font-label-sm text-label-sm">
                                                 Selisih: Rp {{ number_format($jurnal->difference_amount, 0, ',', '.') }} ({{ $jurnal->is_balanced ? 'Valid' : 'Tidak Seimbang' }})
                                             </span>
@@ -415,7 +415,7 @@
                                         <table class="w-full text-left">
                                             <thead>
                                                 <tr class="font-label-md text-label-md text-on-surface-variant bg-surface">
-                                                    <th class="py-2 px-3 rounded-l-md">Kode Akun (COA)</th>
+                                                    <th class="py-2 px-3 rounded-l-md">Kode Akun</th>
                                                     <th class="py-2 px-3">Nama Akun Standar SAK-ETAP</th>
                                                     <th class="py-2 px-3">Klasifikasi</th>
                                                     <th class="py-2 px-3 text-right">Debit (Rp)</th>
@@ -465,14 +465,14 @@
                                         <div class="flex items-center gap-2">
                                             <span class="material-symbols-outlined text-[16px] text-outline">info</span>
                                             <span>
-                                                {{ $jurnal->audit_note ?? "Diposting otomatis oleh sistem pada saat transaksi {$jurnal->source_transaction_number} disimpan dan divalidasi kasir loket." }}
+                                                {{ $jurnal->audit_note ?? "Dicatat otomatis oleh sistem pada saat transaksi {$jurnal->source_transaction_number} disimpan dan divalidasi kasir loket." }}
                                             </span>
                                         </div>
                                         <div class="flex items-center gap-4">
-                                            <span>Audit Hash: <code class="text-on-surface font-mono">{{ $jurnal->short_audit_hash }}</code></span>
+                                            <span>Kode Audit: <code class="text-on-surface font-mono">{{ $jurnal->short_audit_hash }}</code></span>
                                             <span class="text-secondary font-label-sm text-label-sm flex items-center gap-1 font-semibold">
                                                 <span class="material-symbols-outlined text-[14px]">lock</span>
-                                                Imutabel (Terkunci)
+                                                Terkunci (Tidak Dapat Diubah)
                                             </span>
                                         </div>
                                     </div>
