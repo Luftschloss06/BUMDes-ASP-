@@ -31,7 +31,8 @@
                 <div class="flex flex-col text-left pr-2">
                     <span class="font-caption text-[11px] text-outline uppercase tracking-wider leading-none">Unit Usaha Terpilih</span>
                     <select class="bg-transparent font-title-md text-title-md text-on-surface font-semibold focus:outline-none cursor-pointer pr-4 appearance-none py-0.5"
-                            id="unitUsahaSelect">
+                            id="unitUsahaSelect"
+                            data-filter-select>
                         @foreach ($units as $unitKey => $unitName)
                             <option value="{{ $unitKey }}" {{ $selectedUnit === $unitKey ? 'selected' : '' }}>
                                 {{ $unitName }}
@@ -193,13 +194,15 @@
                     </div>
                     <div class="flex items-center gap-space-xs w-full sm:w-auto">
                         <select class="h-11 px-3 bg-surface-container-lowest rounded-lg font-body-md text-body-md text-on-surface focus:outline-none shadow-sm cursor-pointer w-full sm:w-auto"
-                                id="statusFilter">
+                                id="statusFilter"
+                                data-filter-select>
                             <option value="all">Semua Status</option>
                             <option value="aktif">Status: Aktif</option>
                             <option value="nonaktif">Status: Nonaktif</option>
                         </select>
                         <select class="h-11 px-3 bg-surface-container-lowest rounded-lg font-body-md text-body-md text-on-surface focus:outline-none shadow-sm cursor-pointer w-full sm:w-auto"
-                                id="kategoriFilter">
+                                id="kategoriFilter"
+                                data-filter-select>
                             <option value="all">Semua Golongan</option>
                             <option value="rt">Rumah Tangga (RT-1 / RT-2)</option>
                             <option value="niaga">Niaga &amp; Warung</option>

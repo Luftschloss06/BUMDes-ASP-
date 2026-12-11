@@ -253,7 +253,7 @@
                 <div class="h-5 w-px bg-surface-container-highest mx-1 hidden sm:block"></div>
 
                 <!-- Quick Filter Tag -->
-                <button class="h-8 px-2.5 rounded-md {{ $hasAdvancedFilters ? 'bg-secondary-container text-on-secondary-container font-semibold' : 'bg-surface-container text-on-surface-variant hover:text-primary' }} font-label-sm text-label-sm flex items-center gap-1 transition-colors" onclick="document.getElementById('advancedFilterPanel').classList.toggle('hidden')" type="button">
+                <button class="h-8 px-2.5 rounded-md {{ $hasAdvancedFilters ? 'bg-secondary-container text-on-secondary-container font-semibold' : 'bg-surface-container text-on-surface-variant hover:text-primary' }} font-label-sm text-label-sm flex items-center gap-1 transition-colors" onclick="toggleAdvancedFilter(this)" type="button">
                     <span class="material-symbols-outlined text-[16px]">tune</span>
                     Filter Lanjutan
                 </button>
@@ -596,6 +596,24 @@
 
 @push('scripts')
 <script>
+    // Tombol Filter Lanjutan: buka/tutup panel + tandai state aktif.
+    const HAS_ADVANCED_FILTERS = @json($hasAdvancedFilters);
+    window.toggleAdvancedFilter = function (button) {
+        const panel = document.getElementById('advancedFilterPanel');
+        if (!panel) return;
+        const isOpen = panel.classList.toggle('hidden') === false;
+
+        button.classList.remove('bg-primary', 'text-on-primary', 'bg-secondary-container', 'text-on-secondary-container', 'bg-surface-container', 'text-on-surface-variant');
+        if (isOpen) {
+            button.classList.add('bg-primary', 'text-on-primary');
+        } else if (HAS_ADVANCED_FILTERS) {
+            button.classList.add('bg-secondary-container', 'text-on-secondary-container');
+        } else {
+            button.classList.add('bg-surface-container', 'text-on-surface-variant');
+        }
+        button.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    };
+
     function toggleJournalDetail(detailRowId, iconId, triggerEl) {
         const detailRow = document.getElementById(detailRowId);
         const iconEl = document.getElementById(iconId);

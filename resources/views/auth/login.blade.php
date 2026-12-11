@@ -32,7 +32,7 @@
       @if (session('status'))
         <div class="notice" role="alert">{{ session('status') }}</div>
       @endif
-      <div class="eyebrow"><strong>Autentikasi Akun</strong><span>T.A. {{ date('Y') }} Semester I</span></div>
+      <div class="eyebrow"><strong>Autentikasi Akun</strong></div>
       <h1>Selamat Datang</h1>
       <p class="lead">Pilih tingkatan wewenang dan masukkan kredensial untuk sinkronisasi konsensus desa.</p>
 

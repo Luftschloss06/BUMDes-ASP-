@@ -1,4 +1,25 @@
 document.addEventListener('DOMContentLoaded', () => {
+    // Tandai select filter yang sedang aktif agar berubah warna.
+    // Select dianggap filter bila berada di form GET atau ditandai data-filter-select.
+    const isFilterSelect = (el) => {
+        if (!el.matches('select')) return false;
+        if (el.hasAttribute('data-filter-select')) return true;
+        // Hanya form GET eksplisit; form tanpa method bisa berupa form JS (mis. pembayaran).
+        return (el.closest('form')?.getAttribute('method') || '').toLowerCase() === 'get';
+    };
+
+    const syncFilterSelectState = (el) => {
+        if (!isFilterSelect(el)) return;
+        const value = (el.value || '').trim().toLowerCase();
+        const isActive = value !== '' && value !== 'all' && !value.startsWith('semua');
+        el.classList.toggle('is-filter-active', isActive);
+    };
+
+    document.querySelectorAll('select').forEach(syncFilterSelectState);
+    document.addEventListener('change', (event) => {
+        if (event.target.matches('select')) syncFilterSelectState(event.target);
+    });
+
     // Filter peran & status otomatis submit saat diubah
     document.querySelectorAll('[data-autosubmit]').forEach((el) => {
         el.addEventListener('change', () => el.form?.submit());

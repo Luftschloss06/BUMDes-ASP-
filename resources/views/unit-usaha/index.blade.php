@@ -129,6 +129,7 @@
             <div class="relative flex-1 md:flex-none">
                 <select class="w-full md:w-44 h-11 px-3 bg-surface-container-low font-body-md text-body-md text-on-surface rounded-lg appearance-none cursor-pointer pr-9 focus:outline-none focus:bg-surface-container-lowest transition-all"
                         id="categoryFilter"
+                        data-filter-select
                         onchange="filterTable()">
                     <option value="all">Semua Kategori Usaha</option>
                     <option value="Air Bersih">Air Bersih</option>
@@ -144,6 +145,7 @@
             <div class="relative flex-1 md:flex-none">
                 <select class="w-full md:w-40 h-11 px-3 bg-surface-container-low font-body-md text-body-md text-on-surface rounded-lg appearance-none cursor-pointer pr-9 focus:outline-none focus:bg-surface-container-lowest transition-all"
                         id="statusFilter"
+                        data-filter-select
                         onchange="filterTable()">
                     <option value="all">Semua Status</option>
                     <option value="aktif">Aktif</option>

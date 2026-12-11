@@ -49,7 +49,7 @@
                 </div>
             </div>
 
-            <button class="h-11 px-4 rounded-lg bg-surface-container-high text-primary hover:bg-surface-dim transition-colors font-body-semibold text-body-semibold flex items-center gap-2 shadow-sm" id="toggleFilterBtn" onclick="document.getElementById('filterPanel').classList.toggle('hidden')" type="button">
+            <button class="h-11 px-4 rounded-lg bg-surface-container-high text-primary hover:bg-surface-dim transition-colors font-body-semibold text-body-semibold flex items-center gap-2 shadow-sm" id="toggleFilterBtn" onclick="toggleAuditFilterPanel(this)" type="button">
                 <span class="material-symbols-outlined text-[18px]">tune</span>
                 <span>Filter Lanjutan</span>
             </button>
@@ -230,13 +230,18 @@
             </div>
             <div class="flex items-center gap-2 w-full lg:w-auto overflow-x-auto shrink-0 py-1">
                 <span class="font-caption text-caption text-on-surface-variant shrink-0">Pintasan:</span>
-                <a class="h-8 px-3 rounded-full bg-surface-container text-on-surface-variant hover:bg-tertiary-container hover:text-on-tertiary-fixed transition-colors text-label-sm font-label-sm shrink-0 inline-flex items-center" href="{{ route('audit-log.index', ['date_range' => 'today', 'action' => 'update']) }}">
+                @php
+                    $shortcutKoreksi = ($activeFilters['date_range'] ?? '') === 'today' && ($activeFilters['action'] ?? '') === 'update';
+                    $shortcutVoid = ($activeFilters['date_range'] ?? '') === 'all' && ($activeFilters['action'] ?? '') === 'void';
+                    $shortcutPam = ($activeFilters['unit'] ?? '') === 'pam';
+                @endphp
+                <a class="h-8 px-3 rounded-full transition-colors text-label-sm font-label-sm shrink-0 inline-flex items-center {{ $shortcutKoreksi ? 'bg-primary text-on-primary shadow-sm font-semibold' : 'bg-surface-container text-on-surface-variant hover:bg-tertiary-container hover:text-on-tertiary-fixed' }}" href="{{ route('audit-log.index', ['date_range' => 'today', 'action' => 'update']) }}" @if($shortcutKoreksi) aria-current="true" @endif>
                     Koreksi Hari Ini
                 </a>
-                <a class="h-8 px-3 rounded-full bg-surface-container text-on-surface-variant hover:bg-error-container hover:text-on-error-container transition-colors text-label-sm font-label-sm shrink-0 inline-flex items-center" href="{{ route('audit-log.index', ['date_range' => 'all', 'action' => 'void']) }}">
+                <a class="h-8 px-3 rounded-full transition-colors text-label-sm font-label-sm shrink-0 inline-flex items-center {{ $shortcutVoid ? 'bg-primary text-on-primary shadow-sm font-semibold' : 'bg-surface-container text-on-surface-variant hover:bg-error-container hover:text-on-error-container' }}" href="{{ route('audit-log.index', ['date_range' => 'all', 'action' => 'void']) }}" @if($shortcutVoid) aria-current="true" @endif>
                     Semua Void
                 </a>
-                <a class="h-8 px-3 rounded-full bg-surface-container text-on-surface-variant hover:bg-secondary-container hover:text-on-secondary-fixed transition-colors text-label-sm font-label-sm shrink-0 inline-flex items-center" href="{{ route('audit-log.index', ['date_range' => 'all', 'unit' => 'pam']) }}">
+                <a class="h-8 px-3 rounded-full transition-colors text-label-sm font-label-sm shrink-0 inline-flex items-center {{ $shortcutPam ? 'bg-primary text-on-primary shadow-sm font-semibold' : 'bg-surface-container text-on-surface-variant hover:bg-secondary-container hover:text-on-secondary-fixed' }}" href="{{ route('audit-log.index', ['date_range' => 'all', 'unit' => 'pam']) }}" @if($shortcutPam) aria-current="true" @endif>
                     PAM Tirta
                 </a>
             </div>
@@ -696,6 +701,31 @@
                     filterForm.submit();
                 }, 450);
             });
+        }
+    })();
+
+    // Tombol Filter Lanjutan: buka/tutup panel + tandai state aktif
+    function setAuditFilterButtonState(button, isOpen) {
+        button.classList.toggle('bg-primary', isOpen);
+        button.classList.toggle('text-on-primary', isOpen);
+        button.classList.toggle('bg-surface-container-high', !isOpen);
+        button.classList.toggle('text-primary', !isOpen);
+        button.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    }
+
+    function toggleAuditFilterPanel(button) {
+        const panel = document.getElementById('filterPanel');
+        if (!panel) return;
+        const isOpen = panel.classList.toggle('hidden') === false;
+        setAuditFilterButtonState(button, isOpen);
+    }
+
+    // Panel filter tampil terbuka saat halaman dimuat; samakan warna tombolnya.
+    (function () {
+        const button = document.getElementById('toggleFilterBtn');
+        const panel = document.getElementById('filterPanel');
+        if (button && panel) {
+            setAuditFilterButtonState(button, !panel.classList.contains('hidden'));
         }
     })();
 

@@ -101,7 +101,7 @@
                     <!-- Unit Usaha Dropdown -->
                     <div class="flex flex-col space-y-space-xs">
                         <label class="font-label-md text-label-md text-on-surface font-semibold" for="selectUnitUsaha">Cakupan Unit Usaha</label>
-                        <select class="h-[46px] px-space-md bg-surface-container-lowest rounded-lg font-body-md text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary" id="selectUnitUsaha" onchange="refreshPreview()">
+                        <select class="h-[46px] px-space-md bg-surface-container-lowest rounded-lg font-body-md text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary" id="selectUnitUsaha" data-filter-select onchange="refreshPreview()">
                             @foreach($unitOptions as $value => $label)
                                 <option value="{{ $value }}" {{ (string) $value === (string) $selectedUnit ? 'selected' : '' }}>{{ $label }}</option>
                             @endforeach
@@ -111,7 +111,7 @@
                     <!-- Periode Laporan -->
                     <div class="flex flex-col space-y-space-xs">
                         <label class="font-label-md text-label-md text-on-surface font-semibold" for="selectPeriode">Periode Laporan</label>
-                        <select class="h-[46px] px-space-md bg-surface-container-lowest rounded-lg font-body-md text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary" id="selectPeriode" onchange="refreshPreview()">
+                        <select class="h-[46px] px-space-md bg-surface-container-lowest rounded-lg font-body-md text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary" id="selectPeriode" data-filter-select onchange="refreshPreview()">
                             @foreach($periodeOptions as $value => $label)
                                 <option value="{{ $value }}" {{ (string) $value === (string) $selectedPeriod ? 'selected' : '' }}>{{ $label }}</option>
                             @endforeach
