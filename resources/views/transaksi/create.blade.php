@@ -50,12 +50,25 @@
         </div>
     </div>
 
-    @if ($errors->any())
-        <div class="mb-space-lg p-space-md rounded-xl bg-error-container text-on-error-container flex items-start gap-space-sm shadow-sm">
+    @if (session('success'))
+        <div class="mb-space-lg p-space-md rounded-xl bg-secondary-container text-on-secondary-fixed flex items-start gap-space-sm shadow-sm">
+            <span class="material-symbols-outlined text-primary text-[20px] mt-0.5 shrink-0">check_circle</span>
+            <div class="flex flex-col">
+                <span class="font-body-semibold text-body-semibold">Transaksi tersimpan</span>
+                <span class="font-caption text-caption mt-1">{{ session('success') }}</span>
+            </div>
+        </div>
+    @endif
+
+    @if (session('error') || $errors->any())
+        <div class="mb-space-lg p-space-md rounded-xl bg-error-container text-on-error-container flex items-start gap-space-sm shadow-sm" id="formAlert">
             <span class="material-symbols-outlined text-[20px] mt-0.5 shrink-0">error</span>
             <div class="flex flex-col">
-                <span class="font-body-semibold text-body-semibold">Terdapat kesalahan pengisian formulir:</span>
+                <span class="font-body-semibold text-body-semibold">Transaksi belum tersimpan</span>
                 <ul class="list-disc list-inside font-caption text-caption mt-1 space-y-0.5">
+                    @if (session('error'))
+                        <li>{{ session('error') }}</li>
+                    @endif
                     @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
                     @endforeach
@@ -789,6 +802,13 @@
         updateDate(document.getElementById('txDate').value);
         formatAndSyncAmount(document.getElementById('txAmount'));
         refreshMasterDataOptions(true);
+
+        // Pastikan pesan gagal/berhasil simpan selalu terlihat, termasuk saat
+        // browser memulihkan posisi gulir setelah kembali ke formulir.
+        const formAlert = document.getElementById('formAlert');
+        if (formAlert) {
+            formAlert.scrollIntoView({ block: 'center' });
+        }
 
         @if (session('toast_title'))
             showNotification(@json(session('toast_title')), @json(session('toast_desc')));

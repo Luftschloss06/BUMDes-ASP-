@@ -12,6 +12,7 @@ use App\Support\Tenant;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Throwable;
@@ -153,7 +154,7 @@ class FormTransaksiController extends Controller
         $request->file('attachment')?->store('bukti-transaksi/' . $date->format('Y/m'), 'public');
 
         try {
-            $service->catat([
+            $transaksiId = $service->catat([
                 'tanggal' => $date->toDateString(),
                 'unit_usaha_id' => (int) $unit->id,
                 'akun_id' => (int) $account->id,
@@ -169,6 +170,14 @@ class FormTransaksiController extends Controller
                 ->with('error', $service->pesanError($e));
         }
 
-        return redirect()->route('transaksi-keuangan.index')->with('success', 'Transaksi berhasil dicatat.');
+        $nomorTransaksi = DB::table('transaksi')
+            ->where('transaksi_id', $transaksiId)
+            ->value('nomor_transaksi');
+
+        $pesan = $nomorTransaksi
+            ? "Transaksi {$nomorTransaksi} berhasil disimpan dan sudah masuk ke daftar transaksi."
+            : 'Transaksi berhasil disimpan dan sudah masuk ke daftar transaksi.';
+
+        return redirect()->route('transaksi-keuangan.index')->with('success', $pesan);
     }
 }

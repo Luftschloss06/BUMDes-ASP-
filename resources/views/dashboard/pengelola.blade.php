@@ -68,7 +68,7 @@
             <!-- Secondary Quick Actions -->
             <a href="{{ route('transaksi-keuangan.index') }}" class="inline-flex items-center gap-1.5 px-3.5 h-11 rounded-lg bg-surface-container-lowest hover:bg-surface-container-high text-on-surface font-body-semibold text-body-semibold shadow-sm transition-colors">
                 <span class="material-symbols-outlined text-[18px] text-secondary">receipt_long</span>
-                <span>Daftar Transaksi ({{ $summary['volume_transaksi'] }})</span>
+                <span>Daftar Transaksi ({{ $summary['total_transaksi'] }})</span>
             </a>
             <a href="{{ route('laporan-laba-rugi') }}" class="inline-flex items-center gap-1.5 px-3.5 h-11 rounded-lg bg-surface-container-lowest hover:bg-surface-container-high text-on-surface font-body-semibold text-body-semibold shadow-sm transition-colors">
                 <span class="material-symbols-outlined text-[18px] text-secondary">query_stats</span>
@@ -297,7 +297,7 @@
             <div class="flex items-center justify-between mb-4">
                 <div>
                     <h2 class="text-headline-sm font-headline-sm text-on-surface">Performa Unit Usaha</h2>
-                    <p class="text-caption font-caption text-outline">Realisasi perputaran kas bulan Oktober 2024</p>
+                    <p class="text-caption font-caption text-outline">Realisasi perputaran kas periode {{ $monthLabel }}</p>
                 </div>
                 <span class="material-symbols-outlined text-outline text-[22px]">storefront</span>
             </div>
@@ -348,7 +348,7 @@
                 </div>
             </div>
             <a class="inline-flex items-center gap-1 text-primary hover:text-primary-container font-body-semibold text-body-semibold transition-colors" href="{{ route('transaksi-keuangan.index') }}">
-                <span>Lihat Semua {{ $summary['volume_transaksi'] }} Transaksi</span>
+                <span>Lihat Semua {{ $summary['total_transaksi'] }} Transaksi</span>
                 <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
             </a>
         </div>

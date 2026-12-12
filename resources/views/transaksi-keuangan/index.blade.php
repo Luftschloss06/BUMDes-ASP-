@@ -98,7 +98,7 @@
             <div class="absolute -right-6 -bottom-6 w-24 h-24 rounded-full bg-secondary-container/40 pointer-events-none"></div>
             <div class="flex items-start justify-between">
                 <div class="flex flex-col">
-                    <span class="font-caption text-caption text-on-surface-variant uppercase tracking-wider font-semibold">Total Pemasukan (Okt)</span>
+                    <span class="font-caption text-caption text-on-surface-variant uppercase tracking-wider font-semibold">Total Pemasukan</span>
                     <span class="font-metric-lg text-metric-lg text-on-surface font-bold mt-1 tracking-tight">
                         Rp {{ number_format($summary['total_pemasukan'], 0, ',', '.') }}
                     </span>
@@ -121,7 +121,7 @@
             <div class="absolute -right-6 -bottom-6 w-24 h-24 rounded-full bg-tertiary-fixed/30 pointer-events-none"></div>
             <div class="flex items-start justify-between">
                 <div class="flex flex-col">
-                    <span class="font-caption text-caption text-on-surface-variant uppercase tracking-wider font-semibold">Total Pengeluaran (Okt)</span>
+                    <span class="font-caption text-caption text-on-surface-variant uppercase tracking-wider font-semibold">Total Pengeluaran</span>
                     <span class="font-metric-lg text-metric-lg text-tertiary font-bold mt-1 tracking-tight">
                         Rp {{ number_format($summary['total_pengeluaran'], 0, ',', '.') }}
                     </span>

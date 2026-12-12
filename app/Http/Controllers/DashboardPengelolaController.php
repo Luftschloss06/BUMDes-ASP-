@@ -136,6 +136,7 @@ class DashboardPengelolaController extends Controller
             'margin_bersih' => number_format($marginBersih, 1, ',', '.') . '%',
             'alokasi_pades' => (int) round(max(0, $labaBersih) * 0.4),
             'volume_transaksi' => $current['volume'],
+            'total_transaksi' => (int) DB::table('transaksi_keuangans')->where('bumdes_code', Tenant::code())->count(),
             'void_terkoreksi' => $current['void'],
         ];
 
