@@ -1,6 +1,6 @@
 # Panduan Deployment — BUMDes Desa Tirta
 
-Dokumen ini menjelaskan cara men-deploy rilis **v1.0.7** ke domain (VPS atau shared hosting/cPanel).
+Dokumen ini menjelaskan cara men-deploy rilis **v1.1.4** ke domain (VPS, shared hosting/cPanel, atau Railway).
 Ringkasan serah terima dan daftar masalah yang diketahui ada di
 [HANDOVER.md](HANDOVER.md). Catatan perubahan ada di
 [CHANGELOG.md](CHANGELOG.md).
@@ -10,11 +10,14 @@ Ringkasan serah terima dan daftar masalah yang diketahui ada di
 | Komponen | Kebutuhan |
 |---|---|
 | PHP | 8.2 atau lebih baru |
-| Ekstensi PHP | `pdo_mysql`, `mbstring`, `openssl`, `ctype`, `json`, `fileinfo`, `tokenizer`, `xml`, `bcmath`, `curl` |
+| Ekstensi PHP | `pdo_mysql`, `mbstring`, `openssl`, `ctype`, `json`, `fileinfo`, `tokenizer`, `xml`, `bcmath`, `curl`, `zip` |
 | Database | MySQL 8.0.16+ atau MariaDB 10.4+ |
-| Web server | Nginx + PHP-FPM (disarankan) atau Apache + `mod_rewrite` |
+| Web server | Nginx + PHP-FPM (disarankan), Apache + `mod_rewrite`, atau Railway |
 | Composer | versi 2 |
 | Node.js | **tidak diperlukan** — aset CSS/JS sudah statis di `public/` |
+
+> **Ekstensi `zip`:** diperlukan agar ekspor laporan menghasilkan berkas
+> `.xlsx` bertabel. Bila tidak tersedia, aplikasi otomatis memakai CSV.
 
 > **Penting:** aplikasi memakai skema MySQL resmi dari `database/mysql/*.sql`, **bukan** migration Laravel. Jangan menjalankan `php artisan migrate` pada database ini.
 
@@ -24,7 +27,7 @@ Ringkasan serah terima dan daftar masalah yang diketahui ada di
 
 ```bash
 cd /var/www
-sudo git clone --branch v1.0.7 --depth 1 \
+sudo git clone --branch v1.1.4 --depth 1 \
   https://github.com/Luftschloss06/BUMDes-ASP-.git desa-tirta
 cd desa-tirta
 
@@ -59,6 +62,9 @@ mysql -u root -p --default-character-set=utf8mb4 < 09_kompatibilitas_view.sql
 
 - `09_kompatibilitas_view.sql` **wajib** — aplikasi membaca view seperti
   `transaksi_keuangans`, `unit_usahas`, `bumdes_profiles`, dan `audit_logs`.
+- `07_stored_procedure.sql` sudah memakai `CHARACTER SET utf8mb4 COLLATE
+  utf8mb4_unicode_ci` eksplisit, sehingga aman pada MySQL 8 yang default
+  databasenya `utf8mb4_0900_ai_ci`.
 - `02_data_dummy.sql` berisi 4 peran, 30 BUMDes dummy, dan akun demo.
   Untuk demo/SUS, gunakan berkas ini.
 - `06_akun_uji_login.sql` hanya untuk demo: menyamakan semua password menjadi
@@ -253,6 +259,26 @@ Arahkan `DocumentRoot` ke `/var/www/desa-tirta/public`, aktifkan
 `mod_rewrite`, dan set `AllowOverride All`. Berkas `public/.htaccess` sudah
 tersedia.
 
+### Railway (deployment demo/SUS)
+
+Deployment demo yang sudah diterapkan: **https://desatirta.up.railway.app**
+
+1. Hubungkan service Railway ke repository ini dan pilih branch **`dev`**
+   (bukan `main`).
+2. Tambahkan database MySQL dari Railway, lalu isi environment variable:
+   `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`, `APP_KEY`,
+   `DB_*` dari layanan MySQL, `SESSION_DRIVER=file`, `CACHE_STORE=file`,
+   `QUEUE_CONNECTION=sync`, dan `LOG_CHANNEL=daily`.
+3. `railway.toml` menjalankan dua perintah sebelum container menerima trafik:
+   `php artisan db:perbaiki-kecamatan --force --soft` dan
+   `php artisan db:perbaiki-collation --force --soft`. Keduanya tidak
+   menghapus data.
+4. Pastikan image PHP menyediakan ekstensi `zip` agar ekspor laporan menjadi
+   `.xlsx`.
+5. Bila memakai **fork**, jalankan **Sync fork** pada branch `dev` lebih dulu,
+   lalu redeploy.
+6. Setelah deploy, cek log pre-deploy dan login dengan empat akun demo.
+
 ---
 
 ## 7. User MySQL khusus aplikasi
@@ -289,6 +315,12 @@ Hak tersebut cukup karena:
 managed MySQL, pastikan user `root@localhost` sebagai definer benar-benar ada.
 Jika tidak, buat ulang view/procedure/trigger dengan definer yang valid, atau
 ubah menjadi `SQL SECURITY INVOKER`, lalu uji ulang login dan transaksi.
+
+**Catatan collation:** pemulihan otomatis error 1267 dan perintah
+`db:perbaiki-collation`/`db:perbaiki-kecamatan` membutuhkan hak
+`CREATE ROUTINE`, `ALTER ROUTINE`, dan `CREATE VIEW`. User aplikasi terbatas di
+atas tidak memiliki hak tersebut; jalankan perbaikan sekali sebagai admin
+database saat deploy pertama atau setelah pindah server.
 
 Jika aplikasi dan database berada di host berbeda, sesuaikan host user
 (misalnya `'desa_tirta_app'@'10.0.0.%'`) dan konfigurasi firewall.
@@ -353,14 +385,22 @@ identik.
    `401`; dengan kredensial gate merespons `200`.
 2. Login tiap peran: `admin.platform1`, `pengelola.bd01`, `direktur.bd01`,
    `pemdes.bd01` (password demo `rahasia123`).
-3. Buka dashboard, transaksi, jurnal, laba-rugi, ekspor CSV.
+3. Buka dashboard, transaksi, jurnal, laba-rugi, dan ekspor **Excel
+   (`.xlsx`)**.
 4. Registrasi BUMDes baru dari akun admin:
    - 3 akun dibuat: `pengelola.bdXX`, `direktur.bdXX`, `pemdes.bdXX`;
    - 32 akun standar disalin;
    - email kredensial terkirim ke alamat kontak BUMDes;
    - ketiga akun bisa login dan **tidak melihat data BD01**.
-5. Pastikan `storage/logs/laravel.log` tidak berisi error.
-6. Pastikan HTTPS aktif dan cookie session tidak bermasalah.
+5. Catat meter/tagihan, pembayaran tagihan, dan simpan transaksi berhasil tanpa
+   error `Illegal mix of collations`.
+6. Daftar unit pada **Data Master** sama dengan halaman **Unit Usaha BUMDes**;
+   berpindah unit menampilkan pelanggan/produk/layanan unit tersebut.
+7. Tagihan berstatus **Lunas** membuka **Kuitansi** transaksi asli.
+8. Tombol **Catat Meteran Manual**, **Edit Data**, **Jadwal Catat Meter**,
+   **Rincian Sambungan**, dan **Unduh Pedoman SOP** membuka alur yang sesuai.
+9. Pastikan `storage/logs/laravel.log` tidak berisi error.
+10. Pastikan HTTPS aktif dan cookie session tidak bermasalah.
 
 ### Jika muncul `419 | Page Expired`
 
@@ -470,6 +510,7 @@ juga dijalankan otomatis lewat `railway.toml` sebelum deploy.
   password yang sama seperti yang diisi admin platform.
 - UAT K1–K3 tidak dijalankan; dasar penilaian hanya SUS.
 - Email memerlukan konfigurasi SMTP di server; driver `log` hanya menulis ke log.
+- Deployment demo/SUS Railway: `https://desatirta.up.railway.app` (branch `dev`).
 
 ---
 
