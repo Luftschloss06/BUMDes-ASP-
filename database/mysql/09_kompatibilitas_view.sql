@@ -35,7 +35,7 @@ SELECT
         ORDER BY p.pengguna_id LIMIT 1
     ), 'Belum diatur')                            AS direktur_utama,
     b.desa                                        AS nama_desa,
-    ''                                            AS kecamatan,
+    b.kecamatan,
     b.kabupaten,
     CONCAT('Desa ', b.desa, ', ', b.kabupaten, ', ', b.provinsi) AS alamat,
     b.no_telepon                                  AS kontak,

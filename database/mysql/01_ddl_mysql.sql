@@ -22,6 +22,7 @@ CREATE TABLE bumdes (
   kode_bumdes  VARCHAR(10)  NOT NULL,                        -- tambahan: awalan penomoran unik per BUMDes
   nama_bumdes  VARCHAR(120) NOT NULL,
   desa         VARCHAR(80)  NOT NULL,
+  kecamatan    VARCHAR(100) NULL,                            -- tambahan
   kabupaten    VARCHAR(80)  NOT NULL,                        -- tambahan
   provinsi     VARCHAR(50)  NOT NULL DEFAULT 'Jambi',        -- tambahan
   no_telepon   VARCHAR(20),                                  -- tambahan

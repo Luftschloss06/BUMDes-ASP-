@@ -45,12 +45,14 @@ class ProfilBumdesController extends Controller
         $validated = $request->validate([
             'nama_bumdes' => ['required', 'string', 'max:150'],
             'nama_desa' => ['required', 'string', 'max:100'],
+            'kecamatan' => ['required', 'string', 'max:100'],
             'kabupaten' => ['required', 'string', 'max:100'],
             'kontak' => ['nullable', 'string', 'max:100'],
             'logo' => ['nullable', 'file', 'mimes:png,svg,jpg,jpeg', 'max:2048'],
         ], [
             'nama_bumdes.required' => 'Nama resmi BUMDes wajib diisi.',
             'nama_desa.required' => 'Nama desa induk wajib diisi.',
+            'kecamatan.required' => 'Nama kecamatan wajib diisi.',
             'kabupaten.required' => 'Nama kabupaten/kota wajib diisi.',
             'logo.mimes' => 'Format logo harus berupa PNG, SVG, JPG, atau JPEG.',
             'logo.max' => 'Ukuran berkas logo maksimal 2MB.',
@@ -68,6 +70,7 @@ class ProfilBumdesController extends Controller
             ->update([
                 'nama_bumdes' => $validated['nama_bumdes'],
                 'desa' => $validated['nama_desa'],
+                'kecamatan' => $validated['kecamatan'],
                 'kabupaten' => $validated['kabupaten'],
                 'no_telepon' => $validated['kontak'] ?? null,
             ]);
@@ -76,11 +79,13 @@ class ProfilBumdesController extends Controller
         AuditTrail::updated('bumdes', $bumdesId, [
             'nama_bumdes' => $profil->nama_bumdes,
             'desa' => $profil->nama_desa,
+            'kecamatan' => $profil->kecamatan,
             'kabupaten' => $profil->kabupaten,
             'no_telepon' => $profil->kontak,
         ], [
             'nama_bumdes' => $validated['nama_bumdes'],
             'desa' => $validated['nama_desa'],
+            'kecamatan' => $validated['kecamatan'],
             'kabupaten' => $validated['kabupaten'],
             'no_telepon' => $validated['kontak'] ?? null,
         ]);

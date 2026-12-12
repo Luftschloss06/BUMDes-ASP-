@@ -302,11 +302,12 @@
                         </div>
 
                         <div class="flex flex-col space-y-1.5">
-                            <label class="font-label-md text-label-md text-on-surface" for="input-kecamatan">Kecamatan (mengikuti data wilayah desa)</label>
+                            <label class="font-label-md text-label-md text-on-surface" for="input-kecamatan">Kecamatan *</label>
                             <input class="h-[46px] px-4 rounded-lg bg-surface-container-lowest text-on-surface font-body-md text-body-md focus:bg-surface-container-low focus:outline-none focus:ring-2 focus:ring-primary/20 shadow-sm @error('kecamatan') ring-2 ring-error @enderror"
                                    id="input-kecamatan"
                                    name="kecamatan"
-                                   readonly
+                                   oninput="syncLiveKopPreview()"
+                                   required
                                    type="text"
                                    value="{{ old('kecamatan', $profil->kecamatan) }}"/>
                             @error('kecamatan')

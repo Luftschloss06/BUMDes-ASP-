@@ -435,6 +435,24 @@ WHERE SPECIFIC_SCHEMA = DATABASE()
   AND CHARACTER_SET_NAME IS NOT NULL;
 ```
 
+### Jika kolom kecamatan tidak bisa diisi
+
+Pada database yang dibuat sebelum kolom `kecamatan` ditambahkan, field
+**Kecamatan** di halaman Profil BUMDes tampil kosong dan tidak bisa diubah.
+Penyebabnya, tabel `bumdes` belum memiliki kolom `kecamatan`, sehingga isian
+kecamatan pada registrasi BUMDes tidak tersimpan.
+
+Perbaiki tanpa menghapus data:
+
+```bash
+php artisan db:perbaiki-kecamatan --force
+```
+
+Perintah ini menambahkan kolom `bumdes.kecamatan` bila belum ada, lalu
+menyegarkan view `bumdes_profiles`. Untuk instalasi baru, kolom tersebut sudah
+ada di `database/mysql/01_ddl_mysql.sql`. Pada deployment Railway, perintah ini
+juga dijalankan otomatis lewat `railway.toml` sebelum deploy.
+
 ---
 
 ## 10. Batasan rilis demo/SUS

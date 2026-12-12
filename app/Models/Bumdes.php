@@ -20,6 +20,7 @@ class Bumdes extends Model
         'kode_bumdes',
         'nama_bumdes',
         'desa',
+        'kecamatan',
         'kabupaten',
         'provinsi',
         'no_telepon',

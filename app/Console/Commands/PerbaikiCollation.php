@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Console\Concerns\MenjalankanBerkasSql;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -19,6 +20,8 @@ use Throwable;
  */
 class PerbaikiCollation extends Command
 {
+    use MenjalankanBerkasSql;
+
     protected $signature = 'db:perbaiki-collation
                             {--force : Jalankan tanpa konfirmasi}
                             {--soft : Jangan gagalkan deployment bila perbaikan tidak bisa dijalankan}';
@@ -51,19 +54,15 @@ class PerbaikiCollation extends Command
 
             DB::statement('SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci');
 
-            $statements = $this->splitStatements((string) file_get_contents($path));
+            $jumlah = $this->jalankanBerkasSql($path);
 
-            if ($statements === []) {
+            if ($jumlah === 0) {
                 $this->error('Tidak ada statement yang bisa dijalankan.');
 
                 return self::FAILURE;
             }
 
-            foreach ($statements as $statement) {
-                DB::unprepared($statement);
-            }
-
-            $this->line(count($statements).' statement procedure dijalankan.');
+            $this->line($jumlah.' statement procedure dijalankan.');
         } catch (Throwable $e) {
             if ($this->option('soft')) {
                 $this->warn('Perbaikan collation gagal, deployment tetap dilanjutkan: '.$e->getMessage());
@@ -80,49 +79,6 @@ class PerbaikiCollation extends Command
         $this->info('Selesai. Stored procedure sudah memakai collation utf8mb4_unicode_ci.');
 
         return self::SUCCESS;
-    }
-
-    /**
-     * Pisahkan berkas SQL menjadi statement, dengan dukungan perintah DELIMITER.
-     *
-     * @return list<string>
-     */
-    private function splitStatements(string $sql): array
-    {
-        // USE dan SET NAMES dilewati karena koneksi Laravel sudah menunjuk
-        // database yang benar dan collation koneksi diatur di handle().
-        $sql = preg_replace('/^\s*USE\s+[^;]+;\s*$/mi', '', $sql) ?? $sql;
-        $sql = preg_replace('/^\s*SET\s+NAMES\s+[^;]+;\s*$/mi', '', $sql) ?? $sql;
-
-        $delimiter = ';';
-        $buffer = '';
-        $statements = [];
-
-        foreach (preg_split('/\R/', $sql) ?: [] as $line) {
-            if (preg_match('/^\s*DELIMITER\s+(\S+)\s*$/i', $line, $m)) {
-                $delimiter = $m[1];
-                continue;
-            }
-
-            $buffer .= $line."\n";
-
-            if (str_ends_with(rtrim($line), $delimiter)) {
-                $statement = trim($buffer);
-                $statement = rtrim(substr($statement, 0, -strlen($delimiter)));
-
-                if ($statement !== '') {
-                    $statements[] = $statement;
-                }
-
-                $buffer = '';
-            }
-        }
-
-        if (trim($buffer) !== '') {
-            $statements[] = trim($buffer);
-        }
-
-        return $statements;
     }
 
     private function tampilkanVerifikasi(string $database): void
