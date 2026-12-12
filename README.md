@@ -12,8 +12,43 @@ registrasi BUMDes multi-tenant.
 | Versi | `v1.1.4` |
 | Status | Feature freeze; pemeliharaan bug dan UX untuk pengujian SUS |
 | Peran | `admin`, `pengelola`, `direktur`, `pemdes` |
+| Aplikasi online | [desatirta.up.railway.app](https://desatirta.up.railway.app) |
 | Catatan rilis | [CHANGELOG.md](CHANGELOG.md) |
 | Serah terima deploy | [HANDOVER.md](HANDOVER.md) |
+
+## Akses aplikasi
+
+Deployment yang sudah diterapkan:
+
+**[desatirta.up.railway.app](https://desatirta.up.railway.app)**
+
+Deployment ini memakai data demo untuk pengujian SUS, bukan data warga
+sebenarnya.
+
+## Akun demo dan peran
+
+Semua akun memakai kata sandi **`rahasia123`**.
+
+| Peran | Username | Halaman setelah masuk | Kegunaan utama |
+|---|---|---|---|
+| Admin | `admin.platform1` | Registrasi BUMDes | Mendaftarkan BUMDes baru serta mengelola akun dan peran |
+| Pengelola | `pengelola.bd01` | Dashboard Pengelola | Mencatat transaksi, tagihan, pembayaran, unit usaha, dan data master |
+| Direktur | `direktur.bd01` | Dashboard Direktur BUMDes | Melihat ringkasan kinerja, laporan, tunggakan, dan transaksi (baca saja) |
+| Pemdes | `pemdes.bd01` | Dashboard Pengawasan Pemerintah Desa | Memantau keuangan desa, transaksi (baca saja), ekspor laporan, dan MUSDES |
+
+### Cara masuk
+
+1. Buka **[desatirta.up.railway.app](https://desatirta.up.railway.app)**.
+2. Pilih role yang sesuai pada pilihan **Wewenang Akses Terverifikasi**
+   (Admin, Pengelola, Direktur, atau Pemdes).
+3. Masukkan username dari tabel di atas.
+4. Masukkan kata sandi **`rahasia123`**.
+5. Klik **Masuk**.
+6. Untuk berpindah role, klik **Logout**, lalu ulangi langkah 2–5 memakai akun
+   role lain.
+
+Role harus sama dengan akun yang dipakai. Jika tidak cocok, aplikasi
+menampilkan pesan "NIK/akun, kata sandi, atau wewenang tidak cocok."
 
 ## Dokumentasi
 
@@ -35,8 +70,8 @@ bash deploy/import-database.sh --with-demo
 php artisan serve
 ```
 
-Buka `http://127.0.0.1:8000`. Akun demo memakai password `rahasia123`,
-misalnya `admin.platform1`, `pengelola.bd01`, `direktur.bd01`, `pemdes.bd01`.
+Buka `http://127.0.0.1:8000`, lalu masuk memakai akun demo pada bagian
+[Akun demo dan peran](#akun-demo-dan-peran).
 
 ## Uji otomatis
 
@@ -49,7 +84,8 @@ php artisan test
 - Jangan commit `.env` atau kredensial asli.
 - Buat `APP_KEY` di server dengan `php artisan key:generate`.
 - Aktifkan HTTPS dan HTTP Basic Auth (`BASIC_AUTH_USER`, `BASIC_AUTH_PASS`).
-- Ganti password `admin.platform1` sebelum domain dibuka publik.
+- Ganti kata sandi akun demo sebelum dipakai dengan data nyata; deployment
+  Railway ini hanya untuk demo/SUS.
 - Gunakan user MySQL terbatas, bukan `root`.
 
 Detail ada di [DEPLOYMENT.md](DEPLOYMENT.md).
