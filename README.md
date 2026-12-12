@@ -9,8 +9,8 @@ registrasi BUMDes multi-tenant.
 
 | Item | Nilai |
 |---|---|
-| Versi | `v1.0.7` |
-| Status | Feature freeze untuk pengujian SUS |
+| Versi | `v1.1.4` |
+| Status | Feature freeze; pemeliharaan bug dan UX untuk pengujian SUS |
 | Peran | `admin`, `pengelola`, `direktur`, `pemdes` |
 | Catatan rilis | [CHANGELOG.md](CHANGELOG.md) |
 | Serah terima deploy | [HANDOVER.md](HANDOVER.md) |

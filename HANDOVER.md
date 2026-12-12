@@ -1,4 +1,4 @@
-# Serah Terima Deploy - BUMDes Desa Tirta v1.0.7
+# Serah Terima Deploy - BUMDes Desa Tirta v1.1.4
 
 Dokumen ini merangkum status pekerjaan programmer dan hal-hal yang harus
 dilakukan tim jaringan/server sebelum aplikasi dibuka untuk pengujian SUS.
@@ -8,21 +8,22 @@ dilakukan tim jaringan/server sebelum aplikasi dibuka untuk pengujian SUS.
 | Item | Status | Keterangan |
 |---|---|---|
 | Fitur Must (F01–F05) | Selesai | Sesuai pesan tag rilis `v1.0.0`; repo tidak memuat dokumen PRD, lampirkan matriks fitur dari laporan |
-| Bug prioritas UAT | **Ditunda** | Sesuai keputusan; daftar bug dan persetujuan penundaan harus dilampirkan, bukan dihapus |
-| Feature freeze | Selesai | Kode dibekukan di commit rilis dan tag `p15-feature-freeze` sudah menunjuk rilis terbaru (`v1.0.7`) |
-| Rilis v1.0 bertag | Selesai | Tag `v1.0.0`-`v1.0.3` sudah di-push; rilis `v1.0.4`-`v1.0.7` perlu di-push |
-| Change log | Selesai | `CHANGELOG.md` |
+| Bug prioritas UAT | Selesai untuk prioritas | Bug prioritas diperbaiki pada `v1.0.4`–`v1.1.4`; bug non-prioritas/known issues ada di bagian 6 |
+| Feature freeze | Selesai | Tag `p15-feature-freeze` menunjuk rilis `v1.0.7`; perbaikan setelah freeze dirilis sebagai `v1.0.8`–`v1.1.4` tanpa perubahan arsitektur |
+| Rilis v1.0 bertag | Selesai | Tag `v1.0.0`–`v1.1.4` sudah di-push (16 tag, termasuk `p15-feature-freeze`) |
+| Change log | Selesai | `CHANGELOG.md` memuat seluruh rilis `1.0.0`–`1.1.4` |
 
 ### Yang masih harus dilakukan sebelum serah terima
 
 - [x] Push `dev` dan tag `v1.0.3` ke GitHub.
-- [x] Pindahkan tag `p15-feature-freeze` ke commit rilis terbaru (`v1.0.7`).
-- [ ] Push commit dan tag `v1.0.4` (perbaikan session login + fitur admin),
+- [x] Pindahkan tag `p15-feature-freeze` ke commit rilis `v1.0.7`.
+- [x] Push commit dan tag `v1.0.4` (perbaikan session login + fitur admin),
       `v1.0.5` (akses direktur BUMDes), `v1.0.6` (akses Pemdes), dan
       `v1.0.7` (perbaikan menu Pemdes).
+- [x] Push rilis perbaikan setelah freeze: `v1.0.8`–`v1.1.4`.
 - [ ] Jadikan rilis sebagai branch default (`main`), atau beri tahu tim
-      jaringan untuk memakai tag `v1.0.7`, bukan `main`.
-- [ ] Lampirkan daftar bug UAT yang ditunda beserta persetujuannya.
+      jaringan untuk memakai tag `v1.1.4`, bukan `main`.
+- [ ] Lampirkan daftar bug non-prioritas/known issues yang masih terbuka.
 - [ ] Lampirkan matriks F01–F05 (bukti fitur Must selesai).
 - [ ] Hapus folder lokal ` KEEP_DAILY=14` (artefak uji backup) bila menyerahkan
       salinan folder, bukan clone git.
@@ -31,7 +32,7 @@ dilakukan tim jaringan/server sebelum aplikasi dibuka untuk pengujian SUS.
 
 - Repo: `https://github.com/Luftschloss06/BUMDes-ASP-`
 - Branch rilis: `dev` (setelah di-push)
-- Tag rilis: `v1.0.7`
+- Tag rilis: `v1.1.4` (titik freeze: `v1.0.7` / `p15-feature-freeze`)
 - Panduan deploy: `DEPLOYMENT.md`
 - Checklist singkat: `deploy/README.md`
 - Template konfigurasi: `.env.production.example`
@@ -76,7 +77,7 @@ Setelah mengubah `.env`: `php artisan config:cache`.
 
 ## 5. Urutan deploy
 
-1. Clone repo dan checkout tag `v1.0.7`.
+1. Clone repo dan checkout tag `v1.1.4`.
 2. `composer install --no-dev --optimize-autoloader`
 3. `cp .env.production.example .env`, isi semua nilai, lalu
    `php artisan key:generate`.
@@ -96,8 +97,9 @@ Setelah mengubah `.env`: `php artisan config:cache`.
    produksi dengan data warga nyata.
 2. **Database berisi data dummy** 30 BUMDes. Jangan gunakan untuk data riil
    tanpa proses onboarding yang bersih.
-3. **Bug prioritas UAT ditunda.** Daftar bug belum tersimpan di repo; wajib
-   dilampirkan dalam laporan dan disetujui penundaannya.
+3. **Bug prioritas SUS sudah diperbaiki pada `v1.0.4`–`v1.1.4`.** Bug
+   non-prioritas dan known issues pada bagian ini tetap terbuka; lampirkan
+   daftarnya dalam laporan.
 4. **Notifikasi WhatsApp masih simulasi.** Aksi "kirim WhatsApp" membuat
    antrean simulasi, belum terhubung ke gateway nyata.
 5. **Basic Auth hanya melindungi halaman dinamis.** Berkas statis di `public/`
@@ -110,7 +112,7 @@ Setelah mengubah `.env`: `php artisan config:cache`.
 8. **Backup off-site opsional.** Tanpa `BACKUP_REMOTE_DIR`, backup hanya ada
    di server yang sama.
 9. **Branch `main` masih prototype lama.** Tim jaringan harus memakai tag
-   `v1.0.7`, bukan `main`, sampai branch default diperbarui.
+   `v1.1.4`, bukan `main`, sampai branch default diperbarui.
 10. **Tidak ada CI/CD.** Deploy masih manual mengikuti `DEPLOYMENT.md`.
 11. **Reset kata sandi mandiri memverifikasi username + email terdaftar.**
     Email akun BUMDes dibuat otomatis dan berpola, sehingga untuk produksi
@@ -141,4 +143,4 @@ Setelah mengubah `.env`: `php artisan config:cache`.
 - Migrasi data warga/BUMDes nyata.
 - Integrasi gateway WhatsApp nyata.
 - Konfigurasi SSO, email domain kampus, atau monitoring eksternal.
-- Perbaikan bug UAT yang sudah disepakati ditunda.
+- Bug non-prioritas dan known issues yang masih terbuka (bagian 6).
