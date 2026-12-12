@@ -197,9 +197,21 @@
                                 <label class="text-[13px] font-medium text-forest-text">
                                     Username Admin <span class="text-[#BA1A1A] font-bold">*</span>
                                 </label>
-                                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-mint-badge text-[11px] font-medium text-[#2A402D]">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-forest"></span>
-                                    Tersedia
+                                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-medium transition-colors"
+                                      :class="{
+                                          'bg-mint-badge text-[#2A402D]': usernameStatus === 'available' || usernameStatus === 'idle',
+                                          'bg-amber-50 text-amber-700': usernameStatus === 'invalid' || usernameStatus === 'unknown',
+                                          'bg-red-50 text-[#BA1A1A]': usernameStatus === 'taken',
+                                          'bg-gray-100 text-gray-600': usernameStatus === 'checking'
+                                      }">
+                                    <span class="w-1.5 h-1.5 rounded-full"
+                                          :class="{
+                                              'bg-forest': usernameStatus === 'available' || usernameStatus === 'idle',
+                                              'bg-amber-500': usernameStatus === 'invalid' || usernameStatus === 'unknown',
+                                              'bg-[#BA1A1A]': usernameStatus === 'taken',
+                                              'bg-gray-400 animate-pulse': usernameStatus === 'checking'
+                                          }"></span>
+                                    <span x-text="usernameStatusText"></span>
                                 </span>
                             </div>
                             <div class="relative">
@@ -318,8 +330,8 @@
                     <div>
                         <div class="text-[11px] font-medium text-forest-sage">ID Sistem:</div>
                         <div class="flex items-center justify-between mt-0.5">
-                            <span class="font-mono font-bold text-lg tracking-wider">#BD-2025-089</span>
-                            <button type="button" @click="navigator.clipboard.writeText('#BD-2025-089')" title="Salin ID Sistem" class="text-forest-sage hover:text-white transition">
+                            <span class="font-mono font-bold text-lg tracking-wider">#{{ $nextKodeBumdes }}</span>
+                            <button type="button" @click="navigator.clipboard.writeText('{{ $nextKodeBumdes }}')" title="Salin ID Sistem" class="text-forest-sage hover:text-white transition">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
                             </button>
                         </div>
@@ -365,7 +377,7 @@
                             <svg class="w-4 h-4 text-forest shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"/></svg>
                             <div>
                                 <div class="text-[11px] font-semibold text-forest-text">Schema Isolasi</div>
-                                <div class="font-mono text-[10px] text-forest-muted">schema_bumdes_089</div>
+                                <div class="font-mono text-[10px] text-forest-muted">schema_bumdes_{{ preg_replace('/\D/', '', $nextKodeBumdes) }}</div>
                             </div>
                         </div>
                         <span class="px-2 py-0.5 bg-white border border-[#CDE9D5] rounded text-[10.5px] font-semibold text-forest">
@@ -426,25 +438,90 @@
 
 <script>
     function bumdesRegistration() {
+        // Form dibuka kosong agar admin bisa langsung mendaftarkan BUMDes baru.
+        // Isian hanya dikembalikan saat validasi gagal supaya data yang sudah
+        // diketik tidak hilang. Kata sandi sengaja tidak diisi ulang.
         const defaultData = {
-            nama_bumdes: 'BUMDes Tirta Mandiri Sejahtera',
-            desa: 'Desa Sukamaju',
-            kecamatan: 'Kecamatan Ciawi',
-            kabupaten: 'Kabupaten Bogor',
-            nama_direktur: 'Drs. H. Mulyadi Pratama',
-            telepon: '0812-3456-7890',
-            email: 'info@bumdestirtamandiri.id',
-            alamat: 'Jl. Raya Tirta No. 12, Kompleks Balai Desa Sukamaju, RT 02 / RW 04',
-            nama_admin: 'Bambang Sudirman, S.Kom',
-            username: 'admin.tirtamandiri',
-            password: 'SukamajuTirta2025#',
-            password_confirmation: 'SukamajuTirta2025#'
+            nama_bumdes: @json(old('nama_bumdes', '')),
+            desa: @json(old('desa', '')),
+            kecamatan: @json(old('kecamatan', '')),
+            kabupaten: @json(old('kabupaten', '')),
+            nama_direktur: @json(old('nama_direktur', '')),
+            telepon: @json(old('telepon', '')),
+            email: @json(old('email', '')),
+            alamat: @json(old('alamat', '')),
+            nama_admin: @json(old('nama_admin', '')),
+            username: @json(old('username', '')),
+            password: '',
+            password_confirmation: ''
         };
 
         return {
             showPass: false,
             showConfirm: false,
+            usernameStatus: 'idle',
+            usernameTimer: null,
             form: { ...defaultData },
+            init() {
+                this.$watch('form.username', (value) => this.queueUsernameCheck(value));
+                this.queueUsernameCheck(this.form.username);
+            },
+            normalizeUsername(value) {
+                return (value || '').trim().replace(/^@+/, '').toLowerCase();
+            },
+            queueUsernameCheck(value) {
+                clearTimeout(this.usernameTimer);
+                const username = this.normalizeUsername(value);
+
+                if (username === '') {
+                    this.usernameStatus = 'idle';
+                    return;
+                }
+
+                if (!/^[a-zA-Z0-9._-]+$/.test(username) || username.length > 50) {
+                    this.usernameStatus = 'invalid';
+                    return;
+                }
+
+                this.usernameStatus = 'checking';
+                this.usernameTimer = setTimeout(() => this.checkUsername(username), 400);
+            },
+            async checkUsername(username) {
+                try {
+                    const response = await fetch(
+                        @json(route('bumdes.check-username')) + '?username=' + encodeURIComponent(username),
+                        { headers: { 'Accept': 'application/json' } }
+                    );
+
+                    if (!response.ok) {
+                        this.usernameStatus = 'unknown';
+                        return;
+                    }
+
+                    const data = await response.json();
+
+                    // Abaikan hasil lama bila isian username sudah berubah lagi.
+                    if (this.normalizeUsername(this.form.username) !== data.username) {
+                        return;
+                    }
+
+                    this.usernameStatus = data.valid
+                        ? (data.available ? 'available' : 'taken')
+                        : 'invalid';
+                } catch (error) {
+                    this.usernameStatus = 'unknown';
+                }
+            },
+            get usernameStatusText() {
+                return {
+                    idle: 'Belum diisi',
+                    checking: 'Memeriksa...',
+                    available: 'Tersedia',
+                    taken: 'Sudah dipakai',
+                    invalid: 'Format tidak valid',
+                    unknown: 'Gagal dicek',
+                }[this.usernameStatus] || 'Belum diisi';
+            },
             get wilayahYurisdiksi() {
                 const kec = this.form.kecamatan.replace(/^Kecamatan\s+/i, 'Kec. ');
                 const kab = this.form.kabupaten.replace(/^Kabupaten\s+/i, 'Kab. ');
@@ -462,6 +539,7 @@
                     nama_direktur: '', telepon: '', email: '', alamat: '',
                     nama_admin: '', username: '', password: '', password_confirmation: ''
                 };
+                this.usernameStatus = 'idle';
             }
         }
     }

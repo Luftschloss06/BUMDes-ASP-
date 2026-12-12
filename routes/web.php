@@ -33,6 +33,7 @@ Route::middleware('auth')->group(function () {
 
     // Registrasi BUMDes — hanya admin
     Route::get('/bumdes/registrasi', [App\Http\Controllers\BumdesController::class, 'create'])->middleware('role:admin')->name('bumdes.create');
+    Route::get('/bumdes/registrasi/cek-username', [App\Http\Controllers\BumdesController::class, 'checkUsername'])->middleware('role:admin')->name('bumdes.check-username');
     Route::post('/bumdes/registrasi', [App\Http\Controllers\BumdesController::class, 'store'])->middleware('role:admin')->name('bumdes.store');
 
     // Manajemen Akun dan Peran — hanya admin
