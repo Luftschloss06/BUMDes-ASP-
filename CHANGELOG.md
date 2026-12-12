@@ -6,12 +6,19 @@ Semua perubahan penting pada aplikasi BUMDes Desa Tirta. Format mengikuti
 
 ## [1.1.4] - 2026-12-12
 
-Perbaikan form registrasi BUMDes pada role Admin.
+Perbaikan registrasi BUMDes, kompatibilitas collation database, ekspor Excel,
+navigasi antarmuka, serta konsistensi data master dengan unit usaha.
 
 ### Ditambahkan
 
 - Pemeriksaan ketersediaan username admin BUMDes secara langsung saat diketik
   pada form registrasi.
+- Perintah `php artisan db:perbaiki-kecamatan` dan
+  `php artisan db:perbaiki-collation` untuk menyiapkan database lama tanpa
+  menghapus data, serta `railway.toml` yang menjalankannya otomatis sebelum
+  deploy di Railway.
+- Penulis berkas Excel `.xlsx` bawaan (`XlsxWriter`) dan penanganan otomatis
+  error collation 1267 pada layanan transaksi, tagihan, dan pembayaran.
 
 ### Diubah
 
@@ -41,6 +48,21 @@ Perbaikan form registrasi BUMDes pada role Admin.
   perbedaan collation. Bila error 1267 terdeteksi, aplikasi otomatis membangun
   ulang view dan stored procedure dengan collation eksplisit, lalu mengulang
   penyimpanan sekali tanpa kehilangan data.
+- Tautan navigasi diperbaiki: **Catat Meter Air** dan **Audit Log** pada
+  dashboard pengelola, **Ringkasan Transaksi Sah** pada dashboard pemdes,
+  **Ekspor & Musdes** pada dashboard direktur, serta breadcrumb "Beranda" pada
+  halaman transaksi, unit usaha, profil BUMDes, template layanan, dan tagihan.
+- Role Admin Platform kini tidak lagi melihat tombol aksi tulis yang pasti
+  ditolak (tambah transaksi dan pengelolaan akun); Daftar Akun tampil sebagai
+  **Baca saja** untuk admin.
+- Tombol yang sebelumnya hanya memunculkan notifikasi kini terhubung ke alur
+  nyata: **Catat Meteran Manual**, **Edit Data**, **Jadwal Catat Meter**,
+  **Rincian Sambungan**, **Cetak Kuitansi** tagihan lunas, dan **Unduh Pedoman
+  SOP**.
+- Daftar unit pada **Data Master** sekarang mengikuti tabel `unit_usaha` milik
+  BUMDes (bukan daftar tetap), sehingga sama dengan halaman **Unit Usaha
+  BUMDes**. Kode otomatis pelanggan/produk/layanan, tautan SOP, dan ekspor Buku
+  Induk ikut menyesuaikan unit yang dipilih.
 
 ## [1.1.3] - 2026-12-12
 

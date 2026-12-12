@@ -33,6 +33,9 @@ dilakukan tim jaringan/server sebelum aplikasi dibuka untuk pengujian SUS.
 - Repo: `https://github.com/Luftschloss06/BUMDes-ASP-`
 - Branch rilis: `dev` (setelah di-push)
 - Tag rilis: `v1.1.4` (titik freeze: `v1.0.7` / `p15-feature-freeze`)
+- Deployment demo/SUS: `https://desatirta.up.railway.app`
+- Konfigurasi Railway: `railway.toml` (menjalankan perbaikan kolom kecamatan
+  dan collation stored procedure sebelum deploy)
 - Panduan deploy: `DEPLOYMENT.md`
 - Checklist singkat: `deploy/README.md`
 - Template konfigurasi: `.env.production.example`
@@ -51,7 +54,7 @@ dilakukan tim jaringan/server sebelum aplikasi dibuka untuk pengujian SUS.
 | Komponen | Kebutuhan |
 |---|---|
 | PHP | 8.2 atau lebih baru, PHP-FPM |
-| Ekstensi | `pdo_mysql`, `mbstring`, `openssl`, `ctype`, `json`, `fileinfo`, `tokenizer`, `xml`, `bcmath`, `curl` |
+| Ekstensi | `pdo_mysql`, `mbstring`, `openssl`, `ctype`, `json`, `fileinfo`, `tokenizer`, `xml`, `bcmath`, `curl`, `zip` |
 | Database | MySQL 8 / MariaDB 10.4+ |
 | Web server | Apache/Nginx, document root ke `public/` |
 | Composer | Composer 2 |
@@ -75,6 +78,10 @@ dilakukan tim jaringan/server sebelum aplikasi dibuka untuk pengujian SUS.
 
 Setelah mengubah `.env`: `php artisan config:cache`.
 
+> **Ekstensi `zip`:** diperlukan agar ekspor laporan menghasilkan berkas
+> `.xlsx` bertabel. Bila ekstensi tidak tersedia, aplikasi otomatis memakai
+> CSV sebagai cadangan.
+
 ## 5. Urutan deploy
 
 1. Clone repo dan checkout tag `v1.1.4`.
@@ -90,6 +97,13 @@ Setelah mengubah `.env`: `php artisan config:cache`.
 10. Pasang cron backup dari `deploy/crontab.example`.
 11. Uji `bash deploy/send-test-mail.sh email@tujuan`.
 12. Jalankan pemeriksaan setelah deploy (bagian 7).
+
+> **Deploy Railway:** `railway.toml` menjalankan
+> `php artisan db:perbaiki-kecamatan --force --soft` dan
+> `php artisan db:perbaiki-collation --force --soft` sebagai pre-deploy, lalu
+> container baru menerima trafik. Kedua perintah tidak menghapus data. Pada
+> database MySQL 8 dengan default `utf8mb4_0900_ai_ci`, ini mencegah error 1267
+> saat menyimpan transaksi, meter, atau pembayaran.
 
 ## 6. Masalah yang diketahui (known issues)
 
@@ -118,6 +132,17 @@ Setelah mengubah `.env`: `php artisan config:cache`.
     Email akun BUMDes dibuat otomatis dan berpola, sehingga untuk produksi
     sebaiknya diganti dengan OTP email/SMTP nyata atau persetujuan Admin
     Platform.
+12. **Beberapa tombol masih berupa penanda (belum berfungsi):** Buka Segel
+    Meter, Peta Zonasi, Panduan Keamanan, serta Ubah Skema/Histori Tarif pada
+    Template Layanan. Tombol yang sudah terhubung: Catat Meteran Manual, Edit
+    Data, Jadwal Catat Meter, Rincian Sambungan, Cetak Kuitansi, dan Unduh
+    Pedoman SOP.
+13. **Admin Platform bersifat baca saja untuk data operasional.** Akun admin
+    tidak terikat pada satu BUMDes, sehingga tombol tambah transaksi dan
+    pengelolaan akun BUMDes disembunyikan. Daftar Akun menampilkan "Baca saja".
+14. **Fork Railway harus disinkronkan lebih dulu.** Deployment memakai branch
+    `dev`; bila memakai fork, jalankan **Sync fork** sebelum redeploy agar
+    perbaikan terbaru ikut terpasang.
 
 ## 7. Kriteria penerimaan setelah deploy
 
@@ -128,7 +153,15 @@ Setelah mengubah `.env`: `php artisan config:cache`.
       `pemdes.bd01` berhasil.
 - [ ] "Lupa kata sandi?" membuka verifikasi username + email, sandi baru
       tersimpan, dan login memakai sandi baru berhasil.
-- [ ] Dashboard, transaksi, jurnal, laba rugi, ekspor CSV terbuka.
+- [ ] Dashboard, transaksi, jurnal, laba rugi, dan ekspor **Excel (.xlsx)**
+      terbuka.
+- [ ] Catat meter/tagihan, pembayaran tagihan, dan simpan transaksi berhasil
+      tanpa error `Illegal mix of collations`.
+- [ ] Daftar unit pada **Data Master** sama dengan halaman **Unit Usaha
+      BUMDes**; berpindah unit menampilkan data unit yang sesuai.
+- [ ] Tagihan berstatus **Lunas** membuka **Kuitansi** transaksi asli.
+- [ ] Tombol **Catat Meteran Manual**, **Edit Data**, **Jadwal Catat Meter**,
+      **Rincian Sambungan**, dan **Unduh Pedoman SOP** membuka alur yang sesuai.
 - [ ] Registrasi BUMDes baru membuat 3 akun + 32 akun standar.
 - [ ] Email kredensial registrasi diterima (termasuk cek folder spam).
 - [ ] Akun BUMDes baru tidak melihat data BD01.
