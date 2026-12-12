@@ -78,11 +78,11 @@
                 <span class="material-symbols-outlined text-[18px] text-secondary">receipt_long</span>
                 <span>Transaksi Rinci</span>
             </a>
-            <a href="{{ route('transaksi-keuangan.index') }}" class="inline-flex items-center gap-1.5 px-3.5 h-11 rounded-lg bg-surface-container-lowest hover:bg-surface-container-high text-on-surface font-body-semibold text-body-semibold shadow-sm transition-colors">
+            <a href="{{ route('audit-log.index') }}" class="inline-flex items-center gap-1.5 px-3.5 h-11 rounded-lg bg-surface-container-lowest hover:bg-surface-container-high text-on-surface font-body-semibold text-body-semibold shadow-sm transition-colors">
                 <span class="material-symbols-outlined text-[18px] text-secondary">history_edu</span>
                 <span>Audit Log</span>
             </a>
-            <a href="{{ route('unit-usaha.index') }}" class="inline-flex items-center gap-1.5 px-3.5 h-11 rounded-lg bg-secondary-container/60 hover:bg-secondary-container text-on-secondary-container font-body-semibold text-body-semibold shadow-sm transition-colors">
+            <a href="{{ route('catat-meter-tagihan') }}" class="inline-flex items-center gap-1.5 px-3.5 h-11 rounded-lg bg-secondary-container/60 hover:bg-secondary-container text-on-secondary-container font-body-semibold text-body-semibold shadow-sm transition-colors">
                 <span class="material-symbols-outlined text-[18px]">speed</span>
                 <span>Catat Meter Air</span>
             </a>
@@ -327,7 +327,7 @@
             </div>
 
             <div class="pt-3 text-center">
-                <a class="text-caption font-body-semibold text-primary hover:underline inline-flex items-center gap-1" href="{{ route('transaksi-keuangan.index') }}">
+                <a class="text-caption font-body-semibold text-primary hover:underline inline-flex items-center gap-1" href="{{ route('laporan-laba-rugi') }}">
                     Buka Laporan Konsolidasi Unit Lengkap
                     <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
                 </a>

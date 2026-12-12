@@ -45,10 +45,12 @@
                 <span class="material-symbols-outlined text-[19px] text-secondary">download</span>
                 <span>Ekspor Daftar Akun (.xlsx)</span>
             </a>
+            @if(auth()->user()->role !== 'admin')
             <button class="h-11 px-5 rounded-lg bg-primary text-on-primary font-body-semibold text-body-semibold shadow-md hover:bg-primary/90 active:scale-95 transition-all flex items-center gap-2" onclick="openAddAccountModal()" type="button">
                 <span class="material-symbols-outlined text-[20px]">add_circle</span>
                 <span>Tambah Akun Baru</span>
             </button>
+            @endif
         </div>
     </div>
 
@@ -272,6 +274,9 @@
                                 @endif
                             </td>
                             <td class="py-3.5 px-space-md whitespace-nowrap text-right">
+                                @if(auth()->user()->role === 'admin')
+                                    <span class="font-caption text-caption text-outline">Baca saja</span>
+                                @else
                                 <div class="flex items-center justify-end gap-1">
                                     <button
                                         class="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high transition-colors"
@@ -304,6 +309,7 @@
                                         </form>
                                     @endif
                                 </div>
+                                @endif
                             </td>
                         </tr>
                     @empty

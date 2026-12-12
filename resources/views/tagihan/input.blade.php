@@ -8,7 +8,7 @@
     <div class="mb-space-lg">
         <!-- Breadcrumb -->
         <nav class="flex items-center gap-space-xs text-caption font-caption text-on-surface-variant mb-space-xs">
-            <a class="hover:text-primary transition-colors" href="{{ route('dashboard-pengelola') }}">Beranda</a>
+            <a class="hover:text-primary transition-colors" href="{{ route(config('bumdes.roles.'.auth()->user()->role.'.home')) }}">Beranda</a>
             <span class="material-symbols-outlined text-[14px]">chevron_right</span>
             <a class="hover:text-primary transition-colors" href="{{ route('unit-usaha.index') }}">Operasional</a>
             <span class="material-symbols-outlined text-[14px]">chevron_right</span>

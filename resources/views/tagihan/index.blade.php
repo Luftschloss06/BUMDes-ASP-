@@ -20,7 +20,7 @@
     <div class="flex flex-col md:flex-row md:items-end justify-between gap-space-md">
         <div class="flex flex-col space-y-space-xs">
             <div class="flex items-center gap-2 text-on-surface-variant font-caption text-caption">
-                <a href="{{ route('dashboard-pengelola') }}" class="hover:text-primary transition-colors">Beranda</a>
+                <a href="{{ route(config('bumdes.roles.'.auth()->user()->role.'.home')) }}" class="hover:text-primary transition-colors">Beranda</a>
                 <span class="material-symbols-outlined text-[14px]">chevron_right</span>
                 <a href="{{ route('unit-usaha.index') }}" class="hover:text-primary transition-colors">Operasional</a>
                 <span class="material-symbols-outlined text-[14px]">chevron_right</span>
@@ -355,7 +355,7 @@
 
             <div class="flex items-center gap-space-sm self-stretch lg:self-auto justify-end">
                 <a class="h-10 px-4 rounded-lg bg-surface-container-lowest/15 hover:bg-surface-container-lowest/25 text-on-primary font-body-semibold text-body-semibold flex items-center gap-2 transition-all text-sm" href="{{ route('jurnal-otomatis.index') }}">
-                    <span>Audit Log Kas &amp; Jurnal</span>
+                    <span>Jurnal Otomatis Kas &amp; Pendapatan</span>
                     <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
                 </a>
             </div>

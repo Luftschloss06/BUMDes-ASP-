@@ -1,4 +1,4 @@
-﻿@extends('layouts.app-akun')
+@extends('layouts.app-akun')
 
 @section('title', 'Pengaturan Template Layanan Berlangganan')
 
@@ -9,7 +9,7 @@
         <div class="space-y-space-xs">
             <!-- Breadcrumb -->
             <nav class="flex items-center gap-2 font-caption text-caption text-on-surface-variant">
-                <a class="hover:text-primary transition-colors flex items-center gap-1" href="{{ route('dashboard-pengelola') }}">
+                <a class="hover:text-primary transition-colors flex items-center gap-1" href="{{ route(config('bumdes.roles.'.auth()->user()->role.'.home')) }}">
                     <span class="material-symbols-outlined text-[16px]">home</span>
                     <span>Beranda</span>
                 </a>

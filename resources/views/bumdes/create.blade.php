@@ -7,9 +7,9 @@
     
     <!-- Breadcrumb Navigation -->
     <nav class="flex items-center gap-2 text-xs">
-        <a href="#" class="text-forest-muted hover:text-forest">Beranda</a>
+        <span class="text-forest-muted">Beranda</span>
         <span class="text-gray-400">&rsaquo;</span>
-        <a href="#" class="text-forest-muted hover:text-forest">Manajemen BUMDes</a>
+        <span class="text-forest-muted">Manajemen BUMDes</span>
         <span class="text-gray-400">&rsaquo;</span>
         <span class="font-semibold text-forest">Registrasi BUMDes Baru</span>
     </nav>

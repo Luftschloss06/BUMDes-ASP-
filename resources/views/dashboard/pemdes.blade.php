@@ -378,7 +378,7 @@
             </a>
 
             <!-- Quick Action 2: Rekap Bulanan Transaksi -->
-            <a class="group p-space-md rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors flex items-start gap-space-md" href="{{ route('dashboard-pemerintah-desa', ['period' => $selectedPeriod, 'unit' => $selectedUnit]) }}">
+            <a class="group p-space-md rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors flex items-start gap-space-md" href="{{ route('transaksi-keuangan.index', array_filter(['unit' => $selectedUnit !== 'all' ? $selectedUnit : null])) }}">
                 <div class="w-10 h-10 rounded-lg bg-secondary text-on-secondary flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                     <span class="material-symbols-outlined text-[20px]">receipt_long</span>
                 </div>

@@ -9,7 +9,7 @@
     <div class="flex flex-col md:flex-row md:items-end justify-between gap-space-md">
         <div class="flex flex-col space-y-1">
             <nav class="flex items-center gap-space-xs font-caption text-caption text-on-surface-variant">
-                <a class="hover:text-primary transition-colors" href="#">Beranda</a>
+                <a class="hover:text-primary transition-colors" href="{{ route(config('bumdes.roles.'.auth()->user()->role.'.home')) }}">Beranda</a>
                 <span class="text-outline-variant">/</span>
                 <span class="text-on-surface-variant">Konfigurasi BUMDes</span>
                 <span class="text-outline-variant">/</span>

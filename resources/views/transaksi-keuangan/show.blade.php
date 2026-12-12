@@ -40,7 +40,7 @@
     <header class="flex flex-col gap-space-md">
         <!-- Breadcrumb & Navigation Info -->
         <div class="flex items-center gap-space-xs font-caption text-caption text-on-surface-variant flex-wrap">
-            <a class="hover:text-primary transition-colors flex items-center gap-1" href="{{ route('transaksi-keuangan.index') }}">
+            <a class="hover:text-primary transition-colors flex items-center gap-1" href="{{ route(config('bumdes.roles.'.auth()->user()->role.'.home')) }}">
                 <span class="material-symbols-outlined text-[15px]">home</span>
                 <span>Beranda</span>
             </a>

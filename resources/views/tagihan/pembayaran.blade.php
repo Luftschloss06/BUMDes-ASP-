@@ -44,7 +44,7 @@
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-space-md pb-space-xs">
         <div class="flex flex-col space-y-space-xs">
             <nav class="flex items-center gap-2 text-on-surface-variant font-caption text-caption">
-                <a class="hover:text-primary transition-colors" href="{{ route('dashboard-pengelola') }}">Beranda</a>
+                <a class="hover:text-primary transition-colors" href="{{ route(config('bumdes.roles.'.auth()->user()->role.'.home')) }}">Beranda</a>
                 <span>/</span>
                 <a class="hover:text-primary transition-colors" href="{{ route('unit-usaha.index') }}">Operasional</a>
                 <span>/</span>

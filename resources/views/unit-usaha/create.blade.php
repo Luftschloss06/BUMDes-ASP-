@@ -61,9 +61,9 @@
     <div class="flex flex-col md:flex-row md:items-end justify-between gap-space-md mb-space-lg">
         <div class="flex flex-col gap-1">
             <nav class="flex items-center gap-2 font-caption text-caption text-on-surface-variant">
-                <a class="hover:text-primary transition-colors" href="{{ route('unit-usaha.index') }}">Beranda</a>
+                <a class="hover:text-primary transition-colors" href="{{ route(config('bumdes.roles.'.auth()->user()->role.'.home')) }}">Beranda</a>
                 <span>/</span>
-                <a class="hover:text-primary transition-colors" href="{{ route('unit-usaha.index') }}">Konfigurasi BUMDes</a>
+                <a class="hover:text-primary transition-colors" href="{{ route('profil-bumdes.index') }}">Konfigurasi BUMDes</a>
                 <span>/</span>
                 <a class="hover:text-primary transition-colors" href="{{ route('unit-usaha.index') }}">Unit Usaha</a>
                 <span>/</span>
