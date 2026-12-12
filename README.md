@@ -1,112 +1,113 @@
-# BUMDes Tirta Makmur
-Sistem informasi manajemen Badan Usaha Milik Desa berbasis web, dibangun dengan Laravel dan didesain sesuai standar tata kelola Kemendesa PDTT.
+# BUMDes Desa Tirta
 
----
+Sistem informasi manajemen Badan Usaha Milik Desa (BUMDes) berbasis **Laravel
+12**, **PHP 8.2+**, dan **MySQL/MariaDB**. Aplikasi mencakup pengelolaan unit
+usaha, pelanggan layanan air, tagihan, pembayaran, transaksi keuangan, jurnal,
+laporan, audit log, serta registrasi BUMDes multi-tenant.
 
-## Alur Penggunaan Sistem
+> Branch `main` memuat dokumen arsitektur dan halaman panduan ini. **Kode
+> sumber aplikasi Laravel ada di branch [`dev`](https://github.com/Luftschloss06/BUMDes-ASP-/tree/dev).**
 
-### 1. Akses Aplikasi
-Buka browser dan akses:
-```
-http://127.0.0.1:8000
-```
-Sistem akan otomatis mengarahkan ke halaman **Login**.
+## Status rilis
 
----
+| Item | Nilai |
+|---|---|
+| Versi | `v1.1.4` |
+| Status | Feature freeze; demo untuk pengujian SUS |
+| Aplikasi online | [desatirta.up.railway.app](https://desatirta.up.railway.app) |
+| Kode sumber | [branch `dev`](https://github.com/Luftschloss06/BUMDes-ASP-/tree/dev) |
+| Catatan rilis | [CHANGELOG.md](https://github.com/Luftschloss06/BUMDes-ASP-/blob/dev/CHANGELOG.md) |
+| Serah terima deploy | [HANDOVER.md](https://github.com/Luftschloss06/BUMDes-ASP-/blob/dev/HANDOVER.md) |
 
-### 2. Halaman Login
-Pada halaman login, pengguna melakukan tiga langkah:
+## Akses aplikasi
 
-1. **Pilih Wewenang** — pilih salah satu role sesuai jabatan:
+Deployment yang sudah diterapkan:
 
-   | Role | Jabatan | Akses Setelah Login |
-   |------|---------|---------------------|
-   | Admin | Administrator sistem | Manajemen akun dan peran |
-   | Pengelola | Pengelola operasional BUMDes | Dashboard operasional unit |
-   | Direktur | Direktur BUMDes | Ringkasan kinerja dan laporan |
-   | Pemdes | Pemerintah Desa | Pemantauan keuangan desa |
+**[desatirta.up.railway.app](https://desatirta.up.railway.app)**
 
-2. **Masukkan Username** — NIK penduduk atau nama akun terdaftar
-3. **Masukkan Password** — kata sandi akun
+Deployment ini memakai data demo untuk pengujian SUS, bukan data warga
+sebenarnya.
 
-Klik tombol **Masuk ke Sistem Desa** untuk melanjutkan.
+## Akun demo dan peran
 
-> Jika username, password, atau role tidak cocok, sistem menampilkan pesan kesalahan dan pengguna diminta mencoba kembali.
+Semua akun memakai kata sandi **`rahasia123`**.
 
----
+| Peran | Username | Halaman setelah masuk | Kegunaan utama |
+|---|---|---|---|
+| Admin | `admin.platform1` | Registrasi BUMDes | Mendaftarkan BUMDes baru serta mengelola akun dan peran |
+| Pengelola | `pengelola.bd01` | Dashboard Pengelola | Mencatat transaksi, tagihan, pembayaran, unit usaha, dan data master |
+| Direktur | `direktur.bd01` | Dashboard Direktur BUMDes | Melihat ringkasan kinerja, laporan, tunggakan, dan transaksi (baca saja) |
+| Pemdes | `pemdes.bd01` | Dashboard Pengawasan Pemerintah Desa | Memantau keuangan desa, transaksi (baca saja), ekspor laporan, dan MUSDES |
 
-### 3. Dashboard per Role
+### Cara masuk
 
-Setelah login berhasil, pengguna diarahkan ke dashboard sesuai role-nya:
+1. Buka **[desatirta.up.railway.app](https://desatirta.up.railway.app)**.
+2. Pilih role yang sesuai pada pilihan **Wewenang Akses Terverifikasi**
+   (Admin, Pengelola, Direktur, atau Pemdes).
+3. Masukkan username dari tabel di atas.
+4. Masukkan kata sandi **`rahasia123`**.
+5. Klik **Masuk**.
+6. Untuk berpindah role, klik **Logout**, lalu ulangi langkah 2–5 memakai akun
+   role lain.
 
-- **Admin** → `/akun` — kelola pengguna dan hak akses
-- **Pengelola** → `/dashboard/pengelola` — pencatatan kas harian dan inventaris
-- **Direktur** → `/dashboard/direktur` — ringkasan kinerja dan laporan keuangan
-- **Pemdes** → `/dashboard/pemdes` — pemantauan keuangan dan dividen desa
+Role harus sama dengan akun yang dipakai. Jika tidak cocok, aplikasi
+menampilkan pesan "NIK/akun, kata sandi, atau wewenang tidak cocok."
 
----
+## Struktur repositori
 
-### 4. Navigasi Sistem
-Setelah masuk, sidebar di sisi kiri menampilkan:
-- Nama dan role pengguna yang sedang aktif
-- Menu navigasi ke halaman-halaman yang tersedia
-- Tombol **Keluar** untuk mengakhiri sesi
+| Lokasi | Isi |
+|---|---|
+| `main` | Dokumen arsitektur dan panduan penggunaan (halaman ini) |
+| `dev` | Kode sumber aplikasi Laravel versi terbaru |
+| Tag `v1.1.4` | Rilis aplikasi terbaru |
 
----
+Dokumen arsitektur pada `main` tersusun dalam folder:
 
-### 5. Logout
-Klik tombol **Keluar** di sidebar. Sistem akan:
-1. Menghapus sesi login
-2. Mengarahkan kembali ke halaman login
+- `00_Vision`, `01_Business`, `02_Data`, `03_Application`
+- `04_Technology`, `05_Opportunities`, `06_Governance`
+- `07_Evidence`, `08_Source`, `09_Pitch`
 
----
+## Dokumentasi
 
-## Instalasi dan Menjalankan Proyek
+- [Panduan deployment](https://github.com/Luftschloss06/BUMDes-ASP-/blob/dev/DEPLOYMENT.md)
+- [Checklist deploy singkat](https://github.com/Luftschloss06/BUMDes-ASP-/blob/dev/deploy/README.md)
+- [Serah terima ke tim jaringan/server](https://github.com/Luftschloss06/BUMDes-ASP-/blob/dev/HANDOVER.md)
+- [Skema dan impor database](https://github.com/Luftschloss06/BUMDes-ASP-/blob/dev/database/mysql/README.md)
+
+## Menjalankan di lokal
+
+Jalankan dari branch `dev`, bukan `main`:
 
 ```bash
-# 1. Clone repository
-git clone https://github.com/Luftschloss06/BUMDes-ASP-.git
+git clone --branch dev https://github.com/Luftschloss06/BUMDes-ASP-.git
 cd BUMDes-ASP-
-
-# 2. Checkout ke branch aktif
-git checkout dev
-
-# 3. Install dependencies
 composer install
-
-# 4. Salin file environment
 cp .env.example .env
-
-# 5. Generate application key
 php artisan key:generate
 
-# 6. Jalankan migrasi database
-php artisan migrate
+# impor database demo (30 BUMDes + akun demo)
+bash deploy/import-database.sh --with-demo
 
-# 7. Buat akun uji (opsional)
-php artisan tinker
-# Jalankan di dalam tinker:
-# App\Models\User::create(['name'=>'Pengelola Uji','username'=>'pengelola01','email'=>'p@desa.test','password'=>bcrypt('rahasia123'),'role'=>'pengelola']);
-
-# 8. Jalankan server
 php artisan serve
 ```
 
----
-
-## Struktur Branch
-
-| Branch | Fungsi |
-|--------|--------|
-| `main` | Branch produksi — hanya menerima perubahan yang sudah dikonfirmasi |
-| `dev` | Branch integrasi — tempat review sebelum masuk ke main |
-| `feature/setup-laravel` | Branch pengembangan fitur |
-
----
+Buka `http://127.0.0.1:8000`, lalu masuk memakai akun demo di atas.
 
 ## Teknologi
 
 - **Framework:** Laravel 12
-- **Database:** MySQL
-- **Frontend:** Blade Template + CSS custom (token desain dari Figma)
-- **Autentikasi:** Laravel Auth bawaan dengan sistem role kustom (sementara)
+- **Bahasa:** PHP 8.2+
+- **Database:** MySQL/MariaDB
+- **Frontend:** Blade Template + CSS kustom
+- **Autentikasi:** Laravel Auth dengan sistem role `admin`, `pengelola`,
+  `direktur`, dan `pemdes`
+
+## Keamanan
+
+- Deployment Railway memakai data demo dan kata sandi demo; jangan dipakai
+  untuk data warga sebenarnya.
+- Jangan commit `.env` atau kredensial asli.
+- Buat `APP_KEY` di server dengan `php artisan key:generate`.
+- Aktifkan HTTPS dan HTTP Basic Auth (`BASIC_AUTH_USER`, `BASIC_AUTH_PASS`)
+  bila aplikasi dipakai di luar lingkungan demo.
+- Gunakan user MySQL terbatas, bukan `root`.
