@@ -198,6 +198,7 @@ class DataPelangganLayananController extends Controller
         $meter = (float) ($customer->meter_akhir ?? 0);
 
         return [
+            'id' => $customer->id,
             'no_pelanggan' => $customer->kode_pelanggan,
             'no_meter' => $customer->no_meteran,
             'nama' => $customer->nama_pelanggan,

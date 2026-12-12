@@ -352,6 +352,7 @@
                                         </button>
                                         @if ($isAktif)
                                             <button class="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-primary transition-colors"
+                                                    data-pelanggan-id="{{ $pelanggan->id }}"
                                                     onclick='openEditPelanggan(@json($pelanggan))'
                                                     title="Ubah Data"
                                                     type="button">
@@ -594,12 +595,23 @@
                     <span class="material-symbols-outlined text-[16px] text-primary">info</span>
                     Terakhir diperbarui oleh Petugas Loket ({{ auth()->user()->name ?? 'Bpk. Hartono' }}) pada 24 Okt 2024, 08:30 WIB
                 </span>
+                @if($sopUnitId && auth()->user()->role === 'pengelola')
                 <a class="text-primary hover:underline font-body-semibold flex items-center gap-0.5"
-                   href="#"
-                   onclick="alert('Membuka manual SOP Tata Kelola Master BUMDes Tirta Mandiri'); return false;">
+                   href="{{ route('template-layanan.unduh-sop', ['unit_id' => $sopUnitId]) }}">
                     <span>Unduh Pedoman SOP</span>
                     <span class="material-symbols-outlined text-[14px]">open_in_new</span>
                 </a>
+                @elseif($sopUnitId)
+                <span class="text-outline font-body-semibold flex items-center gap-0.5" title="SOP unit dikelola oleh Pengelola BUMDes">
+                    <span>SOP dikelola Pengelola BUMDes</span>
+                    <span class="material-symbols-outlined text-[14px]">info</span>
+                </span>
+                @else
+                <span class="text-outline font-body-semibold flex items-center gap-0.5" title="Template layanan belum tersedia untuk unit ini">
+                    <span>Pedoman SOP belum tersedia</span>
+                    <span class="material-symbols-outlined text-[14px]">info</span>
+                </span>
+                @endif
             </div>
         </div>
 
@@ -1321,5 +1333,14 @@
         url.searchParams.set('tab', currentTab);
         window.location.href = url.toString();
     });
+
+    // Buka modal edit otomatis saat datang dari tautan "Edit Data" pelanggan.
+    (function autoOpenEditFromQuery() {
+        const editId = new URL(window.location.href).searchParams.get('edit');
+        if (!editId) return;
+
+        const tombol = document.querySelector(`[data-pelanggan-id="${editId}"]`);
+        if (tombol) tombol.click();
+    })();
 </script>
 @endpush

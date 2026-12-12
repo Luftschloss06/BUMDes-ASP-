@@ -49,7 +49,7 @@ class DaftarTagihanController extends Controller
         $search = trim((string) $request->query('q', ''));
 
         $query = (clone $baseQuery)
-            ->with(['pelanggan', 'unitUsaha'])
+            ->with(['pelanggan', 'unitUsaha', 'transaksi'])
             ->orderByDesc('periode')
             ->orderBy('nomor_invoice');
 
@@ -270,6 +270,9 @@ class DaftarTagihanController extends Controller
             'due_sub_color' => $isPaid ? 'text-secondary font-medium' : ($isOverdue ? 'text-error font-bold' : 'text-tertiary font-medium'),
             'status_code' => $status,
             'status_label' => $statusLabel,
+            'kuitansi_url' => $tagihan->transaksi?->nomor_transaksi
+                ? route('transaksi-keuangan.kuitansi', $tagihan->transaksi->nomor_transaksi)
+                : null,
             'row_bg' => $isOverdue ? 'bg-error-container/5 hover:bg-error-container/10' : 'hover:bg-surface',
             'is_subsidi' => $isSubsidi,
         ];

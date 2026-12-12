@@ -246,14 +246,28 @@
                                             <span class="material-symbols-outlined text-[18px]">lock_open</span>
                                         </button>
                                     @else
-                                        <button onclick="alert('Form pencatatan meteran manual untuk {{ $row['no_pelanggan'] }} ({{ $row['nama'] }}) siap dibuka.')" class="w-8 h-8 rounded-lg text-primary hover:bg-surface-container flex items-center justify-center transition-colors" title="Catat Meteran Manual" type="button">
+                                        <a href="{{ route('catat-meter-tagihan', ['unit_id' => $unit->id, 'customer_id' => $row['id']]) }}" class="w-8 h-8 rounded-lg text-primary hover:bg-surface-container flex items-center justify-center transition-colors" title="Catat Meteran Manual">
                                             <span class="material-symbols-outlined text-[18px]">speed</span>
-                                        </button>
+                                        </a>
                                     @endif
-                                    <button onclick="alert('Sunting data sambungan {{ $row['no_pelanggan'] }} - {{ $row['nama'] }}.')" class="w-8 h-8 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface flex items-center justify-center transition-colors" title="Edit Data" type="button">
+                                    @if(!$row['is_sealed'])
+                                    <a href="{{ route('data-master.index', ['unit' => 'pam', 'tab' => 'pelanggan', 'edit' => $row['id']]) }}" class="w-8 h-8 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface flex items-center justify-center transition-colors" title="Edit Data">
                                         <span class="material-symbols-outlined text-[18px]">edit</span>
-                                    </button>
-                                    <button onclick="alert('Detail Sambungan: {{ $row['no_pelanggan'] }} | Meter: {{ $row['no_meter'] }} | {{ $row['rt_rw'] }}, {{ $row['dusun_nama'] }}.')" class="w-8 h-8 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface flex items-center justify-center transition-colors" title="Rincian Sambungan" type="button">
+                                    </a>
+                                    @endif
+                                    <button onclick="openCustomerDetail(this)"
+                                            class="w-8 h-8 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface flex items-center justify-center transition-colors"
+                                            title="Rincian Sambungan"
+                                            type="button"
+                                            data-kode="{{ $row['no_pelanggan'] }}"
+                                            data-nama="{{ $row['nama'] }}"
+                                            data-meter="{{ $row['no_meter'] }}"
+                                            data-meter-akhir="{{ $row['meter_akhir'] }}"
+                                            data-kategori="{{ $row['kategori_label'] }}"
+                                            data-tarif="{{ $row['tarif_label'] }}"
+                                            data-kontak="{{ $row['kontak'] }}"
+                                            data-alamat="{{ $row['rt_rw'] }}, {{ $row['dusun_nama'] }}"
+                                            data-status="{{ $row['status_label'] }}">
                                         <span class="material-symbols-outlined text-[18px]">more_vert</span>
                                     </button>
                                 </div>
@@ -335,10 +349,10 @@
             </div>
             <div class="mt-4 pt-3 flex items-center justify-between">
                 <span class="font-caption text-caption text-on-surface-variant">Petugas Lapangan: 3 Orang</span>
-                <button onclick="alert('Jadwal catat meter {{ $unit->nama_unit }} mengikuti konfigurasi template layanan.')" class="font-label-md text-label-md text-primary font-semibold hover:underline flex items-center gap-1" type="button">
+                <a href="{{ route('template-layanan', ['unit_id' => $unit->id]) }}" class="font-label-md text-label-md text-primary font-semibold hover:underline flex items-center gap-1">
                     <span>Lihat Jadwal</span>
                     <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
-                </button>
+                </a>
             </div>
         </div>
     </div>
@@ -463,6 +477,71 @@
             </div>
         </form>
     </div>
+
+    <!-- Modal: Rincian Sambungan Pelanggan -->
+    <div class="fixed inset-0 z-50 hidden items-center justify-center bg-primary/40 backdrop-blur-sm p-4" id="modalDetailPelanggan">
+        <div class="bg-surface-container-lowest rounded-2xl shadow-xl w-full max-w-lg overflow-hidden">
+            <div class="px-space-lg py-4 bg-surface-container-low flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary text-[22px]">water_drop</span>
+                    <div>
+                        <h3 class="font-title-md text-title-md text-primary font-bold">Rincian Sambungan</h3>
+                        <p class="font-caption text-caption text-on-surface-variant" id="detailSubtitle">-</p>
+                    </div>
+                </div>
+                <button class="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container transition-colors" onclick="closeCustomerDetail()" type="button">
+                    <span class="material-symbols-outlined text-[20px]">close</span>
+                </button>
+            </div>
+
+            <div class="p-space-lg space-y-3">
+                <dl class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-body-md font-body-md">
+                    <div class="sm:col-span-3">
+                        <dt class="font-caption text-caption text-on-surface-variant">Nama Pelanggan</dt>
+                        <dd class="font-body-semibold text-body-semibold text-on-surface" id="detailNama">-</dd>
+                    </div>
+                    <div>
+                        <dt class="font-caption text-caption text-on-surface-variant">No. Pelanggan</dt>
+                        <dd class="font-mono text-on-surface" id="detailKode">-</dd>
+                    </div>
+                    <div>
+                        <dt class="font-caption text-caption text-on-surface-variant">No. Meteran</dt>
+                        <dd class="font-mono text-on-surface" id="detailMeter">-</dd>
+                    </div>
+                    <div>
+                        <dt class="font-caption text-caption text-on-surface-variant">Status</dt>
+                        <dd class="font-body-semibold text-on-surface" id="detailStatus">-</dd>
+                    </div>
+                    <div>
+                        <dt class="font-caption text-caption text-on-surface-variant">Golongan</dt>
+                        <dd class="text-on-surface" id="detailKategori">-</dd>
+                    </div>
+                    <div>
+                        <dt class="font-caption text-caption text-on-surface-variant">Tarif</dt>
+                        <dd class="text-on-surface" id="detailTarif">-</dd>
+                    </div>
+                    <div>
+                        <dt class="font-caption text-caption text-on-surface-variant">Meter Akhir</dt>
+                        <dd class="text-on-surface" id="detailMeterAkhir">-</dd>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <dt class="font-caption text-caption text-on-surface-variant">Kontak</dt>
+                        <dd class="text-on-surface" id="detailKontak">-</dd>
+                    </div>
+                    <div class="sm:col-span-3">
+                        <dt class="font-caption text-caption text-on-surface-variant">Alamat Sambungan</dt>
+                        <dd class="text-on-surface" id="detailAlamat">-</dd>
+                    </div>
+                </dl>
+            </div>
+
+            <div class="px-space-lg py-4 bg-surface-container-low flex items-center justify-end">
+                <button class="h-11 px-6 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-body-semibold text-body-semibold transition-colors" onclick="closeCustomerDetail()" type="button">
+                    Tutup
+                </button>
+            </div>
+        </div>
+    </div>
 </div>
 @endsection
 
@@ -499,6 +578,37 @@
             });
         }
     })();
+
+    function openCustomerDetail(button) {
+        const data = button.dataset;
+        const modal = document.getElementById('modalDetailPelanggan');
+        if (!modal) return;
+
+        document.getElementById('detailSubtitle').textContent = `${data.kode || '-'} • ${data.nama || '-'}`;
+        document.getElementById('detailNama').textContent = data.nama || '-';
+        document.getElementById('detailKode').textContent = data.kode || '-';
+        document.getElementById('detailMeter').textContent = data.meter || '-';
+        document.getElementById('detailStatus').textContent = data.status || '-';
+        document.getElementById('detailKategori').textContent = data.kategori || '-';
+        document.getElementById('detailTarif').textContent = data.tarif || '-';
+        document.getElementById('detailMeterAkhir').textContent = data.meterAkhir || '-';
+        document.getElementById('detailKontak').textContent = data.kontak || '-';
+        document.getElementById('detailAlamat').textContent = data.alamat || '-';
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    }
+
+    function closeCustomerDetail() {
+        const modal = document.getElementById('modalDetailPelanggan');
+        if (!modal) return;
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    }
+
+    document.getElementById('modalDetailPelanggan')?.addEventListener('click', function(event) {
+        if (event.target === this) closeCustomerDetail();
+    });
 </script>
 @endpush
 

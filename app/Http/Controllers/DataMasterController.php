@@ -39,6 +39,30 @@ class DataMasterController extends Controller
     }
 
     /**
+     * Unit usaha yang memiliki template layanan untuk kode unit Data Master.
+     */
+    protected function templateUnitId(string $unitKode): ?int
+    {
+        $query = UnitUsaha::query()->where('status', 'aktif');
+
+        $unit = match ($unitKode) {
+            'pam' => (clone $query)->where('kategori', 'like', '%Air Bersih%')->orderBy('id')->first(),
+            'sembako' => (clone $query)->where(fn ($q) => $q
+                ->where('nama_unit', 'like', '%Sembako%')
+                ->orWhere('kategori', 'like', '%Perdagangan%'))->orderBy('id')->first(),
+            'wisata' => (clone $query)->where(fn ($q) => $q
+                ->where('nama_unit', 'like', '%Wisata%')
+                ->orWhere('kategori', 'like', '%Pariwisata%'))->orderBy('id')->first(),
+            'traktor' => (clone $query)->where(fn ($q) => $q
+                ->where('nama_unit', 'like', '%Traktor%')
+                ->orWhere('kategori', 'like', '%Sewa%'))->orderBy('id')->first(),
+            default => null,
+        };
+
+        return $unit?->id;
+    }
+
+    /**
      * Mengambil data pelanggan per unit usaha (DB atau session fallback).
      */
     protected function getPelanggans(string $unitKode): Collection
@@ -120,6 +144,8 @@ class DataMasterController extends Controller
         $nextLayananNum = str_pad((string) (($layanans->max('id') ?? 0) + 1), 2, '0', STR_PAD_LEFT);
         $nextKodeLayanan = "SRV-PAM-{$nextLayananNum}";
 
+        $sopUnitId = $this->templateUnitId($selectedUnit);
+
         return view('data-master.index', compact(
             'units',
             'selectedUnit',
@@ -132,7 +158,8 @@ class DataMasterController extends Controller
             'stats',
             'nextKodePelanggan',
             'nextKodeProduk',
-            'nextKodeLayanan'
+            'nextKodeLayanan',
+            'sopUnitId'
         ));
     }
 
