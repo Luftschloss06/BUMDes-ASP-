@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Akun;
+use App\Support\DatabaseCollation;
 use App\Support\Tenant;
 use Illuminate\Support\Facades\DB;
 use Throwable;
@@ -30,24 +31,26 @@ class TransaksiService
         $kasKode = $this->kasKode($bumdesId);
         $jenis = $data['jenis'] === 'in' ? 'pemasukan' : 'pengeluaran';
 
-        DB::select(
-            'CALL sp_catat_transaksi(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, @o_transaksi)',
-            [
-                $bumdesId,
-                $data['unit_usaha_id'],
-                $data['tanggal'],
-                $jenis,
-                $akun->kode_akun,
-                $kasKode,
-                $data['pelanggan_id'] ?? null,
-                $data['produk_id'] ?? null,
-                $data['jumlah'],
-                $data['keterangan'] ?? null,
-                auth()->id(),
-            ]
-        );
+        return DatabaseCollation::jalankan(function () use ($bumdesId, $data, $jenis, $akun, $kasKode) {
+            DB::select(
+                'CALL sp_catat_transaksi(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, @o_transaksi)',
+                [
+                    $bumdesId,
+                    $data['unit_usaha_id'],
+                    $data['tanggal'],
+                    $jenis,
+                    $akun->kode_akun,
+                    $kasKode,
+                    $data['pelanggan_id'] ?? null,
+                    $data['produk_id'] ?? null,
+                    $data['jumlah'],
+                    $data['keterangan'] ?? null,
+                    auth()->id(),
+                ]
+            );
 
-        return (int) (DB::selectOne('SELECT @o_transaksi AS id')->id ?? 0);
+            return (int) (DB::selectOne('SELECT @o_transaksi AS id')->id ?? 0);
+        });
     }
 
     /**
@@ -55,17 +58,19 @@ class TransaksiService
      */
     public function batalkan(int $transaksiId, string $alasan, ?string $tanggal = null): int
     {
-        DB::select(
-            'CALL sp_batalkan_transaksi(?, ?, ?, ?, @o_jurnal)',
-            [
-                $transaksiId,
-                $alasan,
-                auth()->id(),
-                $tanggal ?? now()->toDateString(),
-            ]
-        );
+        return DatabaseCollation::jalankan(function () use ($transaksiId, $alasan, $tanggal) {
+            DB::select(
+                'CALL sp_batalkan_transaksi(?, ?, ?, ?, @o_jurnal)',
+                [
+                    $transaksiId,
+                    $alasan,
+                    auth()->id(),
+                    $tanggal ?? now()->toDateString(),
+                ]
+            );
 
-        return (int) (DB::selectOne('SELECT @o_jurnal AS id')->id ?? 0);
+            return (int) (DB::selectOne('SELECT @o_jurnal AS id')->id ?? 0);
+        });
     }
 
     /**
@@ -151,6 +156,11 @@ class TransaksiService
      */
     public function pesanError(Throwable $e): string
     {
+        if (DatabaseCollation::tidakCocok($e)) {
+            return 'Data belum dapat disimpan karena pengaturan collation database belum sinkron. '
+                . 'Jalankan "php artisan db:perbaiki-collation" atau hubungi administrator sistem.';
+        }
+
         $message = $e->getMessage();
 
         if (preg_match('/SQLSTATE\[\w+\]:[^:]*:\s*\d*\s*(.+?)(?:\s*\(Connection|$)/s', $message, $m)) {

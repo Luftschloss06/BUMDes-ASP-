@@ -37,6 +37,10 @@ Perbaikan form registrasi BUMDes pada role Admin.
   audit log, akun & peran, bundel MUSDES, buku induk pelanggan, serta pusat
   ekspor laporan.
 - Nama wilayah pada laporan tidak lagi berulang ("Desa Desa ...").
+- Pencatatan meter/tagihan dan transaksi keuangan tidak lagi gagal karena
+  perbedaan collation. Bila error 1267 terdeteksi, aplikasi otomatis membangun
+  ulang view dan stored procedure dengan collation eksplisit, lalu mengulang
+  penyimpanan sekali tanpa kehilangan data.
 
 ## [1.1.3] - 2026-12-12
 

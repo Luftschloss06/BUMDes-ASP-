@@ -419,6 +419,13 @@ Perintah ini membuat ulang seluruh stored procedure dari
 `database/mysql/07_stored_procedure.sql` dengan `CHARACTER SET utf8mb4 COLLATE
 utf8mb4_unicode_ci` eksplisit. Untuk deployment Railway, `railway.toml` juga
 menjalankannya otomatis sebagai `preDeployCommand` pada setiap deploy.
+
+Sejak rilis ini, aplikasi juga memulihkan diri sendiri: bila penyimpanan
+transaksi, meter, atau pembayaran gagal dengan error 1267, aplikasi membangun
+ulang view kompatibilitas dan stored procedure secara otomatis lalu mengulang
+penyimpanan satu kali. Jadi pengguna tidak perlu menjalankan perintah manual
+selama user database berhak membuat view/procedure.
+
 Alternatif tanpa akses shell aplikasi:
 
 ```bash

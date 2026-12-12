@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\DatabaseCollation;
 use App\Support\Tenant;
 use Illuminate\Support\Facades\DB;
 use Throwable;
@@ -51,19 +52,23 @@ class TagihanService
         int $meterAkhir,
         ?string $tglCatat = null
     ): int {
-        DB::select(
-            'CALL sp_catat_pemakaian_tagihan(?, ?, ?, ?, ?, ?, @o_tagihan)',
-            [
-                $pelangganId,
-                $periodeId,
-                $meterAwal,
-                $meterAkhir,
-                $tglCatat ?: now()->toDateString(),
-                auth()->id(),
-            ]
-        );
+        $tagihanId = DatabaseCollation::jalankan(function () use ($pelangganId, $periodeId, $meterAwal, $meterAkhir, $tglCatat) {
+            DB::select(
+                'CALL sp_catat_pemakaian_tagihan(?, ?, ?, ?, ?, ?, @o_tagihan)',
+                [
+                    $pelangganId,
+                    $periodeId,
+                    $meterAwal,
+                    $meterAkhir,
+                    $tglCatat ?: now()->toDateString(),
+                    auth()->id(),
+                ]
+            );
 
-        return (int) (DB::selectOne('SELECT @o_tagihan AS id')->id ?? 0);
+            return (int) (DB::selectOne('SELECT @o_tagihan AS id')->id ?? 0);
+        });
+
+        return $tagihanId;
     }
 
     /**
@@ -74,17 +79,21 @@ class TagihanService
     {
         $kasKode = $kasKode ?: $this->kasKode();
 
-        DB::select(
-            'CALL sp_catat_pembayaran(?, ?, ?, ?, @o_pembayaran)',
-            [
-                $tagihanId,
-                $tglBayar ?: now()->toDateString(),
-                $kasKode,
-                auth()->id(),
-            ]
-        );
+        $pembayaranId = DatabaseCollation::jalankan(function () use ($tagihanId, $tglBayar, $kasKode) {
+            DB::select(
+                'CALL sp_catat_pembayaran(?, ?, ?, ?, @o_pembayaran)',
+                [
+                    $tagihanId,
+                    $tglBayar ?: now()->toDateString(),
+                    $kasKode,
+                    auth()->id(),
+                ]
+            );
 
-        return (int) (DB::selectOne('SELECT @o_pembayaran AS id')->id ?? 0);
+            return (int) (DB::selectOne('SELECT @o_pembayaran AS id')->id ?? 0);
+        });
+
+        return $pembayaranId;
     }
 
     /**
@@ -140,6 +149,11 @@ class TagihanService
      */
     public function pesanError(Throwable $e): string
     {
+        if (DatabaseCollation::tidakCocok($e)) {
+            return 'Data belum dapat disimpan karena pengaturan collation database belum sinkron. '
+                . 'Jalankan "php artisan db:perbaiki-collation" atau hubungi administrator sistem.';
+        }
+
         $message = $e->getMessage();
 
         if (preg_match('/SQLSTATE\[\w+\]:[^:]*:\s*\d*\s*(.+?)(?:\s*\(Connection|$)/s', $message, $m)) {
