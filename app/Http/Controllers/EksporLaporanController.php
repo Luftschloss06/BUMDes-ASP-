@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\UnduhanXlsx;
 use App\Support\Tenant;
+use App\Support\XlsxWriter;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -13,6 +15,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class EksporLaporanController extends Controller
 {
+    use UnduhanXlsx;
     /**
      * Katalog dokumen laporan yang dapat diekspor.
      */
@@ -121,10 +124,14 @@ class EksporLaporanController extends Controller
 
         $context = $this->context($request);
         $report = $this->buildReport($context['report_type'], $context['unit'], $context['period']);
-        $filename = $report['filename']($validated['format'] === 'pdf' ? 'pdf' : 'csv');
+        $filename = $report['filename']($validated['format'] === 'pdf' ? 'pdf' : 'xlsx');
 
         if ($validated['format'] === 'xlsx') {
-            return $this->streamCsv($report, $filename);
+            if ($this->bisaUnduhXlsx()) {
+                return $this->unduhXlsx($this->susunWorkbookLaporan($report), $filename);
+            }
+
+            return $this->streamCsv($report, $report['filename']('csv'));
         }
 
         return view('laporan.ekspor_print', [
@@ -809,7 +816,7 @@ class EksporLaporanController extends Controller
             'rows' => $report['preview_rows'],
             'meta' => [
                 'filename_pdf' => ($report['filename'])('pdf'),
-                'filename_xlsx' => ($report['filename'])('csv'),
+                'filename_xlsx' => ($report['filename'])('xlsx'),
                 'hash' => $report['hash'],
                 'generated_at' => now()->translatedFormat('d M Y, H:i') . ' WIB',
                 'row_count' => count($report['rows']),
@@ -819,6 +826,72 @@ class EksporLaporanController extends Controller
 
     /**
      * Unduh CSV ber-BOM UTF-8 (kompatibel Excel).
+     */
+    /**
+     * Susun workbook Excel (.xlsx) untuk laporan yang diekspor.
+     */
+    private function susunWorkbookLaporan(array $report): XlsxWriter
+    {
+        $columns = array_values($report['columns']);
+        $kolomAngka = [];
+
+        foreach ($columns as $index => $nama) {
+            if (stripos($nama, '(RP)') !== false) {
+                $kolomAngka[] = $index;
+            }
+        }
+
+        $writer = (new XlsxWriter($report['file_prefix']))->setWidths($this->lebarKolom(count($columns)));
+        $writer->addTitleRow($report['preview_title'], count($columns));
+        $writer->addMetaRow('Lembaga', $this->lembaga()['nama'], count($columns));
+        $writer->addMetaRow('Unit Usaha', $report['unit_label'], count($columns));
+        $writer->addMetaRow('Periode', $report['period_label'], count($columns));
+        $writer->addMetaRow('Kode Verifikasi Audit', $report['hash'], count($columns));
+        $writer->addMetaRow('Dicetak', now()->format('d/m/Y H:i') . ' WIB', count($columns));
+        $writer->addEmptyRow();
+        $writer->addHeaderRow($columns);
+
+        foreach ($report['csv_rows'] as $row) {
+            $writer->addDataRow($row, $kolomAngka);
+        }
+
+        foreach ($report['csv_footer'] as $row) {
+            $cells = [];
+
+            foreach (array_values($row) as $index => $value) {
+                $angka = in_array($index, $kolomAngka, true) && is_numeric($value);
+
+                $cells[] = $angka
+                    ? ['v' => (float) $value, 's' => XlsxWriter::STYLE_TOTAL_NUMBER]
+                    : ['v' => (string) $value, 's' => XlsxWriter::STYLE_TOTAL_LABEL];
+            }
+
+            $writer->addRow($cells);
+        }
+
+        $writer->addEmptyRow();
+        $writer->addNoteRow(
+            'Jumlah baris data: ' . count($report['csv_rows']) . '. Dokumen dibentuk otomatis dari jurnal resmi BUMDes.',
+            count($columns)
+        );
+
+        return $writer;
+    }
+
+    /**
+     * Lebar kolom proporsional sederhana untuk laporan tabel.
+     *
+     * @return list<float>
+     */
+    private function lebarKolom(int $jumlah): array
+    {
+        $lebar = [22.0, 34.0, 20.0, 24.0, 26.0, 18.0, 18.0, 18.0, 18.0, 18.0, 18.0, 18.0];
+
+        return array_slice(array_pad($lebar, $jumlah, 18.0), 0, $jumlah);
+    }
+
+    /**
+     * Cadangan CSV bila ekstensi zip tidak tersedia.
      */
     private function streamCsv(array $report, string $filename): StreamedResponse
     {

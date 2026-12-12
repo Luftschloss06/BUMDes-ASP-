@@ -169,11 +169,11 @@
                                 <div class="w-12 h-12 rounded-xl bg-secondary text-on-secondary flex items-center justify-center shadow-sm">
                                     <span class="material-symbols-outlined text-[28px]">table_view</span>
                                 </div>
-                                <span class="bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm px-2.5 py-1 rounded-full font-bold">.CSV</span>
+                                <span class="bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm px-2.5 py-1 rounded-full font-bold">.XLSX</span>
                             </div>
-                            <h3 class="font-headline-sm text-headline-sm text-primary mb-1">Microsoft Excel (CSV)</h3>
+                            <h3 class="font-headline-sm text-headline-sm text-primary mb-1">Microsoft Excel (.xlsx)</h3>
                             <p class="font-caption text-caption text-on-surface-variant">
-                                Format tabel terstruktur (CSV UTF-8 kompatibel Excel) siap diolah tim auditor internal atau inspektorat daerah.
+                                Berkas Excel bertabel (kolom terpisah, angka numerik, dan total siap dihitung) untuk tim auditor internal atau inspektorat daerah.
                             </p>
                         </div>
                         <div class="mt-space-md pt-space-sm flex items-center justify-between">
@@ -351,7 +351,7 @@
 
                     <button class="w-full h-11 px-space-md rounded-lg bg-secondary hover:bg-on-secondary-container text-on-secondary font-body-semibold text-body-semibold flex items-center justify-center gap-space-sm shadow transition-all active:scale-[0.99]" onclick="triggerDownload('xlsx')" type="button">
                         <span class="material-symbols-outlined text-[20px]">table_view</span>
-                        <span>Download Data Tabel Excel (.csv)</span>
+                        <span>Download Data Tabel Excel (.xlsx)</span>
                     </button>
 
                     <a href="{{ route(config('bumdes.roles.'.auth()->user()->role.'.home')) }}" class="w-full h-10 px-space-md rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-body-semibold text-body-semibold flex items-center justify-center gap-space-xs transition-colors">
@@ -546,7 +546,7 @@
         });
 
         const url = downloadEndpoint + '?' + params.toString();
-        const extName = formatType === 'xlsx' ? 'Microsoft Excel (.csv)' : 'PDF Resmi';
+        const extName = formatType === 'xlsx' ? 'Microsoft Excel (.xlsx)' : 'PDF Resmi';
 
         showToast(`Menyiapkan Berkas ${extName}...`, document.getElementById('metaFilename').textContent);
 

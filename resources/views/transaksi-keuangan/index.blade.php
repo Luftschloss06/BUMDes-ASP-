@@ -70,7 +70,7 @@
                     <a href="{{ route('transaksi-keuangan.export.xls') }}"
                        class="flex items-center gap-2 px-4 py-2 text-body-md text-on-surface hover:bg-surface-container-low transition-colors">
                         <span class="material-symbols-outlined text-[18px] text-primary">table_view</span>
-                        <span>Unduh Excel (.CSV)</span>
+                        <span>Unduh Excel (.xlsx)</span>
                     </a>
                     <a href="{{ route('transaksi-keuangan.export.pdf') }}"
                        target="_blank"

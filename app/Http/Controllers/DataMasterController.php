@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\UnduhanXlsx;
 use App\Models\KategoriPelanggan;
 use App\Models\MasterLayanan;
 use App\Models\MasterPelanggan;
@@ -11,9 +12,9 @@ use App\Models\ProdukLayanan;
 use App\Models\UnitUsaha;
 use App\Support\AuditTrail;
 use App\Support\Tenant;
+use App\Support\XlsxWriter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -22,6 +23,8 @@ use Illuminate\View\View;
 
 class DataMasterController extends Controller
 {
+    use UnduhanXlsx;
+
     /**
      * Daftar unit usaha tersedia untuk pemilih konteks ruang data.
      */
@@ -479,12 +482,53 @@ class DataMasterController extends Controller
     /**
      * Mengekspor data induk pelanggan ke format CSV/Excel atau halaman cetak PDF.
      */
-    public function export(Request $request, string $format): Response
+    public function export(Request $request, string $format): \Symfony\Component\HttpFoundation\Response
     {
         $unitKode = $request->query('unit', 'pam');
         $pelanggans = $this->getPelanggans($unitKode);
 
         if ($format === 'xlsx' || $format === 'csv') {
+            $baseName = 'buku-induk-pelanggan-' . $unitKode;
+
+            if ($format === 'xlsx' && $this->bisaUnduhXlsx()) {
+                $headers = [
+                    'No',
+                    'ID Pelanggan',
+                    'No Meteran',
+                    'Nama Pelanggan',
+                    'Identitas',
+                    'No Telepon',
+                    'Alamat Domisili',
+                    'Golongan',
+                    'Tarif',
+                    'Status',
+                ];
+
+                $writer = (new XlsxWriter('Buku Induk Pelanggan'))->setWidths([6, 18, 20, 32, 24, 18, 40, 22, 22, 12]);
+                $writer->addTitleRow('BUKU INDUK PELANGGAN - ' . mb_strtoupper($unitKode), count($headers));
+                $writer->addMetaRow('Dicetak', now()->format('d/m/Y H:i') . ' WIB', count($headers));
+                $writer->addMetaRow('Jumlah Pelanggan', $pelanggans->count() . ' pelanggan', count($headers));
+                $writer->addEmptyRow();
+                $writer->addHeaderRow($headers);
+
+                foreach ($pelanggans as $index => $p) {
+                    $writer->addDataRow([
+                        $index + 1,
+                        $p->kode_pelanggan,
+                        $p->no_meteran,
+                        $p->nama_pelanggan,
+                        $p->keterangan_identitas ?? '',
+                        $p->no_telepon,
+                        $p->alamat_domisili,
+                        $p->golongan_nama,
+                        $p->tarif_label,
+                        strtoupper($p->status),
+                    ], [0]);
+                }
+
+                return $this->unduhXlsx($writer, $baseName . '.xlsx');
+            }
+
             $lines = ["No,ID Pelanggan,No Meteran,Nama Pelanggan,Identitas,No Telepon,Alamat Domisili,Golongan,Tarif,Status"];
             foreach ($pelanggans as $index => $p) {
                 $row = [
@@ -506,7 +550,7 @@ class DataMasterController extends Controller
 
             return response($csvContent, 200, [
                 'Content-Type' => 'text/csv; charset=UTF-8',
-                'Content-Disposition' => 'attachment; filename="buku-induk-pelanggan-' . $unitKode . '.csv"',
+                'Content-Disposition' => 'attachment; filename="' . $baseName . '.csv"',
             ]);
         }
 

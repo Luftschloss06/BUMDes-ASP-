@@ -2,13 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\UnduhanXlsx;
 use App\Support\Tenant;
+use App\Support\XlsxWriter;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class DashboardPemdesController extends Controller
 {
+    use UnduhanXlsx;
     /**
      * Dashboard pengawasan Pemdes. Semua angka berasal dari transaksi sah.
      */
@@ -55,6 +58,39 @@ class DashboardPemdesController extends Controller
         $data = $this->buildSupervisoryData($selectedPeriod, $selectedUnit, $anchor, $periodOptions, $unitOptions);
 
         if ($format === 'xlsx') {
+            $baseName = 'Bundel_Musdes_BUMDes_' . $selectedPeriod;
+
+            if ($this->bisaUnduhXlsx()) {
+                $headers = ['Komponen Keuangan', 'Nominal (Rp)'];
+
+                $komponen = [
+                    ['Total Omzet Pemasukan', (float) $data['metrics']['pemasukan']],
+                    ['Total Beban Usaha BUMDes', (float) $data['metrics']['beban']],
+                    ['Laba Bersih BUMDes (Surplus)', (float) $data['metrics']['laba_bersih']],
+                    ['Proyeksi PADes (40%)', (float) $data['dividen']['pades']],
+                    ['Penambahan Modal (30%)', (float) $data['dividen']['modal']],
+                    ['Dana Cadangan (20%)', (float) $data['dividen']['cadangan']],
+                    ['Dana Sosial (10%)', (float) $data['dividen']['sosial']],
+                ];
+
+                $writer = (new XlsxWriter('Bundel Musdes'))->setWidths([48, 24]);
+                $writer->addTitleRow('BUNDEL PERTANGGUNGJAWABAN MUSDES - ' . mb_strtoupper($data['entitasNama']), count($headers));
+                $writer->addMetaRow('Periode', $data['periodOptions'][$selectedPeriod], count($headers));
+                $writer->addMetaRow('Cakupan Unit', $data['unitOptions'][$selectedUnit], count($headers));
+                $writer->addMetaRow('Dicetak', now()->format('d/m/Y H:i') . ' WIB', count($headers));
+                $writer->addEmptyRow();
+                $writer->addHeaderRow($headers);
+
+                foreach ($komponen as [$label, $nominal]) {
+                    $writer->addDataRow([$label, $nominal], [1]);
+                }
+
+                $writer->addEmptyRow();
+                $writer->addTotalRow(['Total Pemasukan', (float) $data['metrics']['pemasukan']], 1);
+
+                return $this->unduhXlsx($writer, $baseName . '.xlsx');
+            }
+
             $handle = fopen('php://temp', 'w+');
             fprintf($handle, chr(0xEF) . chr(0xBB) . chr(0xBF));
             foreach ([
@@ -79,7 +115,7 @@ class DashboardPemdesController extends Controller
 
             return response($content, 200, [
                 'Content-Type' => 'text/csv; charset=UTF-8',
-                'Content-Disposition' => 'attachment; filename="Bundel_Musdes_BUMDes_' . $selectedPeriod . '.csv"',
+                'Content-Disposition' => 'attachment; filename="' . $baseName . '.csv"',
             ]);
         }
 

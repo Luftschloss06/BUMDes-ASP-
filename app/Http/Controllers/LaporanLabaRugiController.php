@@ -2,16 +2,21 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\UnduhanXlsx;
 use App\Services\LaporanKeuanganService;
 use App\Support\Tenant;
+use App\Support\XlsxWriter;
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use ZipArchive;
 
 class LaporanLabaRugiController extends Controller
 {
+    use UnduhanXlsx;
     /**
      * Menampilkan Laporan Laba Rugi yang dihitung langsung dari jurnal resmi.
      */
@@ -30,9 +35,12 @@ class LaporanLabaRugiController extends Controller
     }
 
     /**
-     * Mengekspor data Laporan Laba Rugi ke CSV (.xlsx-compatible).
+     * Mengekspor data Laporan Laba Rugi ke berkas Excel (.xlsx) bertabel.
+     *
+     * Jika ekstensi zip tidak tersedia di server, ekspor dialihkan ke CSV
+     * agar pengguna tetap mendapat berkas yang bisa dibuka.
      */
-    public function exportExcel(Request $request): StreamedResponse
+    public function exportExcel(Request $request): BinaryFileResponse|StreamedResponse
     {
         $service = new LaporanKeuanganService();
         $units = $service->unitOptions();
@@ -43,9 +51,127 @@ class LaporanLabaRugiController extends Controller
 
         $data = $this->buildReportData($service, $selectedUnit, $start, $end, $preset, $isCustom, $units, $anchor);
 
-        $filename = 'Laporan_Laba_Rugi_' . $this->slug($data['bumdesNama'])
-            . '_' . $selectedUnit . '_' . $start->format('Ymd') . '_sd_' . $end->format('Ymd') . '.csv';
+        $baseName = 'Laporan_Laba_Rugi_' . $this->slug($data['bumdesNama'])
+            . '_' . $selectedUnit . '_' . $start->format('Ymd') . '_sd_' . $end->format('Ymd');
 
+        if (class_exists(ZipArchive::class)) {
+            return $this->downloadXlsx($data, $baseName . '.xlsx');
+        }
+
+        return $this->streamCsv($data, $baseName . '.csv');
+    }
+
+    /**
+     * Susun berkas .xlsx bertabel: judul, identitas laporan, rincian akun,
+     * subtotal, dan laba bersih.
+     */
+    private function downloadXlsx(array $data, string $filename): BinaryFileResponse
+    {
+        $writer = (new XlsxWriter('Laba Rugi'))->setWidths([16, 52, 34, 20]);
+
+        $writer->addRow([['v' => 'LAPORAN LABA RUGI - ' . mb_strtoupper($data['bumdesNama']), 's' => XlsxWriter::STYLE_TITLE]]);
+        $writer->merge('A1:D1');
+
+        $metadata = [
+            ['Wilayah', $data['wilayah']],
+            ['Periode', $data['periodeLabel']],
+            ['Unit Usaha', $data['unitLabel']],
+            ['Dicetak', $data['summary']['waktu_cetak']],
+            ['Kode Verifikasi', $data['summary']['hash_kredensial']],
+        ];
+
+        foreach ($metadata as [$label, $value]) {
+            $row = $writer->rowCount() + 1;
+            $writer->addRow([
+                ['v' => $label, 's' => XlsxWriter::STYLE_META_LABEL],
+                ['v' => $value, 's' => XlsxWriter::STYLE_META_VALUE],
+            ]);
+            $writer->merge("B{$row}:D{$row}");
+        }
+
+        $writer->addEmptyRow();
+
+        $writer->addRow([
+            ['v' => 'Kode Akun', 's' => XlsxWriter::STYLE_HEADER],
+            ['v' => 'Uraian Akun Rekening Keuangan', 's' => XlsxWriter::STYLE_HEADER],
+            ['v' => 'Unit Penanggungjawab', 's' => XlsxWriter::STYLE_HEADER],
+            ['v' => 'Realisasi (IDR)', 's' => XlsxWriter::STYLE_HEADER],
+        ]);
+
+        $this->tulisSeksi($writer, '1. PENDAPATAN OPERASIONAL (KODE 4-000)');
+        foreach ($data['pendapatanItems'] as $item) {
+            $this->tulisItem($writer, $item);
+        }
+        $this->tulisTotal($writer, 'TOTAL PENDAPATAN OPERASIONAL (A)', $data['summary']['total_pendapatan']);
+
+        $writer->addEmptyRow();
+
+        $this->tulisSeksi($writer, '2. BEBAN OPERASIONAL (KODE 5-000)');
+        foreach ($data['bebanItems'] as $item) {
+            $this->tulisItem($writer, $item);
+        }
+        $this->tulisTotal($writer, 'TOTAL BEBAN OPERASIONAL (B)', $data['summary']['total_beban']);
+
+        $writer->addEmptyRow();
+
+        $this->tulisTotal($writer, 'LABA BERSIH TAHUN BERJALAN (A - B)', $data['summary']['laba_bersih']);
+
+        $writer->addEmptyRow();
+
+        $row = $writer->rowCount() + 1;
+        $writer->addRow([[
+            'v' => 'Laporan dibentuk otomatis dari ' . (int) $data['summary']['jumlah_jurnal']
+                . ' entri jurnal berpasangan. Selisih rekonsiliasi: '
+                . $data['summary']['rekonsiliasi_label'] . '.',
+            's' => XlsxWriter::STYLE_META_VALUE,
+        ]]);
+        $writer->merge("A{$row}:D{$row}");
+
+        return $this->unduhXlsx($writer, $filename);
+    }
+
+    private function tulisSeksi(XlsxWriter $writer, string $judul): void
+    {
+        $row = $writer->rowCount() + 1;
+        $writer->addRow([
+            ['v' => $judul, 's' => XlsxWriter::STYLE_SECTION],
+            ['v' => '', 's' => XlsxWriter::STYLE_SECTION],
+            ['v' => '', 's' => XlsxWriter::STYLE_SECTION],
+            ['v' => '', 's' => XlsxWriter::STYLE_SECTION],
+        ]);
+        $writer->merge("A{$row}:D{$row}");
+    }
+
+    /**
+     * @param  array{kode: string, uraian: string, unit_nama: string, jumlah: float}  $item
+     */
+    private function tulisItem(XlsxWriter $writer, array $item): void
+    {
+        $writer->addRow([
+            ['v' => $item['kode'], 's' => XlsxWriter::STYLE_CELL],
+            ['v' => $item['uraian'], 's' => XlsxWriter::STYLE_CELL],
+            ['v' => $item['unit_nama'], 's' => XlsxWriter::STYLE_CELL],
+            ['v' => (float) $item['jumlah'], 's' => XlsxWriter::STYLE_NUMBER],
+        ]);
+    }
+
+    private function tulisTotal(XlsxWriter $writer, string $label, float $nominal): void
+    {
+        $row = $writer->rowCount() + 1;
+        $writer->addRow([
+            ['v' => $label, 's' => XlsxWriter::STYLE_TOTAL_LABEL],
+            ['v' => '', 's' => XlsxWriter::STYLE_TOTAL_LABEL],
+            ['v' => '', 's' => XlsxWriter::STYLE_TOTAL_LABEL],
+            ['v' => $nominal, 's' => XlsxWriter::STYLE_TOTAL_NUMBER],
+        ]);
+        $writer->merge("A{$row}:C{$row}");
+    }
+
+    /**
+     * Cadangan bila ekstensi zip tidak tersedia: CSV pemisah titik koma.
+     */
+    private function streamCsv(array $data, string $filename): StreamedResponse
+    {
         return response()->streamDownload(function () use ($data) {
             $handle = fopen('php://output', 'w');
             fprintf($handle, chr(0xEF) . chr(0xBB) . chr(0xBF));
@@ -213,9 +339,9 @@ class LaporanLabaRugiController extends Controller
         $kecamatan = trim((string) ($profile->kecamatan ?? ''));
 
         $wilayahParts = array_filter([
-            $desa ? 'Desa ' . $desa : null,
-            $kecamatan ? 'Kec. ' . $kecamatan : null,
-            $kabupaten ? 'Kab. ' . $kabupaten : null,
+            $desa ? $this->beriAwalan($desa, 'Desa') : null,
+            $kecamatan ? $this->beriAwalan($kecamatan, 'Kec.') : null,
+            $kabupaten ? $this->beriAwalan($kabupaten, 'Kab.') : null,
             $provinsi,
         ]);
         $wilayah = $wilayahParts ? implode(', ', $wilayahParts) : '-';
@@ -250,10 +376,10 @@ class LaporanLabaRugiController extends Controller
             ],
             [
                 'keterangan' => 'Mengetahui & Mengesahkan,',
-                'jabatan' => 'Kepala Desa ' . $desa . ' (Penasihat)',
+                'jabatan' => 'Kepala ' . $this->namaDesa($desa) . ' (Penasihat)',
                 'icon' => 'approval',
                 'icon_bg' => 'bg-surface-container-high/60 text-secondary',
-                'nama' => 'Pemerintah Desa ' . $desa,
+                'nama' => 'Pemerintah ' . $this->namaDesa($desa),
                 'nomor' => 'Musyawarah Desa (Musdes)',
             ],
         ];
@@ -419,5 +545,42 @@ class LaporanLabaRugiController extends Controller
         $slug = preg_replace('/[^A-Za-z0-9]+/', '_', $value) ?? 'BUMDes';
 
         return trim($slug, '_');
+    }
+
+    /**
+     * Tambahkan awalan wilayah sekali saja, misalnya "Kec. Ciawi" tetap
+     * "Kec. Ciawi" dan "Ciawi" menjadi "Kec. Ciawi".
+     */
+    /**
+     * Normalkan nama desa agar tidak menjadi "Desa Desa ...".
+     */
+    private function namaDesa(string $desa): string
+    {
+        $desa = trim($desa);
+
+        if ($desa === '') {
+            return 'Desa';
+        }
+
+        return str_starts_with(strtolower($desa), 'desa ') ? $desa : 'Desa ' . $desa;
+    }
+
+    private function beriAwalan(string $nilai, string $awalan): string
+    {
+        $nilai = trim($nilai);
+        $kataPertama = strtolower(strtok($nilai, " .") ?: '');
+        $awalanBersih = rtrim(strtolower($awalan), '.');
+
+        $varian = match ($awalanBersih) {
+            'kec' => ['kec', 'kecamatan'],
+            'kab' => ['kab', 'kabupaten'],
+            default => [$awalanBersih],
+        };
+
+        if (in_array($kataPertama, $varian, true)) {
+            return $nilai;
+        }
+
+        return $awalan . ' ' . $nilai;
     }
 }

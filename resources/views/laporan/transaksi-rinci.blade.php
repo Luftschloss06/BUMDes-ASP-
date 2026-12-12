@@ -46,7 +46,7 @@
             </button>
             <a href="{{ route('laporan-transaksi-rinci.ekspor', request()->query()) }}" class="h-11 px-space-md rounded-lg bg-primary hover:bg-primary-container text-on-primary font-body-semibold text-body-semibold flex items-center gap-2 transition-all shadow-sm active:scale-95">
                 <span class="material-symbols-outlined text-[20px]">table_view</span>
-                <span>Ekspor CSV (Excel)</span>
+                <span>Ekspor Excel (.xlsx)</span>
             </a>
         </div>
     </div>

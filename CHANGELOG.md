@@ -29,6 +29,14 @@ Perbaikan form registrasi BUMDes pada role Admin.
   field Kecamatan pada halaman Profil BUMDes dapat diubah serta disimpan.
 - Penyimpanan transaksi pada MySQL 8/Railway tidak lagi gagal karena perbedaan
   collation (`utf8mb4_0900_ai_ci` vs `utf8mb4_unicode_ci`).
+- Ekspor **Laporan Laba Rugi** kini menghasilkan berkas Excel (`.xlsx`) yang
+  langsung bertabel: kolom terpisah, judul tebal, baris seksi, nominal berupa
+  angka dengan format ribuan, dan total yang bisa dihitung ulang di Excel.
+- Ekspor lain ikut memakai format Excel bertabel yang sama: transaksi keuangan,
+  daftar tunggakan, laporan transaksi rinci, daftar akun, jurnal otomatis,
+  audit log, akun & peran, bundel MUSDES, buku induk pelanggan, serta pusat
+  ekspor laporan.
+- Nama wilayah pada laporan tidak lagi berulang ("Desa Desa ...").
 
 ## [1.1.3] - 2026-12-12
 

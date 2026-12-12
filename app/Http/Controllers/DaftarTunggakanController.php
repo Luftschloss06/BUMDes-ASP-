@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\UnduhanXlsx;
 use App\Models\MasterPelanggan;
 use App\Models\TagihanLayanan;
 use App\Models\UnitUsaha;
 use App\Support\Tenant;
+use App\Support\XlsxWriter;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -13,9 +15,12 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class DaftarTunggakanController extends Controller
 {
+    use UnduhanXlsx;
     /**
      * Menampilkan halaman Daftar Tunggakan Layanan Air
      * dari tagihan riil yang sudah jatuh tempo dan belum lunas.
@@ -40,18 +45,94 @@ class DaftarTunggakanController extends Controller
     /**
      * Ekspor daftar tunggakan riil ke CSV (kompatibel Excel).
      */
-    public function export(Request $request)
+    public function export(Request $request): BinaryFileResponse|StreamedResponse
     {
         Carbon::setLocale('id');
 
         $unit = $this->selectedUnit($request);
         $items = $this->buildArrears($unit);
-        $filename = 'daftar-tunggakan-' . Str::slug($unit->nama_unit ?: 'unit-air')
-            . '-' . now()->format('Y-m-d') . '.csv';
+        $baseName = 'daftar-tunggakan-' . Str::slug($unit->nama_unit ?: 'unit-air') . '-' . now()->format('Y-m-d');
+
+        $headers = [
+            'No',
+            'No Tagihan',
+            'No Sambungan',
+            'Seri Meter',
+            'Nama Pelanggan',
+            'WhatsApp',
+            'Wilayah',
+            'RT/RW',
+            'Periode Tertunggak',
+            'Durasi (Bulan)',
+            'Pokok (Rp)',
+            'Denda (Rp)',
+            'Total Nominal (Rp)',
+            'Jatuh Tempo',
+            'Status Risiko',
+        ];
+
+        if ($this->bisaUnduhXlsx()) {
+            $writer = (new XlsxWriter('Tunggakan'))->setWidths([6, 22, 20, 20, 30, 18, 22, 14, 26, 14, 16, 14, 18, 16, 20]);
+            $writer->addTitleRow('DAFTAR TUNGGAKAN LAYANAN AIR - ' . mb_strtoupper($unit->nama_unit), count($headers));
+            $writer->addMetaRow('Unit Usaha', $unit->nama_unit, count($headers));
+            $writer->addMetaRow('Dicetak', now()->format('d/m/Y H:i') . ' WIB', count($headers));
+
+            $totalPokok = 0.0;
+            $totalDenda = 0.0;
+            $totalNominal = 0.0;
+
+            $writer->addEmptyRow();
+            $writer->addHeaderRow($headers);
+
+            foreach ($items as $index => $row) {
+                $totalPokok += (float) $row['pokok'];
+                $totalDenda += (float) $row['denda'];
+                $totalNominal += (float) $row['total'];
+
+                $writer->addDataRow([
+                    $index + 1,
+                    $row['invoice_no'],
+                    $row['customer_id'],
+                    $row['meter_serial'],
+                    $row['customer_name'],
+                    $row['whatsapp_display'],
+                    $row['dusun'],
+                    $row['rt_rw'],
+                    $row['periode'],
+                    $row['duration_months'],
+                    (float) $row['pokok'],
+                    (float) $row['denda'],
+                    (float) $row['total'],
+                    $row['jatuh_tempo'],
+                    $row['status_label'],
+                ], [0, 9, 10, 11, 12]);
+            }
+
+            $writer->addEmptyRow();
+            $writer->addTotalRow([
+                'TOTAL ' . $items->count() . ' PELANGGAN',
+                '',
+                '',
+                '',
+                '',
+                '',
+                '',
+                '',
+                '',
+                '',
+                $totalPokok,
+                $totalDenda,
+                $totalNominal,
+                '',
+                '',
+            ], 12);
+
+            return $this->unduhXlsx($writer, $baseName . '.xlsx');
+        }
 
         $headers = [
             'Content-Type' => 'text/csv; charset=UTF-8',
-            'Content-Disposition' => "attachment; filename=\"$filename\"",
+            'Content-Disposition' => "attachment; filename=\"$baseName.csv\"",
         ];
 
         $callback = function () use ($items) {

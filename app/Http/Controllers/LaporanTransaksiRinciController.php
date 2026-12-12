@@ -2,23 +2,82 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\UnduhanXlsx;
 use App\Support\Tenant;
+use App\Support\XlsxWriter;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class LaporanTransaksiRinciController extends Controller
 {
+    use UnduhanXlsx;
+
     public function index(Request $request)
     {
         return view('laporan.transaksi-rinci', $this->buildPayload($request));
     }
 
-    public function eksporExcel(Request $request): StreamedResponse
+    public function eksporExcel(Request $request): BinaryFileResponse|StreamedResponse
     {
         $payload = $this->buildPayload($request, false);
-        $filename = 'Laporan_Transaksi_Rinci_BUMDes_' . now()->format('Ymd_His') . '.csv';
+        $baseName = 'Laporan_Transaksi_Rinci_BUMDes_' . now()->format('Ymd_His');
+
+        $headers = [
+            'No', 'Tanggal', 'Jam', 'No. Transaksi', 'Referensi Bukti',
+            'Unit Usaha', 'Kode & Akun COA', 'Keterangan Rinci',
+            'Pemasukan (Rp)', 'Pengeluaran (Rp)', 'Pencatat', 'Status Audit',
+        ];
+
+        if ($this->bisaUnduhXlsx()) {
+            $writer = (new XlsxWriter('Transaksi Rinci'))->setWidths([6, 14, 12, 22, 22, 26, 34, 46, 18, 18, 22, 18]);
+            $writer->addTitleRow('LAPORAN TRANSAKSI RINCI - ' . mb_strtoupper($payload['profileName']), count($headers));
+            $writer->addMetaRow('Wilayah', $payload['profileLocation'], count($headers));
+            $writer->addMetaRow('Periode', $payload['activePeriod']['range'] ?? '-', count($headers));
+            $writer->addMetaRow('Unit Usaha', $payload['unitOptions'][$payload['selectedUnit']] ?? '-', count($headers));
+            $writer->addMetaRow('Dicetak', now()->format('d/m/Y H:i') . ' WIB', count($headers));
+            $writer->addEmptyRow();
+            $writer->addHeaderRow($headers);
+
+            foreach ($payload['allTransactions'] as $index => $trx) {
+                $writer->addDataRow([
+                    $index + 1,
+                    $trx['tanggal'],
+                    $trx['jam'],
+                    $trx['no_transaksi'],
+                    $trx['bukti'],
+                    $trx['unit_nama'],
+                    $trx['coa_kode'] . ' ' . $trx['coa_nama'],
+                    $trx['keterangan'],
+                    (float) ($trx['pemasukan'] ?? 0),
+                    (float) ($trx['pengeluaran'] ?? 0),
+                    $trx['pencatat'],
+                    $trx['status_label'],
+                ], [0, 8, 9]);
+            }
+
+            $writer->addEmptyRow();
+            $totalRow = $writer->rowCount() + 1;
+            $writer->addRow([
+                ['v' => 'TOTAL', 's' => XlsxWriter::STYLE_TOTAL_LABEL],
+                ['v' => '', 's' => XlsxWriter::STYLE_TOTAL_LABEL],
+                ['v' => '', 's' => XlsxWriter::STYLE_TOTAL_LABEL],
+                ['v' => '', 's' => XlsxWriter::STYLE_TOTAL_LABEL],
+                ['v' => '', 's' => XlsxWriter::STYLE_TOTAL_LABEL],
+                ['v' => '', 's' => XlsxWriter::STYLE_TOTAL_LABEL],
+                ['v' => '', 's' => XlsxWriter::STYLE_TOTAL_LABEL],
+                ['v' => '', 's' => XlsxWriter::STYLE_TOTAL_LABEL],
+                ['v' => (float) $payload['kpi']['pemasukan_valid'], 's' => XlsxWriter::STYLE_TOTAL_NUMBER],
+                ['v' => (float) $payload['kpi']['pengeluaran_beban'], 's' => XlsxWriter::STYLE_TOTAL_NUMBER],
+                ['v' => '', 's' => XlsxWriter::STYLE_TOTAL_LABEL],
+                ['v' => $payload['kpi']['entri_valid'] . ' entri valid', 's' => XlsxWriter::STYLE_TOTAL_LABEL],
+            ]);
+            $writer->merge("A{$totalRow}:H{$totalRow}");
+
+            return $this->unduhXlsx($writer, $baseName . '.xlsx');
+        }
 
         return response()->streamDownload(function () use ($payload) {
             $file = fopen('php://output', 'w');
@@ -47,7 +106,7 @@ class LaporanTransaksiRinciController extends Controller
             }
 
             fclose($file);
-        }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
+        }, $baseName . '.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
     private function buildPayload(Request $request, bool $paginate = true): array

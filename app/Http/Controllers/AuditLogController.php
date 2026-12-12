@@ -2,16 +2,20 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\UnduhanXlsx;
 use App\Models\AuditLog;
+use App\Support\XlsxWriter;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AuditLogController extends Controller
 {
+    use UnduhanXlsx;
     /**
      * Daftar parameter filter dropdown.
      */
@@ -151,10 +155,55 @@ class AuditLogController extends Controller
     /**
      * Ekspor Lembar CSV Audit Log lengkap dengan SHA-256 Hash.
      */
-    public function exportCsv(Request $request): StreamedResponse
+    public function exportCsv(Request $request): BinaryFileResponse|StreamedResponse
     {
         $logs = $this->buildFilteredQuery($request)->get();
-        $filename = 'Audit_Log_BUMDes_' . now()->format('Ymd_His') . '.csv';
+        $baseName = 'Audit_Log_BUMDes_' . now()->format('Ymd_His');
+
+        $headers = [
+            'ID Log Audit',
+            'Tanggal',
+            'Waktu (WIB)',
+            'Pengguna',
+            'Peran',
+            'Alamat IP',
+            'Jenis Aktivitas',
+            'Objek / Referensi',
+            'Unit Usaha',
+            'Ringkasan Mutasi',
+            'Catatan / Alasan',
+            'Kode Verifikasi',
+            'Kode Akar Verifikasi',
+        ];
+
+        if ($this->bisaUnduhXlsx()) {
+            $writer = (new XlsxWriter('Audit Log'))->setWidths([18, 14, 12, 24, 20, 16, 24, 26, 24, 46, 32, 30, 30]);
+            $writer->addTitleRow('AUDIT LOG BUMDES', count($headers));
+            $writer->addMetaRow('Dicetak', now()->format('d/m/Y H:i') . ' WIB', count($headers));
+            $writer->addMetaRow('Jumlah Baris', $logs->count() . ' catatan', count($headers));
+            $writer->addEmptyRow();
+            $writer->addHeaderRow($headers);
+
+            foreach ($logs as $log) {
+                $writer->addDataRow([
+                    $log->log_code,
+                    $log->formatted_date,
+                    $log->logged_time,
+                    $log->actor_name,
+                    $log->actor_role,
+                    $log->actor_ip,
+                    $log->action_label,
+                    $log->object_ref,
+                    $log->unit_name,
+                    $log->summary_plain,
+                    $log->reason_note,
+                    $log->sha256_hash,
+                    $log->merkle_root,
+                ]);
+            }
+
+            return $this->unduhXlsx($writer, $baseName . '.xlsx');
+        }
 
         return response()->streamDownload(function () use ($logs) {
             $out = fopen('php://output', 'w');
@@ -196,7 +245,7 @@ class AuditLogController extends Controller
             }
 
             fclose($out);
-        }, $filename, [
+        }, $baseName . '.csv', [
             'Content-Type' => 'text/csv; charset=UTF-8',
         ]);
     }

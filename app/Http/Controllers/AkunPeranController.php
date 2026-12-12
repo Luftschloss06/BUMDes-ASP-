@@ -2,14 +2,20 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\UnduhanXlsx;
 use App\Models\Pengguna;
 use App\Support\AuditTrail;
+use App\Support\XlsxWriter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AkunPeranController extends Controller
 {
+    use UnduhanXlsx;
+
     private const KAPASITAS_TENANCY = 30;
     private const PER_HALAMAN = 6;
 
@@ -154,9 +160,34 @@ class AkunPeranController extends Controller
             ->with('sukses', $pesan);
     }
 
-    public function ekspor(Request $request)
+    public function ekspor(Request $request): BinaryFileResponse|StreamedResponse
     {
         $rows = $this->query($request)->get();
+        $baseName = 'akun-otorisasi-' . now()->format('Ymd');
+
+        $headers = ['Nama', 'Username', 'Email', 'Peran', 'Status', 'Tanggal Dibuat'];
+
+        if ($this->bisaUnduhXlsx()) {
+            $writer = (new XlsxWriter('Akun & Peran'))->setWidths([30, 24, 34, 20, 14, 16]);
+            $writer->addTitleRow('DAFTAR AKUN DAN PERAN', count($headers));
+            $writer->addMetaRow('Dicetak', now()->format('d/m/Y H:i') . ' WIB', count($headers));
+            $writer->addMetaRow('Jumlah Akun', $rows->count() . ' akun', count($headers));
+            $writer->addEmptyRow();
+            $writer->addHeaderRow($headers);
+
+            foreach ($rows as $p) {
+                $writer->addDataRow([
+                    $p->nama,
+                    '@' . $p->username,
+                    $p->email,
+                    $p->label_peran,
+                    ucfirst($p->status),
+                    optional($p->tanggal_dibuat)->format('Y-m-d') ?? '-',
+                ]);
+            }
+
+            return $this->unduhXlsx($writer, $baseName . '.xlsx');
+        }
 
         return response()->streamDownload(function () use ($rows) {
             $out = fopen('php://output', 'w');
@@ -172,7 +203,7 @@ class AkunPeranController extends Controller
                 ]);
             }
             fclose($out);
-        }, 'akun-otorisasi-' . now()->format('Ymd') . '.csv', ['Content-Type' => 'text/csv']);
+        }, $baseName . '.csv', ['Content-Type' => 'text/csv']);
     }
 
     private function countPeran(string $kodePeran): int

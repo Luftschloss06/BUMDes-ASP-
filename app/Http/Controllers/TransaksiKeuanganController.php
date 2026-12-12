@@ -2,21 +2,25 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\UnduhanXlsx;
 use App\Models\AkunKeuangan;
 use App\Models\TransaksiAuditLog;
 use App\Models\TransaksiKeuangan;
 use App\Models\UnitUsaha;
 use App\Services\TransaksiService;
+use App\Support\XlsxWriter;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
 
 class TransaksiKeuanganController extends Controller
 {
+    use UnduhanXlsx;
     public function index(Request $request): View
     {
         $unitUsahas = UnitUsaha::where('status_aktif', true)->orderBy('id')->get();
@@ -242,12 +246,56 @@ class TransaksiKeuanganController extends Controller
             ->with('success', "Transaksi {$transaksi->nomor_transaksi} telah dibatalkan dan tercatat di Audit Log.");
     }
 
-    public function exportXls(): StreamedResponse
+    public function exportXls(): BinaryFileResponse|StreamedResponse
     {
-        $filename = 'Laporan_Transaksi_BUMDes_' . now()->format('Ymd_His') . '.csv';
         $transaksis = TransaksiKeuangan::with(['unitUsaha', 'akunKeuangan'])
             ->orderByDesc('tanggal_transaksi')
             ->get();
+
+        $baseName = 'Laporan_Transaksi_BUMDes_' . now()->format('Ymd_His');
+
+        if ($this->bisaUnduhXlsx()) {
+            $headers = [
+                'No',
+                'ID Transaksi',
+                'Tanggal Transaksi',
+                'Unit Usaha',
+                'Jenis Arus',
+                'Kode & Nama Akun',
+                'Uraian / Keterangan',
+                'Nominal (Rp)',
+                'Pencatat',
+                'Jabatan',
+                'Status',
+                'Catatan Pembatalan',
+            ];
+
+            $writer = (new XlsxWriter('Transaksi'))->setWidths([6, 22, 20, 26, 14, 38, 46, 16, 20, 22, 12, 30]);
+            $writer->addTitleRow('LAPORAN TRANSAKSI KEUANGAN', count($headers));
+            $writer->addMetaRow('Dicetak', now()->format('d/m/Y H:i') . ' WIB', count($headers));
+            $writer->addMetaRow('Jumlah Transaksi', $transaksis->count() . ' transaksi', count($headers));
+            $writer->addEmptyRow();
+            $writer->addHeaderRow($headers);
+
+            foreach ($transaksis as $index => $trx) {
+                $writer->addDataRow([
+                    $index + 1,
+                    $trx->nomor_transaksi,
+                    $trx->tanggal_transaksi->format('d M Y, H:i') . ' WIB',
+                    $trx->unitUsaha->nama_unit ?? '-',
+                    $trx->jenis_arus === 'in' ? 'Pemasukan' : 'Pengeluaran',
+                    $trx->akunKeuangan->label_lengkap ?? '-',
+                    $trx->uraian,
+                    $trx->jenis_arus === 'in' ? (float) $trx->nominal : -1 * (float) $trx->nominal,
+                    $trx->pencatat_nama,
+                    $trx->pencatat_jabatan,
+                    $trx->status === 'success' ? 'Selesai' : 'Dibatalkan',
+                    $trx->alasan_pembatalan ?? '-',
+                ], [0, 7]);
+            }
+
+            return $this->unduhXlsx($writer, $baseName . '.xlsx');
+        }
 
         return response()->streamDownload(function () use ($transaksis) {
             $handle = fopen('php://output', 'w');
@@ -287,7 +335,7 @@ class TransaksiKeuanganController extends Controller
             }
 
             fclose($handle);
-        }, $filename, [
+        }, $baseName . '.csv', [
             'Content-Type' => 'text/csv; charset=UTF-8',
         ]);
     }

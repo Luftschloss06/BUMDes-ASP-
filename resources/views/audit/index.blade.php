@@ -44,7 +44,7 @@
                     </a>
                     <a class="flex items-center gap-2 px-4 py-2.5 text-body-md font-body-md text-on-surface hover:bg-surface-container transition-colors" href="{{ route('audit-log.export-csv', request()->query()) }}">
                         <span class="material-symbols-outlined text-secondary text-[18px]">table_chart</span>
-                        <span>Ekspor Lembar CSV</span>
+                        <span>Ekspor Lembar Excel</span>
                     </a>
                 </div>
             </div>

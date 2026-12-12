@@ -37,7 +37,10 @@ SELECT
     b.desa                                        AS nama_desa,
     b.kecamatan,
     b.kabupaten,
-    CONCAT('Desa ', b.desa, ', ', b.kabupaten, ', ', b.provinsi) AS alamat,
+    CONCAT(
+        IF(b.desa LIKE 'Desa %', b.desa, CONCAT('Desa ', b.desa)),
+        ', ', b.kabupaten, ', ', b.provinsi
+    )                                             AS alamat,
     b.no_telepon                                  AS kontak,
     COALESCE((
         SELECT p.email
