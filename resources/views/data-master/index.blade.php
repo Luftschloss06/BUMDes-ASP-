@@ -393,7 +393,7 @@
                     <span class="font-body-semibold text-on-surface">1 - {{ $pelanggans->count() }}</span>
                     <span>dari</span>
                     <span class="font-body-semibold text-on-surface">{{ $stats['total_pelanggan'] }}</span>
-                    <span>total arsip pelanggan {{ $selectedUnit === 'pam' ? 'PAM' : $selectedUnitShortName }}</span>
+                    <span>total arsip pelanggan {{ $selectedUnitShortName }}</span>
                 </div>
                 <div class="flex items-center gap-1 font-label-sm">
                     <button class="h-8 px-2.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant flex items-center justify-center disabled:opacity-40" disabled="" type="button">
@@ -415,7 +415,7 @@
         <div class="{{ $activeTab === 'produk' ? '' : 'hidden' }} p-space-lg space-y-space-md" id="content-produk">
             <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-space-sm bg-surface-container-low/70 p-3 rounded-xl">
                 <div>
-                    <h3 class="font-title-md text-title-md text-primary font-bold">Master Barang &amp; Komoditas Terkait {{ $selectedUnit === 'pam' ? 'PAM' : $selectedUnitShortName }}</h3>
+                    <h3 class="font-title-md text-title-md text-primary font-bold">Master Barang &amp; Komoditas Terkait {{ $selectedUnitShortName }}</h3>
                     <p class="font-caption text-caption text-on-surface-variant">Daftar sparepart perpipaan, water meter pengganti, dan kran resmi inventaris.</p>
                 </div>
                 <button class="h-9 px-4 rounded-lg bg-primary text-on-primary font-label-sm text-label-sm flex items-center gap-1.5 shadow-sm"
@@ -679,7 +679,7 @@
                         <span class="material-symbols-outlined text-[20px]">person_add</span>
                     </div>
                     <div>
-                        <h3 class="font-title-md text-title-md text-primary font-bold">Pendaftaran Pelanggan Baru PAM</h3>
+                        <h3 class="font-title-md text-title-md text-primary font-bold">Pendaftaran Pelanggan Baru</h3>
                         <span class="font-caption text-caption text-on-surface-variant">Unit Usaha: {{ $selectedUnitShortName }}</span>
                     </div>
                 </div>
@@ -765,7 +765,7 @@
 
                 <div class="p-3 bg-secondary-container/30 rounded-xl flex items-start gap-2.5 text-caption text-on-secondary-fixed-variant">
                     <span class="material-symbols-outlined text-[18px] text-secondary shrink-0 mt-0.5">verified</span>
-                    <span>Data yang didaftarkan akan diverifikasi oleh Tim Teknis PAM Tirta sebelum aktivasi meteran resmi dan pembacaan meter perdana.</span>
+                    <span>Data yang didaftarkan akan diverifikasi oleh tim teknis unit sebelum aktivasi meteran resmi dan pembacaan meter perdana.</span>
                 </div>
 
                 <div class="flex items-center justify-end gap-space-sm pt-space-xs">
