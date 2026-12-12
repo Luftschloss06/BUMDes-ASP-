@@ -17,27 +17,33 @@
 -- Jalankan: mysql -u root -p desa_tirta < 07_stored_procedure.sql
 -- =====================================================================
 USE desa_tirta;
--- Samakan collation koneksi dengan database agar parameter dan variabel prosedur
--- tidak bentrok dengan kolom tabel (error 1267 "Illegal mix of collations").
+-- PENTING: parameter dan variabel lokal stored procedure mewarisi collation
+-- DEFAULT DATABASE saat procedure dibuat, bukan collation sesi. Karena itu
+-- setiap parameter/variabel string di bawah diberi CHARACTER SET/COLLATE
+-- eksplisit agar tetap utf8mb4_unicode_ci meskipun default database server
+-- (misalnya MySQL 8 di Railway) adalah utf8mb4_0900_ai_ci. Tanpa ini muncul
+-- error 1267 "Illegal mix of collations" saat procedure membandingkan kode
+-- akun/jenis transaksi dengan kolom tabel yang ber-collation unicode_ci.
+-- SET NAMES tetap dipakai agar literal di dalam body procedure konsisten.
 SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;
 DELIMITER $$
 
 DROP PROCEDURE IF EXISTS sp_buat_transaksi_inti$$
 CREATE PROCEDURE sp_buat_transaksi_inti(
-  IN  p_bumdes BIGINT, IN p_unit BIGINT, IN p_tanggal DATE, IN p_jenis VARCHAR(12),
-  IN  p_akun_kode VARCHAR(10), IN p_kas_kode VARCHAR(10),
+  IN  p_bumdes BIGINT, IN p_unit BIGINT, IN p_tanggal DATE, IN p_jenis VARCHAR(12) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
+  IN  p_akun_kode VARCHAR(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci, IN p_kas_kode VARCHAR(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   IN  p_pelanggan BIGINT, IN p_produk BIGINT, IN p_jumlah DECIMAL(15,2),
-  IN  p_keterangan VARCHAR(255), IN p_pencatat BIGINT,
+  IN  p_keterangan VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci, IN p_pencatat BIGINT,
   OUT o_transaksi BIGINT)
 BEGIN
-  DECLARE v_kode VARCHAR(10) DEFAULT NULL;
+  DECLARE v_kode VARCHAR(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL;
   DECLARE v_akun BIGINT DEFAULT NULL;
   DECLARE v_kas BIGINT DEFAULT NULL;
-  DECLARE v_kategori VARCHAR(30) DEFAULT NULL;
+  DECLARE v_kategori VARCHAR(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL;
   DECLARE v_is_kas TINYINT DEFAULT NULL;
-  DECLARE v_prefix VARCHAR(40);
+  DECLARE v_prefix VARCHAR(40) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
   DECLARE v_seq INT;
-  DECLARE v_nomor VARCHAR(30);
+  DECLARE v_nomor VARCHAR(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
   DECLARE v_jurnal BIGINT;
 
   -- kunci baris BUMDes: menyerialkan penomoran per BUMDes
@@ -114,10 +120,10 @@ END$$
 
 DROP PROCEDURE IF EXISTS sp_catat_transaksi$$
 CREATE PROCEDURE sp_catat_transaksi(
-  IN  p_bumdes BIGINT, IN p_unit BIGINT, IN p_tanggal DATE, IN p_jenis VARCHAR(12),
-  IN  p_akun_kode VARCHAR(10), IN p_kas_kode VARCHAR(10),
+  IN  p_bumdes BIGINT, IN p_unit BIGINT, IN p_tanggal DATE, IN p_jenis VARCHAR(12) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
+  IN  p_akun_kode VARCHAR(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci, IN p_kas_kode VARCHAR(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   IN  p_pelanggan BIGINT, IN p_produk BIGINT, IN p_jumlah DECIMAL(15,2),
-  IN  p_keterangan VARCHAR(255), IN p_pencatat BIGINT,
+  IN  p_keterangan VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci, IN p_pencatat BIGINT,
   OUT o_transaksi BIGINT)
 BEGIN
   DECLARE EXIT HANDLER FOR SQLEXCEPTION BEGIN ROLLBACK; RESIGNAL; END;
@@ -129,17 +135,17 @@ END$$
 
 DROP PROCEDURE IF EXISTS sp_batalkan_transaksi$$
 CREATE PROCEDURE sp_batalkan_transaksi(
-  IN p_transaksi BIGINT, IN p_alasan VARCHAR(255), IN p_pencatat BIGINT, IN p_tanggal DATE,
+  IN p_transaksi BIGINT, IN p_alasan VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci, IN p_pencatat BIGINT, IN p_tanggal DATE,
   OUT o_jurnal_pembalik BIGINT)
 BEGIN
   DECLARE v_bumdes BIGINT DEFAULT NULL;
   DECLARE v_unit BIGINT;
-  DECLARE v_status VARCHAR(12);
+  DECLARE v_status VARCHAR(12) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
   DECLARE v_tgl DATE;
-  DECLARE v_nomor VARCHAR(30);
-  DECLARE v_kode VARCHAR(10);
+  DECLARE v_nomor VARCHAR(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+  DECLARE v_kode VARCHAR(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
   DECLARE v_asal BIGINT DEFAULT NULL;
-  DECLARE v_prefix VARCHAR(40);
+  DECLARE v_prefix VARCHAR(40) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
   DECLARE v_seq INT;
   DECLARE EXIT HANDLER FOR SQLEXCEPTION BEGIN ROLLBACK; RESIGNAL; END;
 
@@ -202,7 +208,7 @@ BEGIN
   DECLARE v_unit BIGINT DEFAULT NULL;
   DECLARE v_kategori BIGINT DEFAULT NULL;
   DECLARE v_bumdes BIGINT DEFAULT NULL;
-  DECLARE v_kode VARCHAR(10);
+  DECLARE v_kode VARCHAR(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
   DECLARE v_unit_periode BIGINT DEFAULT NULL;
   DECLARE v_tahun SMALLINT;
   DECLARE v_bulan TINYINT;
@@ -213,9 +219,9 @@ BEGIN
   DECLARE v_tetap DECIMAL(12,2);
   DECLARE v_pemakaian BIGINT;
   DECLARE v_jumlah DECIMAL(15,2);
-  DECLARE v_prefix VARCHAR(40);
+  DECLARE v_prefix VARCHAR(40) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
   DECLARE v_seq INT;
-  DECLARE v_nomor VARCHAR(30);
+  DECLARE v_nomor VARCHAR(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
   DECLARE EXIT HANDLER FOR SQLEXCEPTION BEGIN ROLLBACK; RESIGNAL; END;
 
   START TRANSACTION;
@@ -289,19 +295,19 @@ END$$
 
 DROP PROCEDURE IF EXISTS sp_catat_pembayaran$$
 CREATE PROCEDURE sp_catat_pembayaran(
-  IN p_tagihan BIGINT, IN p_tgl_bayar DATE, IN p_kas_kode VARCHAR(10), IN p_pencatat BIGINT,
+  IN p_tagihan BIGINT, IN p_tgl_bayar DATE, IN p_kas_kode VARCHAR(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci, IN p_pencatat BIGINT,
   OUT o_pembayaran BIGINT)
 BEGIN
-  DECLARE v_status VARCHAR(12) DEFAULT NULL;
+  DECLARE v_status VARCHAR(12) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL;
   DECLARE v_jumlah DECIMAL(15,2);
-  DECLARE v_nomor_tagihan VARCHAR(30);
+  DECLARE v_nomor_tagihan VARCHAR(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
   DECLARE v_pelanggan BIGINT;
   DECLARE v_unit BIGINT;
   DECLARE v_bumdes BIGINT;
   DECLARE v_tgl_catat DATE;
-  DECLARE v_kode VARCHAR(10);
+  DECLARE v_kode VARCHAR(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
   DECLARE v_trx BIGINT;
-  DECLARE v_prefix VARCHAR(40);
+  DECLARE v_prefix VARCHAR(40) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
   DECLARE v_seq INT;
   DECLARE EXIT HANDLER FOR SQLEXCEPTION BEGIN ROLLBACK; RESIGNAL; END;
 

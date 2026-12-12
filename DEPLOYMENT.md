@@ -393,6 +393,48 @@ Penyebab yang paling sering:
 `APP_URL`, kesesuaian `SESSION_SECURE_COOKIE` dengan skema URL, dan izin tulis
 direktori sesi.
 
+### Jika muncul `Illegal mix of collations`
+
+Pesan seperti berikut saat menyimpan transaksi berarti collation parameter
+stored procedure tidak sama dengan collation kolom tabel:
+
+```text
+Illegal mix of collations (utf8mb4_unicode_ci,IMPLICIT) and
+(utf8mb4_0900_ai_ci,IMPLICIT) for operation '='
+```
+
+Penyebabnya: parameter dan variabel lokal stored procedure mewarisi collation
+**default database** saat procedure dibuat. MySQL 8 (misalnya layanan Railway)
+memakai default `utf8mb4_0900_ai_ci`, sedangkan tabel aplikasi memakai
+`utf8mb4_unicode_ci`. `SET NAMES` saja tidak mengubah collation parameter yang
+sudah tersimpan.
+
+Perbaiki tanpa menghapus data:
+
+```bash
+php artisan db:perbaiki-collation --force
+```
+
+Perintah ini membuat ulang seluruh stored procedure dari
+`database/mysql/07_stored_procedure.sql` dengan `CHARACTER SET utf8mb4 COLLATE
+utf8mb4_unicode_ci` eksplisit. Untuk deployment Railway, `railway.toml` juga
+menjalankannya otomatis sebagai `preDeployCommand` pada setiap deploy.
+Alternatif tanpa akses shell aplikasi:
+
+```bash
+mysql -h HOST -P PORT -u USER -p NAMA_DATABASE < database/mysql/07_stored_procedure.sql
+```
+
+Setelah itu, cek bahwa parameter procedure sudah `utf8mb4_unicode_ci`:
+
+```sql
+SELECT SPECIFIC_NAME, PARAMETER_NAME, COLLATION_NAME
+FROM information_schema.PARAMETERS
+WHERE SPECIFIC_SCHEMA = DATABASE()
+  AND PARAMETER_MODE = 'IN'
+  AND CHARACTER_SET_NAME IS NOT NULL;
+```
+
 ---
 
 ## 10. Batasan rilis demo/SUS

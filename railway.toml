@@ -1,0 +1,8 @@
+# Konfigurasi deployment Railway.
+#
+# Perbaikan collation dijalankan sekali sebelum container baru menerima
+# trafik. Perintah ini hanya membuat ulang stored procedure dengan collation
+# utf8mb4_unicode_ci; tidak menghapus tabel atau data. Aman dijalankan
+# berulang kali.
+[deploy]
+preDeployCommand = ["php artisan db:perbaiki-collation --force --soft"]

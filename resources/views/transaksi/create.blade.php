@@ -209,7 +209,7 @@
                         </div>
                         <div class="flex flex-wrap items-center justify-between gap-2 mt-1.5">
                             <p class="font-caption text-caption text-on-surface-variant">
-                                Nominal harus berupa angka positif lebih dari 0. Tidak boleh nol atau negatif.
+                                Nominal harus angka positif lebih dari 0. Titik pemisah ribuan muncul otomatis; sistem menyimpan angka tanpa titik.
                             </p>
                             <span class="font-caption text-caption text-secondary font-medium" id="terbilangText">
                                 Terbilang: Satu Juta Delapan Ratus Lima Puluh Ribu Rupiah
