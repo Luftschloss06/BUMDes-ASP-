@@ -4,6 +4,85 @@ Semua perubahan penting pada aplikasi BUMDes Desa Tirta. Format mengikuti
 [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [1.1.4] - 2026-12-12
+
+Perbaikan form registrasi BUMDes pada role Admin.
+
+### Ditambahkan
+
+- Pemeriksaan ketersediaan username admin BUMDes secara langsung saat diketik
+  pada form registrasi.
+
+### Diubah
+
+- ID Sistem dan schema pada pratinjau registrasi mengikuti kode BUMDes
+  berikutnya yang akan dipakai (mis. `#BD33`), bukan angka statis.
+
+### Diperbaiki
+
+- Form registrasi BUMDes dibuka kosong, tidak lagi terisi data contoh, sehingga
+  admin dapat mendaftarkan BUMDes lain dengan bersih.
+- Isian yang sudah diketik tetap dipertahankan saat validasi gagal (kecuali kata
+  sandi), dan badge username menampilkan **Tersedia**, **Sudah dipakai**, atau
+  **Format tidak valid** sesuai data sebenarnya.
+
+## [1.1.3] - 2026-12-12
+
+### Diperbaiki
+
+- Transaksi yang gagal disimpan kini menampilkan alasan kegagalan pada form,
+  tidak lagi gagal secara senyap dengan pengguna tetap berada di halaman form.
+- Pesan sukses penyimpanan transaksi menyebutkan nomor transaksi dan memastikan
+  transaksi sudah masuk ke daftar.
+- Jumlah **Daftar Transaksi** pada dashboard pengelola memakai total seluruh
+  transaksi, bukan hanya volume bulan berjalan, sehingga ikut bertambah untuk
+  transaksi bertanggal lama.
+- Label ringkasan **Total Pemasukan/Pengeluaran (Okt)** tidak lagi memakai bulan
+  yang di-hard-code.
+
+## [1.1.2] - 2026-12-11
+
+### Diubah
+
+- Istilah teknis pada teks antarmuka (mis. kode UC-xx, COA, double-entry,
+  generate, basis data, dan audit trail) disederhanakan menjadi bahasa yang
+  lebih mudah dipahami pengguna pada berbagai halaman.
+- Label fitur **Audit Log** tetap dipertahankan.
+
+## [1.1.1] - 2026-12-11
+
+### Diperbaiki
+
+- Filter pada halaman daftar, audit, dan ekspor kini menandai pilihan yang
+  sedang aktif.
+- Teks "T.A. … Semester I" di halaman login dihapus.
+- Tombol **Filter Lanjutan** pada Audit Log menampilkan status buka/tutup
+  dengan jelas.
+
+## [1.1.0] - 2026-12-10
+
+### Diubah
+
+- Menu **Jurnal Otomatis** tidak lagi ditampilkan untuk role Direktur.
+- Menu **Audit Log** tidak lagi ditampilkan untuk role Pemdes.
+
+## [1.0.9] - 2026-12-10
+
+### Ditambahkan
+
+- Alur lupa kata sandi mandiri: verifikasi username dan email, lalu pengaturan
+  kata sandi baru.
+- Halaman lupa sandi dan reset sandi, tautan dari halaman login, serta
+  pembatasan percobaan (throttle).
+- Pengujian fitur reset kata sandi.
+
+## [1.0.8] - 2026-12-10
+
+### Diubah
+
+- Penamaan fitur dan judul halaman diseragamkan, serta kode use case (UC-xx)
+  dihapus dari teks antarmuka.
+
 ## [1.0.7] - 2026-12-10
 
 ### Dihapus
