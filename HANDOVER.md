@@ -159,6 +159,8 @@ Setelah mengubah `.env`: `php artisan config:cache`.
       tanpa error `Illegal mix of collations`.
 - [ ] Daftar unit pada **Data Master** sama dengan halaman **Unit Usaha
       BUMDes**; berpindah unit menampilkan data unit yang sesuai.
+- [ ] Filter **Unit Usaha** pada **Audit Log** menampilkan setiap unit yang
+      terdaftar dan menyaring log sesuai unit yang dipilih.
 - [ ] Tagihan berstatus **Lunas** membuka **Kuitansi** transaksi asli.
 - [ ] Tombol **Catat Meteran Manual**, **Edit Data**, **Jadwal Catat Meter**,
       **Rincian Sambungan**, dan **Unduh Pedoman SOP** membuka alur yang sesuai.
