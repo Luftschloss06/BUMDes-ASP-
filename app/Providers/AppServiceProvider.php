@@ -6,6 +6,7 @@ use App\Services\NotifikasiService;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
@@ -55,5 +56,10 @@ class AppServiceProvider extends ServiceProvider
                 'notifikasiUnread' => $service->unreadCount($user, $items),
             ]);
         });
+
+        // Railway berjalan di balik proxy HTTPS.
+        if ($this->app->environment('production')) {
+            URL::forceScheme('https');
+        }
     }
 }

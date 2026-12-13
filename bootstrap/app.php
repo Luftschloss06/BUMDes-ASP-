@@ -16,6 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(\App\Http\Middleware\BasicAuth::class);
         $middleware->web(append: [\App\Http\Middleware\PreventResponseCache::class]);
         $middleware->alias(['role' => \App\Http\Middleware\CheckRole::class]);
+        $middleware->trustProxies(at: '*');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Token CSRF kedaluwarsa (misalnya setelah logout lalu menekan Back)
