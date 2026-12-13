@@ -242,8 +242,8 @@
                         <div class="flex items-center gap-space-sm">
                             <span class="w-6 h-6 rounded-full bg-surface-container-high text-primary flex items-center justify-center font-caption text-caption font-bold">3</span>
                             <div>
-                                <span class="font-body-semibold text-body-semibold text-on-surface">Biaya Beban Administrasi &amp; Pemeliharaan Meter</span>
-                                <p class="font-caption text-caption text-outline">Retribusi operasional instalasi pipa desa per bulan</p>
+                                <span class="font-body-semibold text-body-semibold text-on-surface">Beban Tetap / Abonemen Bulanan</span>
+                                <p class="font-caption text-caption text-outline">Biaya tetap bulanan, bukan dihitung per m³</p>
                             </div>
                         </div>
                         <div class="text-right sm:text-right pl-space-md">
@@ -357,7 +357,7 @@
                             <span id="invBlok2Val" class="font-body-semibold text-on-surface">{{ $calc['blok2_formatted'] }}</span>
                         </div>
                         <div class="flex justify-between text-on-surface-variant">
-                            <span>Beban Pemeliharaan &amp; Administrasi Tetap</span>
+                            <span>Beban Tetap / Abonemen</span>
                             <span class="font-body-semibold text-on-surface">{{ $calc['beban_formatted'] }}</span>
                         </div>
                         <div class="flex justify-between text-outline">
@@ -549,6 +549,24 @@
             return 'Rp ' + num.toLocaleString('id-ID');
         }
 
+        function terbilang(nilai) {
+            const huruf = ['', 'Satu', 'Dua', 'Tiga', 'Empat', 'Lima', 'Enam', 'Tujuh', 'Delapan', 'Sembilan', 'Sepuluh', 'Sebelas'];
+            if (nilai < 12) return ' ' + huruf[nilai];
+            if (nilai < 20) return terbilang(nilai - 10) + ' Belas';
+            if (nilai < 100) return terbilang(Math.floor(nilai / 10)) + ' Puluh' + terbilang(nilai % 10);
+            if (nilai < 200) return ' Seratus' + terbilang(nilai - 100);
+            if (nilai < 1000) return terbilang(Math.floor(nilai / 100)) + ' Ratus' + terbilang(nilai % 100);
+            if (nilai < 2000) return ' Seribu' + terbilang(nilai - 1000);
+            if (nilai < 1000000) return terbilang(Math.floor(nilai / 1000)) + ' Ribu' + terbilang(nilai % 1000);
+            if (nilai < 1000000000) return terbilang(Math.floor(nilai / 1000000)) + ' Juta' + terbilang(nilai % 1000000);
+            return String(nilai);
+        }
+
+        function terbilangRupiah(nilai) {
+            nilai = Math.round(nilai);
+            return nilai === 0 ? 'Nol Rupiah (Subsidi Penuh)' : terbilang(nilai).trim() + ' Rupiah';
+        }
+
         function updateKalkulasi(akhirRaw) {
             let akhir = parseInt(akhirRaw, 10);
             if (isNaN(akhir)) akhir = meterAwal;
@@ -579,6 +597,7 @@
             document.getElementById('invBlok2Label').textContent = `Pemakaian Blok II (${blok2Vol} m³ @ ${formatRupiah(blok2Rate)})`;
             document.getElementById('invBlok2Val').textContent = formatRupiah(blok2Total);
             document.getElementById('invTotalAmount').textContent = formatRupiah(total);
+            document.getElementById('invTerbilangText').textContent = terbilangRupiah(total);
 
             document.getElementById('checkMeterTitle').textContent = `Meter Akhir (${akhir}) >= Meter Awal (${meterAwal})`;
             document.getElementById('checkMeterDesc').textContent = isValid

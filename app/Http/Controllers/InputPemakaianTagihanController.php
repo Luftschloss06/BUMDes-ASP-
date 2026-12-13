@@ -37,8 +37,8 @@ class InputPemakaianTagihanController extends Controller
             'returnUrl' => $this->returnUrl($request, $unit),
             'unit' => $unit,
             'profile' => DB::table('bumdes_profiles')->where('bumdes_code', Tenant::code())->first(),
-            'customers' => $customers->map(fn (MasterPelanggan $item) => $this->presentCustomer($item, $unit, $config))->values(),
-            'customer' => $this->presentCustomer($customer, $unit, $config),
+            'customers' => $customers->map(fn (MasterPelanggan $item) => $this->presentCustomer($item, $unit, $config, $period['key']))->values(),
+            'customer' => $this->presentCustomer($customer, $unit, $config, $period['key']),
             'meterAwal' => $meterAwal,
             'meterAkhir' => $meterAkhir,
             'calc' => $calc,
@@ -167,16 +167,16 @@ class InputPemakaianTagihanController extends Controller
 
     private function calculate(MasterPelanggan $customer, float $meterAwal, float $meterAkhir, UnitUsaha $unit, ?TemplateLayananConfig $config, array $period): array
     {
-        $tariff = $this->resolveTariff($customer, $unit, $config);
+        $tariff = $this->resolveTariff($customer, $unit, $config, $period['key']);
         $volume = max(0, $meterAkhir - $meterAwal);
         $blok1Vol = $tariff['is_social'] ? $volume : min(10, $volume);
         $blok2Vol = $tariff['is_social'] ? 0 : max(0, $volume - 10);
         $blok1Total = $blok1Vol * $tariff['blok1_rate'];
         $blok2Total = $blok2Vol * $tariff['blok2_rate'];
+
+        // Stored procedure resmi tidak menambahkan denda saat tagihan diterbitkan.
+        // Pratinjau harus mengikuti angka final yang akan disimpan.
         $denda = 0;
-        if ($tariff['denda'] > 0 && now()->startOfDay()->gt(Carbon::parse($period['jatuh_tempo_iso'])->startOfDay())) {
-            $denda = $tariff['denda'];
-        }
         $total = $blok1Total + $blok2Total + $tariff['beban'] + $denda;
 
         return [
@@ -202,13 +202,59 @@ class InputPemakaianTagihanController extends Controller
     }
 
     /**
-     * Urutan sumber tarif:
-     * 1. Katalog layanan yang tersimpan di tabel master_data.
-     * 2. Tarif tersimpan pada data pelanggan di kolom tarif_label.
-     * 3. Skema Perdes No. 04/2023 sebagai cadangan terakhir.
+     * Tarif resmi yang dipakai stored procedure untuk kategori pelanggan dan periode.
      */
-    private function resolveTariff(MasterPelanggan $customer, UnitUsaha $unit, ?TemplateLayananConfig $config): array
+    private function officialTariff(MasterPelanggan $customer, string $periodKey): ?object
     {
+        $kategoriId = DB::table('pelanggan')
+            ->where('pelanggan_id', $customer->id)
+            ->value('kategori_pelanggan_id');
+
+        if (! $kategoriId) {
+            return null;
+        }
+
+        try {
+            $periodEnd = Carbon::createFromFormat('!Y-m', $periodKey)->endOfMonth()->toDateString();
+        } catch (Throwable) {
+            $periodEnd = now()->endOfMonth()->toDateString();
+        }
+
+        return DB::table('tarif')
+            ->where('kategori_pelanggan_id', $kategoriId)
+            ->whereDate('berlaku_mulai', '<=', $periodEnd)
+            ->orderByDesc('berlaku_mulai')
+            ->first();
+    }
+
+    /**
+     * Urutan sumber tarif:
+     * 1. Tarif resmi pada tabel `tarif` (sama dengan stored procedure).
+     * 2. Katalog layanan yang tersimpan di tabel master_data.
+     * 3. Tarif tersimpan pada data pelanggan di kolom tarif_label.
+     * 4. Skema Perdes No. 04/2023 sebagai cadangan terakhir.
+     */
+    private function resolveTariff(MasterPelanggan $customer, UnitUsaha $unit, ?TemplateLayananConfig $config, ?string $periodKey = null): array
+    {
+        $periodKey = $periodKey ?: now()->format('Y-m');
+        $official = $this->officialTariff($customer, $periodKey);
+
+        if ($official) {
+            $rate = (float) $official->tarif_per_m3;
+
+            return [
+                'blok1_rate' => $rate,
+                'blok2_rate' => $rate,
+                'beban' => (float) $official->biaya_tetap,
+                'denda' => 0,
+                'is_social' => (bool) $customer->is_institusi_sosial
+                    || strtoupper((string) $customer->golongan_kode) === 'SOSIAL'
+                    || str_contains(strtolower((string) $customer->golongan_nama), 'sosial'),
+                'source' => 'Tarif resmi kategori ' . $customer->golongan_nama
+                    . ' berlaku ' . Carbon::parse($official->berlaku_mulai)->translatedFormat('d M Y'),
+            ];
+        }
+
         $code = strtoupper((string) $customer->golongan_kode);
         $name = strtolower((string) $customer->golongan_nama);
         $denda = (float) ($config?->denda_keterlambatan ?? 0);
@@ -285,11 +331,11 @@ class InputPemakaianTagihanController extends Controller
      */
     private function parseRupiahRate(?string $label): ?float
     {
-        if (! $label || ! preg_match('/(\d[\d.]*)/', $label, $match)) {
+        if (! $label || ! preg_match('/(\d[\d.,]*)/', $label, $match)) {
             return null;
         }
 
-        $value = (float) str_replace('.', '', $match[1]);
+        $value = (float) str_replace(['.', ','], '', $match[1]);
 
         return $value > 0 ? $value : null;
     }
@@ -330,9 +376,9 @@ class InputPemakaianTagihanController extends Controller
         return TemplateLayananConfig::where('unit_usaha_id', $unit->id)->first();
     }
 
-    private function presentCustomer(MasterPelanggan $customer, UnitUsaha $unit, ?TemplateLayananConfig $config): array
+    private function presentCustomer(MasterPelanggan $customer, UnitUsaha $unit, ?TemplateLayananConfig $config, ?string $periodKey = null): array
     {
-        $tariff = $this->resolveTariff($customer, $unit, $config);
+        $tariff = $this->resolveTariff($customer, $unit, $config, $periodKey);
 
         return [
             'id' => $customer->id,

@@ -474,6 +474,9 @@
                 <div class="flex justify-between"><span class="text-on-surface-variant">Pelanggan:</span><strong id="detail-cust" class="text-on-surface"></strong></div>
                 <div class="flex justify-between"><span class="text-on-surface-variant">Golongan / Periode:</span><span id="detail-golongan" class="text-on-surface"></span></div>
                 <div class="flex justify-between"><span class="text-on-surface-variant">Stand Meter:</span><span id="detail-meter" class="text-on-surface"></span></div>
+                <div class="flex justify-between"><span class="text-on-surface-variant" id="detail-air-label">Pemakaian Air:</span><span id="detail-air" class="text-on-surface"></span></div>
+                <div class="flex justify-between"><span class="text-on-surface-variant">Beban Tetap / Abonemen:</span><span id="detail-beban" class="text-on-surface"></span></div>
+                <div class="flex justify-between"><span class="text-on-surface-variant">Denda:</span><span id="detail-denda" class="text-on-surface"></span></div>
                 <div class="flex justify-between"><span class="text-on-surface-variant">Jatuh Tempo:</span><span id="detail-due" class="text-on-surface"></span></div>
                 <div class="flex justify-between pt-2 border-t border-surface-container-highest"><span class="font-semibold text-primary">Total Tagihan:</span><strong id="detail-amount" class="text-primary"></strong></div>
             </div>
@@ -504,6 +507,13 @@
         document.getElementById('detail-cust').textContent = `${inv.customer_name} (${inv.customer_id})`;
         document.getElementById('detail-golongan').textContent = `${inv.golongan} • ${inv.periode_text}`;
         document.getElementById('detail-meter').textContent = `${inv.meter_range} (${inv.volume} m³)`;
+        const volume = Number(inv.volume || 0);
+        document.getElementById('detail-air-label').textContent = volume > 0
+            ? `Pemakaian Air (${volume} m³ × ${inv.tarif_per_m3_formatted})`
+            : 'Pemakaian Air (0 m³)';
+        document.getElementById('detail-air').textContent = inv.biaya_air_formatted;
+        document.getElementById('detail-beban').textContent = inv.biaya_beban_formatted;
+        document.getElementById('detail-denda').textContent = inv.denda_formatted;
         document.getElementById('detail-due').textContent = inv.due_date;
         document.getElementById('detail-amount').textContent = inv.amount_formatted;
         document.getElementById('detail-modal').classList.remove('hidden');

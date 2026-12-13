@@ -152,6 +152,16 @@ class PencatatanPembayaranTagihanController extends Controller
             : ($due && $due->lt(now()->startOfDay()) ? 'Menunggak' : 'Belum Bayar');
 
         $biayaAir = (float) $tagihan->blok1_total + (float) $tagihan->blok2_total;
+        $denda = (float) $tagihan->denda;
+        $konsumsi = (float) $tagihan->volume;
+        $tarifPerM3 = $konsumsi > 0 ? $biayaAir / $konsumsi : 0.0;
+        // View `tagihan_layanans` menamai biaya tetap `biaya_tetap`.
+        // Fallback: selisih total dengan pemakaian agar rincian selalu berjumlah sama.
+        $biayaBeban = (float) $tagihan->biaya_tetap;
+        $selisihBeban = (float) $tagihan->total - $biayaAir - $denda;
+        if ($biayaBeban <= 0 && $selisihBeban > 0) {
+            $biayaBeban = $selisihBeban;
+        }
         $transaksi = $tagihan->transaksi;
 
         return [
@@ -166,14 +176,19 @@ class PencatatanPembayaranTagihanController extends Controller
             'tarif_label' => $customer?->golongan_nama ?: ($customer?->tarif_label ?: 'Layanan Air'),
             'meter_awal' => (float) $tagihan->meter_awal,
             'meter_akhir' => (float) $tagihan->meter_akhir,
-            'konsumsi' => (float) $tagihan->volume,
+            'konsumsi' => $konsumsi,
+            'tarif_per_m3' => $tarifPerM3,
+            'tarif_per_m3_formatted' => $this->rupiah($tarifPerM3),
+            'pemakaian_note' => $konsumsi > 0
+                ? $konsumsi . ' m³ × ' . $this->rupiah($tarifPerM3)
+                : '0 m³',
             'tier_note' => $this->tierNote($tagihan),
             'biaya_air' => $biayaAir,
             'biaya_air_formatted' => $this->rupiah($biayaAir),
-            'biaya_beban' => (float) $tagihan->beban_tetap,
-            'biaya_beban_formatted' => $this->rupiah((float) $tagihan->beban_tetap),
-            'denda' => (float) $tagihan->denda,
-            'denda_formatted' => $this->rupiah((float) $tagihan->denda),
+            'biaya_beban' => $biayaBeban,
+            'biaya_beban_formatted' => $this->rupiah($biayaBeban),
+            'denda' => $denda,
+            'denda_formatted' => $this->rupiah($denda),
             'total_tagihan' => (float) $tagihan->total,
             'total_formatted' => $this->rupiah((float) $tagihan->total),
             'jatuh_tempo' => $due?->translatedFormat('d M Y') ?? '-',

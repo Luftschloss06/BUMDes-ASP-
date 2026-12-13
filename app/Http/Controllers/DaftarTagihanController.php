@@ -214,6 +214,15 @@ class DaftarTagihanController extends Controller
         $denda = (float) $tagihan->denda;
         $methodLabel = $this->methodLabel((string) $tagihan->payment_method, true);
 
+        $volume = (float) $tagihan->volume;
+        $biayaAir = (float) $tagihan->blok1_total + (float) $tagihan->blok2_total;
+        $biayaBeban = (float) $tagihan->biaya_tetap;
+        $selisihBeban = $amount - $biayaAir - $denda;
+        if ($biayaBeban <= 0 && $selisihBeban > 0) {
+            $biayaBeban = $selisihBeban;
+        }
+        $tarifPerM3 = $volume > 0 ? $biayaAir / $volume : 0.0;
+
         $dueSubText = 'Jatuh tempo';
         if ($isPaid) {
             $dueSubText = 'Selesai';
@@ -234,9 +243,8 @@ class DaftarTagihanController extends Controller
 
         $subAmountText = $isPaid
             ? ($methodLabel ?? 'Lunas')
-            : ($denda > 0
-                ? 'Termasuk Denda ' . $this->rupiah($denda)
-                : 'Beban + Pemakaian');
+            : 'Air ' . $this->rupiah($biayaAir) . ' + Beban ' . $this->rupiah($biayaBeban)
+                . ($denda > 0 ? ' + Denda ' . $this->rupiah($denda) : '');
 
         $statusLabel = $isPaid
             ? ($isSubsidi ? 'Lunas (Subsidi)' : 'Lunas')
@@ -255,7 +263,14 @@ class DaftarTagihanController extends Controller
             'golongan_badge_class' => $this->golonganBadgeClass($customer),
             'periode_text' => $periodeDate->translatedFormat('M Y'),
             'periode_color' => $isOverdue ? 'text-error font-medium' : 'text-on-surface-variant',
-            'volume' => (float) $tagihan->volume,
+            'volume' => $volume,
+            'tarif_per_m3' => $tarifPerM3,
+            'tarif_per_m3_formatted' => $this->rupiah($tarifPerM3),
+            'biaya_air' => $biayaAir,
+            'biaya_air_formatted' => $this->rupiah($biayaAir),
+            'biaya_beban' => $biayaBeban,
+            'biaya_beban_formatted' => $this->rupiah($biayaBeban),
+            'denda_formatted' => $this->rupiah($denda),
             'meter_range' => number_format((float) $tagihan->meter_awal, 0, ',', '.') . ' m³ → '
                 . number_format((float) $tagihan->meter_akhir, 0, ',', '.') . ' m³',
             'amount' => $amount,

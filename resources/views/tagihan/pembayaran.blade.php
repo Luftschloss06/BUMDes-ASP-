@@ -171,14 +171,20 @@
                         <div class="flex justify-between text-body-md font-body-md text-on-surface">
                             <span class="flex items-center gap-1.5">
                                 <span class="material-symbols-outlined text-[16px] text-secondary">water</span>
-                                Pemakaian Air Bersih ({{ $invoice['konsumsi'] }} m³)
+                                <span>
+                                    Pemakaian Air Bersih
+                                    <span class="block font-caption text-caption text-on-surface-variant">{{ $invoice['pemakaian_note'] }}</span>
+                                </span>
                             </span>
                             <span class="font-medium">{{ $invoice['biaya_air_formatted'] }}</span>
                         </div>
                         <div class="flex justify-between text-body-md font-body-md text-on-surface">
                             <span class="flex items-center gap-1.5">
                                 <span class="material-symbols-outlined text-[16px] text-secondary">tune</span>
-                                Beban Administrasi Bulanan
+                                <span>
+                                    Beban Tetap / Abonemen
+                                    <span class="block font-caption text-caption text-on-surface-variant">Biaya tetap bulanan, bukan per m³</span>
+                                </span>
                             </span>
                             <span class="font-medium">{{ $invoice['biaya_beban_formatted'] }}</span>
                         </div>
@@ -190,6 +196,7 @@
                             <span>{{ $invoice['denda_formatted'] }}</span>
                         </div>
                     </div>
+                    <p class="font-caption text-caption text-outline pt-1">Total = pemakaian air + beban tetap + denda.</p>
                 </div>
 
                 <!-- Total Obligation Box -->
