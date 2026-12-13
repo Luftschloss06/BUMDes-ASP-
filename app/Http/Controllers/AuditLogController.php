@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\UnduhanXlsx;
 use App\Models\AuditLog;
+use App\Models\UnitUsaha;
+use App\Support\Tenant;
 use App\Support\XlsxWriter;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -21,6 +23,17 @@ class AuditLogController extends Controller
      */
     private function filterOptions(): array
     {
+        $units = UnitUsaha::query()
+            ->where('bumdes_kode', Tenant::code())
+            ->orderBy('id')
+            ->get(['id', 'nama_unit', 'status'])
+            ->mapWithKeys(function (UnitUsaha $unit): array {
+                $label = $unit->nama_unit . ($unit->status !== 'aktif' ? ' (nonaktif)' : '');
+
+                return [(string) $unit->id => $label];
+            })
+            ->all();
+
         return [
             'dateRanges' => [
                 '7d' => '7 Hari Terakhir',
@@ -32,9 +45,7 @@ class AuditLogController extends Controller
             'users' => [
                 'all' => 'Semua Pengguna & Sistem',
             ],
-            'units' => [
-                'all' => 'Semua Unit Usaha',
-            ],
+            'units' => ['all' => 'Semua Unit Usaha'] + $units,
             'actions' => [
                 'all' => 'Semua Aksi Audit',
                 'login' => 'Login Pengguna',
@@ -123,6 +134,12 @@ class AuditLogController extends Controller
             'search' => trim((string) $request->query('search', '')),
         ];
 
+        $pamUnit = UnitUsaha::query()
+            ->where('bumdes_kode', Tenant::code())
+            ->where('kategori', 'Air Bersih')
+            ->orderBy('id')
+            ->first();
+
         return view('audit.index', compact(
             'logs',
             'options',
@@ -131,7 +148,8 @@ class AuditLogController extends Controller
             'todayLogs',
             'correctionLogs',
             'voidLogs',
-            'correctionPercentage'
+            'correctionPercentage',
+            'pamUnit'
         ));
     }
 
