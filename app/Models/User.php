@@ -33,6 +33,7 @@ class User extends Authenticatable
         'email',
         'password_hash',
         'status',
+        'notifikasi_dibaca_at',
     ];
 
     protected $hidden = [
@@ -41,6 +42,7 @@ class User extends Authenticatable
 
     protected $casts = [
         'created_at' => 'datetime',
+        'notifikasi_dibaca_at' => 'datetime',
     ];
 
     public function getAuthPassword(): string

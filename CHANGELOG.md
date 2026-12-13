@@ -19,6 +19,15 @@ navigasi antarmuka, serta konsistensi data master dengan unit usaha.
   deploy di Railway.
 - Penulis berkas Excel `.xlsx` bawaan (`XlsxWriter`) dan penanganan otomatis
   error collation 1267 pada layanan transaksi, tagihan, dan pembayaran.
+- Pencarian kontekstual pada topbar: mengetik lalu Enter akan memakai kolom
+  pencarian halaman yang sedang dibuka (transaksi, pelanggan, tagihan,
+  tunggakan, jurnal, audit log, data master, unit usaha, dan daftar akun).
+  Search bar disembunyikan pada halaman yang tidak memiliki pencarian.
+- Dropdown notifikasi pada lonceng topbar berisi data nyata: tagihan
+  menunggak dan koreksi/pembatalan transaksi terbaru, dengan status baca yang
+  disimpan di database dan diperbarui otomatis tanpa memuat ulang halaman.
+- Perintah `php artisan db:perbaiki-notifikasi` dan pre-deploy Railway untuk
+  menambahkan kolom status baca notifikasi pada database lama.
 
 ### Diubah
 

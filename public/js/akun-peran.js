@@ -25,19 +25,6 @@ document.addEventListener('DOMContentLoaded', () => {
         el.addEventListener('change', () => el.form?.submit());
     });
 
-    // Global search di topbar diarahkan ke pencarian utama
-    const topbarSearch = document.getElementById('topbar-search-input');
-    const mainSearch = document.getElementById('search-input');
-    if (topbarSearch && mainSearch) {
-        topbarSearch.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') {
-                e.preventDefault();
-                mainSearch.value = topbarSearch.value;
-                mainSearch.form?.submit();
-            }
-        });
-    }
-
     // Buka / Tutup Modal Tambah Pengguna
     const modalTambah = document.getElementById('modal-tambah-pengguna');
     document.querySelectorAll('[data-open-tambah]').forEach((btn) => {

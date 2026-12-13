@@ -99,9 +99,10 @@ Setelah mengubah `.env`: `php artisan config:cache`.
 12. Jalankan pemeriksaan setelah deploy (bagian 7).
 
 > **Deploy Railway:** `railway.toml` menjalankan
-> `php artisan db:perbaiki-kecamatan --force --soft` dan
+> `php artisan db:perbaiki-kecamatan --force --soft`,
+> `php artisan db:perbaiki-notifikasi --force`, dan
 > `php artisan db:perbaiki-collation --force --soft` sebagai pre-deploy, lalu
-> container baru menerima trafik. Kedua perintah tidak menghapus data. Pada
+> container baru menerima trafik. Ketiga perintah tidak menghapus data. Pada
 > database MySQL 8 dengan default `utf8mb4_0900_ai_ci`, ini mencegah error 1267
 > saat menyimpan transaksi, meter, atau pembayaran.
 
@@ -164,6 +165,9 @@ Setelah mengubah `.env`: `php artisan config:cache`.
 - [ ] Tagihan berstatus **Lunas** membuka **Kuitansi** transaksi asli.
 - [ ] Tombol **Catat Meteran Manual**, **Edit Data**, **Jadwal Catat Meter**,
       **Rincian Sambungan**, dan **Unduh Pedoman SOP** membuka alur yang sesuai.
+- [ ] Pencarian topbar menemukan data pada halaman yang sedang dibuka, dan
+      lonceng menampilkan notifikasi tagihan menunggak/koreksi transaksi serta
+      dapat menandai sudah dibaca.
 - [ ] Registrasi BUMDes baru membuat 3 akun + 32 akun standar.
 - [ ] Email kredensial registrasi diterima (termasuk cek folder spam).
 - [ ] Akun BUMDes baru tidak melihat data BD01.

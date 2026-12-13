@@ -2,9 +2,11 @@
 
 namespace App\Providers;
 
+use App\Services\NotifikasiService;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 
@@ -36,6 +38,22 @@ class AppServiceProvider extends ServiceProvider
             $username = Str::lower(trim((string) $request->input('username')));
 
             return Limit::perMinute(5)->by($username . '|' . $request->ip());
+        });
+
+        // Data lonceng notifikasi untuk topbar di setiap halaman.
+        View::composer('partials.topbar', function ($view): void {
+            if (! auth()->check()) {
+                return;
+            }
+
+            $user = auth()->user();
+            $service = app(NotifikasiService::class);
+            $items = $service->items($user);
+
+            $view->with([
+                'notifikasiItems' => $items,
+                'notifikasiUnread' => $service->unreadCount($user, $items),
+            ]);
         });
     }
 }

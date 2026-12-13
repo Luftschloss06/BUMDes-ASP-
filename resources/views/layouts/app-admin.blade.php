@@ -144,8 +144,8 @@
                         <span class="font-semibold text-forest">Panel<br>Administrasi</span>
                     </div>
 
-                    <!-- Global Search -->
-                    <div class="relative flex-1 max-w-[420px]">
+                    <!-- Global Search (disembunyikan: halaman admin tidak memiliki data pencarian) -->
+                    <div class="relative flex-1 max-w-[420px] hidden">
                         <svg class="w-4 h-4 text-forest-subtle absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                         </svg>

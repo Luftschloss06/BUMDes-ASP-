@@ -27,6 +27,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard/pemdes', [App\Http\Controllers\DashboardPemdesController::class, 'index'])->middleware('role:pemdes')->name('dashboard.pemdes');
     Route::get('/dashboard-pemerintah-desa', [App\Http\Controllers\DashboardPemdesController::class, 'index'])->middleware('role:pemdes')->name('dashboard-pemerintah-desa');
     Route::get('/dashboard-pemerintah-desa/unduh-musdes/{format}', [App\Http\Controllers\DashboardPemdesController::class, 'unduhBerkasMusdes'])->whereIn('format', ['pdf', 'xlsx'])->middleware('role:pemdes')->name('pemdes.unduh-musdes');
+    Route::get('/notifikasi', [App\Http\Controllers\NotifikasiController::class, 'index'])->name('notifikasi.index');
+    Route::post('/notifikasi/baca', [App\Http\Controllers\NotifikasiController::class, 'baca'])->name('notifikasi.baca');
 
     // Alias route pendek untuk navigasi lintas modul
     Route::get('/dashboard-pengelola', [App\Http\Controllers\DashboardPengelolaController::class, 'index'])->middleware('role:pengelola')->name('dashboard-pengelola');

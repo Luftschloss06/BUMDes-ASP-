@@ -51,6 +51,7 @@ CREATE TABLE pengguna (
   email         VARCHAR(100) NOT NULL,                        -- tambahan
   password_hash VARCHAR(255) NOT NULL,                        -- tambahan
   status        VARCHAR(10)  NOT NULL DEFAULT 'aktif',        -- tambahan
+  notifikasi_dibaca_at TIMESTAMP NULL DEFAULT NULL,           -- tambahan: status baca notifikasi
   created_at    TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT uq_pengguna_username UNIQUE (username),
   CONSTRAINT uq_pengguna_email UNIQUE (email),

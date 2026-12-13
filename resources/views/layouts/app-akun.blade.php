@@ -136,6 +136,7 @@
     </div>
 
     <script src="{{ asset('js/akun-peran.js') }}"></script>
+    <script src="{{ asset('js/topbar.js') }}"></script>
     @stack('scripts')
 </body>
 </html>

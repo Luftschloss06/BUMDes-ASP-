@@ -269,9 +269,10 @@ Deployment demo yang sudah diterapkan: **https://desatirta.up.railway.app**
    `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`, `APP_KEY`,
    `DB_*` dari layanan MySQL, `SESSION_DRIVER=file`, `CACHE_STORE=file`,
    `QUEUE_CONNECTION=sync`, dan `LOG_CHANNEL=daily`.
-3. `railway.toml` menjalankan dua perintah sebelum container menerima trafik:
-   `php artisan db:perbaiki-kecamatan --force --soft` dan
-   `php artisan db:perbaiki-collation --force --soft`. Keduanya tidak
+3. `railway.toml` menjalankan tiga perintah sebelum container menerima trafik:
+   `php artisan db:perbaiki-kecamatan --force --soft`,
+   `php artisan db:perbaiki-notifikasi --force`, dan
+   `php artisan db:perbaiki-collation --force --soft`. Ketiganya tidak
    menghapus data.
 4. Pastikan image PHP menyediakan ekstensi `zip` agar ekspor laporan menjadi
    `.xlsx`.
@@ -317,10 +318,11 @@ Jika tidak, buat ulang view/procedure/trigger dengan definer yang valid, atau
 ubah menjadi `SQL SECURITY INVOKER`, lalu uji ulang login dan transaksi.
 
 **Catatan collation:** pemulihan otomatis error 1267 dan perintah
-`db:perbaiki-collation`/`db:perbaiki-kecamatan` membutuhkan hak
-`CREATE ROUTINE`, `ALTER ROUTINE`, dan `CREATE VIEW`. User aplikasi terbatas di
-atas tidak memiliki hak tersebut; jalankan perbaikan sekali sebagai admin
-database saat deploy pertama atau setelah pindah server.
+`db:perbaiki-collation`/`db:perbaiki-kecamatan`/`db:perbaiki-notifikasi`
+membutuhkan hak `CREATE ROUTINE`, `ALTER ROUTINE`, `CREATE VIEW`, dan
+`ALTER TABLE`. User aplikasi terbatas di atas tidak memiliki hak tersebut;
+jalankan perbaikan sekali sebagai admin database saat deploy pertama atau
+setelah pindah server.
 
 Jika aplikasi dan database berada di host berbeda, sesuaikan host user
 (misalnya `'desa_tirta_app'@'10.0.0.%'`) dan konfigurasi firewall.
@@ -399,8 +401,10 @@ identik.
 7. Tagihan berstatus **Lunas** membuka **Kuitansi** transaksi asli.
 8. Tombol **Catat Meteran Manual**, **Edit Data**, **Jadwal Catat Meter**,
    **Rincian Sambungan**, dan **Unduh Pedoman SOP** membuka alur yang sesuai.
-9. Pastikan `storage/logs/laravel.log` tidak berisi error.
-10. Pastikan HTTPS aktif dan cookie session tidak bermasalah.
+9. Pencarian topbar menemukan data pada halaman yang dibuka, dan lonceng
+   menampilkan notifikasi nyata dengan status baca.
+10. Pastikan `storage/logs/laravel.log` tidak berisi error.
+11. Pastikan HTTPS aktif dan cookie session tidak bermasalah.
 
 ### Jika muncul `419 | Page Expired`
 
