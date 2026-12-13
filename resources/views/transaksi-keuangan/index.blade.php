@@ -438,18 +438,16 @@
                                         <span class="material-symbols-outlined text-[18px]">{{ $isVoided ? 'history' : 'visibility' }}</span>
                                     </a>
                                     @if(!$isVoided && auth()->user()->role === 'pengelola')
-                                        <button onclick='openEditModal(@json($trx))'
-                                                class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-primary transition-colors"
-                                                title="Edit Transaksi (Pengelola BUMDes)"
-                                                type="button">
+                                        <a href="{{ route('transaksi-keuangan.show', $trx->nomor_transaksi) }}"
+                                           class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-primary transition-colors"
+                                           title="Edit / Koreksi (buka detail transaksi)">
                                             <span class="material-symbols-outlined text-[18px]">edit</span>
-                                        </button>
-                                        <button onclick='openVoidModal(@json($trx))'
-                                                class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-error-container hover:text-error transition-colors"
-                                                title="Batalkan Transaksi"
-                                                type="button">
+                                        </a>
+                                        <a href="{{ route('transaksi-keuangan.show', $trx->nomor_transaksi) }}"
+                                           class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-error-container hover:text-error transition-colors"
+                                           title="Batalkan (buka detail transaksi)">
                                             <span class="material-symbols-outlined text-[18px]">block</span>
-                                        </button>
+                                        </a>
                                     @endif
                                 </div>
                             </td>
@@ -702,27 +700,6 @@
         }
 
         openModal('modal-detail');
-    }
-
-    function openEditModal(trx) {
-        const form = document.getElementById('form-edit-transaksi');
-        form.action = `/transaksi-keuangan/${trx.id}`;
-        document.getElementById('edit-nomor-badge').textContent = trx.nomor_transaksi;
-        document.getElementById('edit-unit').value = trx.unit_usaha_id;
-        document.getElementById('edit-akun').value = trx.akun_keuangan_id;
-        document.getElementById('edit-jenis').value = trx.jenis_arus;
-        document.getElementById('edit-nominal').value = parseInt(trx.nominal, 10);
-        document.getElementById('edit-uraian').value = trx.uraian;
-        openModal('modal-edit');
-    }
-
-    function openVoidModal(trx) {
-        const form = document.getElementById('form-void-transaksi');
-        form.action = `/transaksi-keuangan/${trx.id}/void`;
-        document.getElementById('void-nomor').textContent = trx.nomor_transaksi;
-        document.getElementById('void-uraian').textContent = trx.uraian;
-        document.getElementById('void-nominal').textContent = (trx.jenis_arus === 'in' ? '+ Rp ' : '- Rp ') + formatRupiah(trx.nominal);
-        openModal('modal-void');
     }
 
     // SLA Search Input Debounce

@@ -201,7 +201,7 @@
                 <div class="relative">
                     <select class="w-full h-[46px] px-3.5 bg-surface-container-low rounded-lg font-body-md text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/20 appearance-none cursor-pointer" id="filterUnit" name="unit" onchange="this.form.submit()">
                         @foreach ($options['units'] as $unitKey => $unitLabel)
-                            <option value="{{ $unitKey }}" {{ $activeFilters['unit'] === $unitKey ? 'selected' : '' }}>{{ $unitLabel }}</option>
+                            <option value="{{ $unitKey }}" {{ (string) $activeFilters['unit'] === (string) $unitKey ? 'selected' : '' }}>{{ $unitLabel }}</option>
                         @endforeach
                     </select>
                     <span class="material-symbols-outlined absolute right-3 top-3 text-outline pointer-events-none text-[20px]">storefront</span>
@@ -233,7 +233,7 @@
                 @php
                     $shortcutKoreksi = ($activeFilters['date_range'] ?? '') === 'today' && ($activeFilters['action'] ?? '') === 'update';
                     $shortcutVoid = ($activeFilters['date_range'] ?? '') === 'all' && ($activeFilters['action'] ?? '') === 'void';
-                    $shortcutPam = ($activeFilters['unit'] ?? '') === 'pam';
+                    $shortcutPam = $pamUnit !== null && (string) ($activeFilters['unit'] ?? '') === (string) $pamUnit->id;
                 @endphp
                 <a class="h-8 px-3 rounded-full transition-colors text-label-sm font-label-sm shrink-0 inline-flex items-center {{ $shortcutKoreksi ? 'bg-primary text-on-primary shadow-sm font-semibold' : 'bg-surface-container text-on-surface-variant hover:bg-tertiary-container hover:text-on-tertiary-fixed' }}" href="{{ route('audit-log.index', ['date_range' => 'today', 'action' => 'update']) }}" @if($shortcutKoreksi) aria-current="true" @endif>
                     Koreksi Hari Ini
@@ -241,9 +241,11 @@
                 <a class="h-8 px-3 rounded-full transition-colors text-label-sm font-label-sm shrink-0 inline-flex items-center {{ $shortcutVoid ? 'bg-primary text-on-primary shadow-sm font-semibold' : 'bg-surface-container text-on-surface-variant hover:bg-error-container hover:text-on-error-container' }}" href="{{ route('audit-log.index', ['date_range' => 'all', 'action' => 'void']) }}" @if($shortcutVoid) aria-current="true" @endif>
                     Semua Pembatalan
                 </a>
-                <a class="h-8 px-3 rounded-full transition-colors text-label-sm font-label-sm shrink-0 inline-flex items-center {{ $shortcutPam ? 'bg-primary text-on-primary shadow-sm font-semibold' : 'bg-surface-container text-on-surface-variant hover:bg-secondary-container hover:text-on-secondary-fixed' }}" href="{{ route('audit-log.index', ['date_range' => 'all', 'unit' => 'pam']) }}" @if($shortcutPam) aria-current="true" @endif>
-                    PAM Tirta
+                @if($pamUnit)
+                <a class="h-8 px-3 rounded-full transition-colors text-label-sm font-label-sm shrink-0 inline-flex items-center {{ $shortcutPam ? 'bg-primary text-on-primary shadow-sm font-semibold' : 'bg-surface-container text-on-surface-variant hover:bg-secondary-container hover:text-on-secondary-fixed' }}" href="{{ route('audit-log.index', ['date_range' => 'all', 'unit' => $pamUnit->id]) }}" @if($shortcutPam) aria-current="true" @endif>
+                    {{ \Illuminate\Support\Str::limit($pamUnit->nama_unit, 20) }}
                 </a>
+                @endif
             </div>
         </div>
     </form>
