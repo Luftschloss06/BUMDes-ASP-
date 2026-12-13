@@ -63,6 +63,10 @@ navigasi antarmuka, serta konsistensi data master dengan unit usaha.
   BUMDes (bukan daftar tetap), sehingga sama dengan halaman **Unit Usaha
   BUMDes**. Kode otomatis pelanggan/produk/layanan, tautan SOP, dan ekspor Buku
   Induk ikut menyesuaikan unit yang dipilih.
+- Filter **Unit Usaha** pada **Audit Log** kini berisi seluruh unit usaha
+  BUMDes yang terdaftar, bukan hanya "Semua Unit Usaha". Penyaringan memakai ID
+  unit dari `audit_logs`, dan pintasan unit Air Bersih mengikuti unit yang
+  benar-benar ada.
 
 ## [1.1.3] - 2026-12-12
 
