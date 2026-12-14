@@ -1,0 +1,14 @@
+# Konfigurasi deployment Railway.
+#
+# Perbaikan skema kecil dijalankan sekali sebelum container baru menerima
+# trafik:
+# - menambah kolom bumdes.kecamatan dan menyegarkan view profil;
+# - menambah kolom status baca notifikasi pada tabel pengguna;
+# - membuat ulang stored procedure dengan collation utf8mb4_unicode_ci.
+# Ketiganya tidak menghapus tabel/data dan aman dijalankan berulang kali.
+[deploy]
+preDeployCommand = [
+  "php artisan db:perbaiki-kecamatan --force --soft",
+  "php artisan db:perbaiki-notifikasi --force",
+  "php artisan db:perbaiki-collation --force --soft",
+]
