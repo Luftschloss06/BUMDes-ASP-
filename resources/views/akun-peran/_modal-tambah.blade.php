@@ -80,9 +80,11 @@
                 <label class="block font-label-md text-label-md text-on-surface">Pilih Peran &amp; Hak Otoritas <span class="text-error">*</span></label>
                 <div class="grid grid-cols-1 gap-2">
                     @php
-                        $selectedRole = old('_form') === 'tambah' ? old('peran', 'pengelola') : 'pengelola';
+                        $defaultRole = auth()->user()->role === 'pengelola' ? 'direktur' : 'pengelola';
+                        $selectedRole = old('_form') === 'tambah' ? old('peran', $defaultRole) : $defaultRole;
                     @endphp
                     @foreach (\App\Models\Pengguna::PERAN as $kode => $label)
+                        @continue(auth()->user()->role === 'pengelola' && $kode === 'pengelola')
                         <label class="flex items-start gap-3 p-3 rounded-lg bg-surface-container-low cursor-pointer hover:bg-surface-container transition-colors">
                             <input type="radio" name="peran" value="{{ $kode }}" @checked($selectedRole === $kode) class="mt-1 accent-primary" />
                             <div class="space-y-0.5">

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Controllers\Concerns\UnduhanXlsx;
 use App\Models\Pengguna;
 use App\Support\AuditTrail;
+use App\Support\Tenant;
 use App\Support\XlsxWriter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -23,8 +24,8 @@ class AkunPeranController extends Controller
     {
         $penggunas = $this->query($request)->paginate(self::PER_HALAMAN)->withQueryString();
 
-        $total = Pengguna::count();
-        $aktif = Pengguna::aktif()->count();
+        $total = $this->scopedUsers()->count();
+        $aktif = $this->scopedUsers()->aktif()->count();
         $dibekukan = $total - $aktif;
 
         $stat = [
@@ -52,7 +53,9 @@ class AkunPeranController extends Controller
 
     public function store(Request $request)
     {
-        if (Pengguna::count() >= self::KAPASITAS_TENANCY) {
+        $jumlahAkun = $this->isPengelola() ? $this->scopedUsers()->count() : Pengguna::count();
+
+        if ($jumlahAkun >= self::KAPASITAS_TENANCY) {
             return back()->withErrors(['kapasitas' => 'Jumlah akun pengguna sudah mencapai batas maksimum (' . self::KAPASITAS_TENANCY . ' akun).']);
         }
 
@@ -66,7 +69,7 @@ class AkunPeranController extends Controller
             'nik' => ['nullable', 'digits:16'],
             'username' => ['required', 'regex:/^[a-zA-Z0-9._-]+$/', 'max:40', 'unique:pengguna,username'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
-            'peran' => ['required', Rule::in(array_keys(Pengguna::PERAN))],
+            'peran' => ['required', Rule::in($this->peranYangBoleh())],
             'status' => ['nullable', Rule::in(['aktif', 'nonaktif'])],
         ], [
             'username.regex' => 'Username hanya boleh berisi huruf, angka, titik, garis bawah, atau tanda hubung.',
@@ -76,7 +79,7 @@ class AkunPeranController extends Controller
         $peranId = $this->peranId($data['peran']);
 
         $penggunaBaru = Pengguna::create([
-            'bumdes_id' => auth()->user()?->bumdes_id,
+            'bumdes_id' => $this->isPengelola() ? Tenant::id() : auth()->user()?->bumdes_id,
             'peran_id' => $peranId,
             'nama_lengkap' => $data['nama'],
             'username' => $data['username'],
@@ -97,6 +100,8 @@ class AkunPeranController extends Controller
 
     public function update(Request $request, Pengguna $pengguna)
     {
+        $this->pastikanBolehKelola($pengguna);
+
         if ($request->filled('username')) {
             $request->merge(['username' => ltrim(trim($request->username), '@')]);
         }
@@ -106,7 +111,7 @@ class AkunPeranController extends Controller
             'nik' => ['nullable', 'digits:16'],
             'username' => ['required', 'regex:/^[a-zA-Z0-9._-]+$/', 'max:40', Rule::unique('pengguna', 'username')->ignore($pengguna->pengguna_id, 'pengguna_id')],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
-            'peran' => ['required', Rule::in(array_keys(Pengguna::PERAN))],
+            'peran' => ['required', Rule::in($this->peranYangBoleh())],
             'status' => ['required', Rule::in(['aktif', 'nonaktif'])],
         ]);
 
@@ -143,6 +148,8 @@ class AkunPeranController extends Controller
 
     public function toggleStatus(Request $request, Pengguna $pengguna)
     {
+        $this->pastikanBolehKelola($pengguna);
+
         $before = ['nama_lengkap' => $pengguna->nama_lengkap, 'status' => $pengguna->status];
         $pengguna->status = $pengguna->status === 'aktif' ? 'nonaktif' : 'aktif';
         $pengguna->save();
@@ -208,7 +215,7 @@ class AkunPeranController extends Controller
 
     private function countPeran(string $kodePeran): int
     {
-        return Pengguna::query()
+        return $this->scopedUsers()
             ->whereHas('peran', fn ($q) => $q->where('kode_peran', $kodePeran))
             ->count();
     }
@@ -222,8 +229,7 @@ class AkunPeranController extends Controller
 
     private function query(Request $request)
     {
-        return Pengguna::query()
-            ->with('peran')
+        return $this->scopedUsers()
             ->when($request->filled('q'), function ($b) use ($request) {
                 $s = ltrim(trim($request->q), '@');
                 $b->where(fn ($w) => $w->where('nama_lengkap', 'like', "%{$s}%")
@@ -238,5 +244,47 @@ class AkunPeranController extends Controller
             })
             ->when($request->filled('status'), fn ($b) => $b->where('status', $request->status))
             ->orderBy('pengguna_id');
+    }
+
+    private function isPengelola(): bool
+    {
+        return auth()->user()?->role === 'pengelola';
+    }
+
+    private function scopedUsers()
+    {
+        $query = Pengguna::query()->with('peran');
+
+        if ($this->isPengelola()) {
+            $query->where('bumdes_id', Tenant::id());
+        }
+
+        return $query;
+    }
+
+    /**
+     * Peran yang boleh dibuat atau diubah oleh pengguna yang sedang login.
+     *
+     * @return array<int, string>
+     */
+    private function peranYangBoleh(): array
+    {
+        return $this->isPengelola()
+            ? ['direktur', 'pemdes']
+            : array_keys(Pengguna::PERAN);
+    }
+
+    private function pastikanBolehKelola(Pengguna $pengguna): void
+    {
+        if (! $this->isPengelola()) {
+            return;
+        }
+
+        abort_unless(
+            (int) $pengguna->bumdes_id === Tenant::id()
+                && in_array($pengguna->role, ['direktur', 'pemdes'], true),
+            403,
+            'Pengelola hanya dapat mengelola akun Direktur dan Pemerintah Desa pada BUMDes-nya.'
+        );
     }
 }

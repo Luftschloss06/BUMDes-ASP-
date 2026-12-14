@@ -99,6 +99,25 @@ class RoleAccessTest extends TestCase
         }
     }
 
+    public function test_pengelola_can_access_account_management_routes(): void
+    {
+        $routes = [
+            'akun-peran.index',
+            'akun-peran.store',
+            'akun-peran.update',
+            'akun-peran.toggle-status',
+            'akun-peran.ekspor',
+        ];
+
+        foreach ($routes as $routeName) {
+            $this->assertContains(
+                'role:admin,pengelola',
+                $this->middlewareFor($routeName),
+                "Route {$routeName} seharusnya dapat diakses pengelola dan admin."
+            );
+        }
+    }
+
     public function test_direktur_gets_forbidden_on_operator_only_pages(): void
     {
         $direktur = $this->userWithRole('DIREKTUR');

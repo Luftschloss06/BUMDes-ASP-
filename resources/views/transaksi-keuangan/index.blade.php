@@ -67,12 +67,12 @@
                     <span>Ekspor XLS / PDF</span>
                 </button>
                 <div id="export-menu" class="hidden absolute right-0 mt-2 w-48 rounded-xl bg-surface-container-lowest shadow-lg border border-outline-variant/40 py-1.5 z-30">
-                    <a href="{{ route('transaksi-keuangan.export.xls') }}"
+                    <a href="{{ route('transaksi-keuangan.export.xls', request()->query()) }}"
                        class="flex items-center gap-2 px-4 py-2 text-body-md text-on-surface hover:bg-surface-container-low transition-colors">
                         <span class="material-symbols-outlined text-[18px] text-primary">table_view</span>
                         <span>Unduh Excel (.xlsx)</span>
                     </a>
-                    <a href="{{ route('transaksi-keuangan.export.pdf') }}"
+                    <a href="{{ route('transaksi-keuangan.export.pdf', request()->query()) }}"
                        target="_blank"
                        class="flex items-center gap-2 px-4 py-2 text-body-md text-on-surface hover:bg-surface-container-low transition-colors">
                         <span class="material-symbols-outlined text-[18px] text-error">picture_as_pdf</span>

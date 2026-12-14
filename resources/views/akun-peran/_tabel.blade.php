@@ -86,6 +86,7 @@
                         </td>
 
                         <td class="py-4 px-4 text-center no-print">
+                            @if(auth()->user()->role !== 'pengelola' || in_array($p->role, ['direktur', 'pemdes'], true))
                             <div class="flex items-center justify-center gap-1">
                                 <!-- Edit Data Pengguna -->
                                 <button type="button"
@@ -95,7 +96,7 @@
                                         data-nama="{{ $p->nama }}"
                                         data-nik="{{ $p->nik }}"
                                         data-username="{{ $p->username }}"
-                                        data-peran="{{ $p->peran }}"
+                                        data-peran="{{ $p->role }}"
                                         data-label-peran="{{ $p->label_peran }}"
                                         data-jabatan="{{ $p->jabatan }}"
                                         data-status="{{ $p->status }}"
@@ -112,7 +113,7 @@
                                         data-nama="{{ $p->nama }}"
                                         data-nik="{{ $p->nik }}"
                                         data-username="{{ $p->username }}"
-                                        data-peran="{{ $p->peran }}"
+                                        data-peran="{{ $p->role }}"
                                         data-label-peran="{{ $p->label_peran }}"
                                         data-jabatan="{{ $p->jabatan }}"
                                         data-status="{{ $p->status }}"
@@ -142,6 +143,9 @@
                                     @endif
                                 </form>
                             </div>
+                            @else
+                            <span class="font-caption text-caption text-outline">-</span>
+                            @endif
                         </td>
                     </tr>
                 @empty

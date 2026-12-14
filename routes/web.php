@@ -38,8 +38,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/bumdes/registrasi/cek-username', [App\Http\Controllers\BumdesController::class, 'checkUsername'])->middleware('role:admin')->name('bumdes.check-username');
     Route::post('/bumdes/registrasi', [App\Http\Controllers\BumdesController::class, 'store'])->middleware('role:admin')->name('bumdes.store');
 
-    // Manajemen Akun dan Peran — hanya admin
-    Route::prefix('administrasi')->middleware('role:admin')->group(function () {
+    // Manajemen Akun dan Peran — admin penuh; pengelola hanya untuk Direktur/Pemdes di BUMDes-nya
+    Route::prefix('administrasi')->middleware('role:admin,pengelola')->group(function () {
         Route::get('/akun-peran', [App\Http\Controllers\AkunPeranController::class, 'index'])->name('akun-peran.index');
         Route::post('/akun-peran', [App\Http\Controllers\AkunPeranController::class, 'store'])->name('akun-peran.store');
         Route::put('/akun-peran/{pengguna}', [App\Http\Controllers\AkunPeranController::class, 'update'])->name('akun-peran.update');

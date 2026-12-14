@@ -27,60 +27,11 @@ class TransaksiKeuanganController extends Controller
         $akunKeuangans = AkunKeuangan::orderBy('kode_akun')->get();
 
         // Jangkar periode mengikuti tanggal transaksi terakhir yang benar-benar ada.
-        $latestTransactionDate = TransaksiKeuangan::max('tanggal_transaksi');
-        $anchorDate = $latestTransactionDate ? Carbon::parse($latestTransactionDate)->startOfDay() : Carbon::now()->startOfDay();
-        $anchorMonth = $anchorDate->copy()->startOfMonth();
         Carbon::setLocale('id');
+        $anchorDate = $this->anchorDate();
+        $anchorMonth = $anchorDate->copy()->startOfMonth();
 
-        $query = TransaksiKeuangan::with(['unitUsaha', 'akunKeuangan', 'auditLogs'])
-            ->orderByDesc('tanggal_transaksi')
-            ->orderByDesc('id');
-
-        // Pencarian nomor transaksi atau uraian
-        if ($request->filled('search')) {
-            $search = trim($request->input('search'));
-            $query->where(function ($q) use ($search) {
-                $q->where('nomor_transaksi', 'like', "%{$search}%")
-                  ->orWhere('uraian', 'like', "%{$search}%")
-                  ->orWhere('pencatat_nama', 'like', "%{$search}%");
-            });
-        }
-
-        // Filter Unit Usaha
-        $selectedUnit = null;
-        if ($request->filled('unit')) {
-            $unitCode = $request->input('unit');
-            $selectedUnit = $unitUsahas->firstWhere('kode_unit', $unitCode);
-            if ($selectedUnit) {
-                $query->where('unit_usaha_id', $selectedUnit->id);
-            }
-        }
-
-        // Filter Periode
-        $periode = $request->input('periode', 'all');
-        if ($periode === 'today') {
-            $query->whereDate('tanggal_transaksi', $anchorDate->toDateString());
-        } elseif ($periode === '7days') {
-            $query->where('tanggal_transaksi', '>=', $anchorDate->copy()->subDays(6)->startOfDay());
-        } elseif ($periode === 'month') {
-            $query->whereYear('tanggal_transaksi', $anchorMonth->year)
-                  ->whereMonth('tanggal_transaksi', $anchorMonth->month);
-        } elseif ($periode === 'custom' && $request->filled(['start_date', 'end_date'])) {
-            $query->whereBetween('tanggal_transaksi', [
-                Carbon::parse($request->input('start_date'))->startOfDay(),
-                Carbon::parse($request->input('end_date'))->endOfDay(),
-            ]);
-        }
-
-        // Filter Jenis Arus
-        if ($request->filled('jenis_arus') && in_array($request->input('jenis_arus'), ['in', 'out'])) {
-            $query->where('jenis_arus', $request->input('jenis_arus'));
-        }
-
-        // Filter Status
-        if ($request->filled('status') && in_array($request->input('status'), ['success', 'voided'])) {
-            $query->where('status', $request->input('status'));
-        }
+        [$query, $selectedUnit] = $this->filteredQuery($request, $anchorDate, $unitUsahas);
 
         $perPage = (int) $request->input('per_page', 10);
         if (!in_array($perPage, [5, 10, 25, 50])) {
@@ -246,11 +197,16 @@ class TransaksiKeuanganController extends Controller
             ->with('success', "Transaksi {$transaksi->nomor_transaksi} telah dibatalkan dan tercatat di Audit Log.");
     }
 
-    public function exportXls(): BinaryFileResponse|StreamedResponse
+    public function exportXls(Request $request): BinaryFileResponse|StreamedResponse
     {
-        $transaksis = TransaksiKeuangan::with(['unitUsaha', 'akunKeuangan'])
-            ->orderByDesc('tanggal_transaksi')
-            ->get();
+        Carbon::setLocale('id');
+        $unitUsahas = UnitUsaha::where('status_aktif', true)->orderBy('id')->get();
+        $anchorDate = $this->anchorDate();
+        [$query, $selectedUnit] = $this->filteredQuery($request, $anchorDate, $unitUsahas);
+        $transaksis = $query->get();
+
+        $periodeLabel = $this->periodeLabel($request, $anchorDate);
+        $unitLabel = $selectedUnit?->nama_unit ?? 'Semua Unit Usaha';
 
         $baseName = 'Laporan_Transaksi_BUMDes_' . now()->format('Ymd_His');
 
@@ -273,6 +229,8 @@ class TransaksiKeuanganController extends Controller
             $writer = (new XlsxWriter('Transaksi'))->setWidths([6, 22, 20, 26, 14, 38, 46, 16, 20, 22, 12, 30]);
             $writer->addTitleRow('LAPORAN TRANSAKSI KEUANGAN', count($headers));
             $writer->addMetaRow('Dicetak', now()->format('d/m/Y H:i') . ' WIB', count($headers));
+            $writer->addMetaRow('Periode', $periodeLabel, count($headers));
+            $writer->addMetaRow('Unit Usaha', $unitLabel, count($headers));
             $writer->addMetaRow('Jumlah Transaksi', $transaksis->count() . ' transaksi', count($headers));
             $writer->addEmptyRow();
             $writer->addHeaderRow($headers);
@@ -297,10 +255,15 @@ class TransaksiKeuanganController extends Controller
             return $this->unduhXlsx($writer, $baseName . '.xlsx');
         }
 
-        return response()->streamDownload(function () use ($transaksis) {
+        return response()->streamDownload(function () use ($transaksis, $periodeLabel, $unitLabel) {
             $handle = fopen('php://output', 'w');
             // BOM UTF-8 agar terbaca rapi di Microsoft Excel
             fprintf($handle, chr(0xEF) . chr(0xBB) . chr(0xBF));
+
+            fputcsv($handle, ['LAPORAN TRANSAKSI KEUANGAN'], ';');
+            fputcsv($handle, ['Periode', $periodeLabel], ';');
+            fputcsv($handle, ['Unit Usaha', $unitLabel], ';');
+            fputcsv($handle, [], ';');
 
             fputcsv($handle, [
                 'No',
@@ -340,12 +303,103 @@ class TransaksiKeuanganController extends Controller
         ]);
     }
 
-    public function exportPdf(): View
+    public function exportPdf(Request $request): View
     {
-        $transaksis = TransaksiKeuangan::with(['unitUsaha', 'akunKeuangan'])
-            ->orderByDesc('tanggal_transaksi')
-            ->get();
+        Carbon::setLocale('id');
+        $unitUsahas = UnitUsaha::where('status_aktif', true)->orderBy('id')->get();
+        $anchorDate = $this->anchorDate();
+        [$query, $selectedUnit] = $this->filteredQuery($request, $anchorDate, $unitUsahas);
 
-        return view('transaksi-keuangan.export-pdf', compact('transaksis'));
+        $transaksis = $query->get();
+        $periodeLabel = $this->periodeLabel($request, $anchorDate);
+        $unitLabel = $selectedUnit?->nama_unit ?? 'Semua Unit Usaha';
+
+        return view('transaksi-keuangan.export-pdf', compact('transaksis', 'periodeLabel', 'unitLabel'));
+    }
+
+    private function anchorDate(): Carbon
+    {
+        $latestTransactionDate = TransaksiKeuangan::max('tanggal_transaksi');
+
+        return $latestTransactionDate
+            ? Carbon::parse($latestTransactionDate)->startOfDay()
+            : Carbon::now()->startOfDay();
+    }
+
+    /**
+     * Query transaksi yang sudah menerapkan seluruh filter halaman daftar.
+     *
+     * @return array{0: \Illuminate\Database\Eloquent\Builder, 1: ?UnitUsaha}
+     */
+    private function filteredQuery(Request $request, Carbon $anchorDate, $unitUsahas): array
+    {
+        $anchorMonth = $anchorDate->copy()->startOfMonth();
+
+        $query = TransaksiKeuangan::with(['unitUsaha', 'akunKeuangan', 'auditLogs'])
+            ->orderByDesc('tanggal_transaksi')
+            ->orderByDesc('id');
+
+        // Pencarian nomor transaksi atau uraian
+        if ($request->filled('search')) {
+            $search = trim((string) $request->input('search'));
+            $query->where(function ($q) use ($search) {
+                $q->where('nomor_transaksi', 'like', "%{$search}%")
+                  ->orWhere('uraian', 'like', "%{$search}%")
+                  ->orWhere('pencatat_nama', 'like', "%{$search}%");
+            });
+        }
+
+        // Filter Unit Usaha
+        $selectedUnit = null;
+        if ($request->filled('unit')) {
+            $selectedUnit = $unitUsahas->firstWhere('kode_unit', $request->input('unit'));
+            if ($selectedUnit) {
+                $query->where('unit_usaha_id', $selectedUnit->id);
+            }
+        }
+
+        // Filter Periode
+        $periode = (string) $request->input('periode', 'all');
+        if ($periode === 'today') {
+            $query->whereDate('tanggal_transaksi', $anchorDate->toDateString());
+        } elseif ($periode === '7days') {
+            $query->where('tanggal_transaksi', '>=', $anchorDate->copy()->subDays(6)->startOfDay());
+        } elseif ($periode === 'month') {
+            $query->whereYear('tanggal_transaksi', $anchorMonth->year)
+                  ->whereMonth('tanggal_transaksi', $anchorMonth->month);
+        } elseif ($periode === 'custom' && $request->filled(['start_date', 'end_date'])) {
+            $query->whereBetween('tanggal_transaksi', [
+                Carbon::parse($request->input('start_date'))->startOfDay(),
+                Carbon::parse($request->input('end_date'))->endOfDay(),
+            ]);
+        }
+
+        // Filter Jenis Arus
+        if ($request->filled('jenis_arus') && in_array($request->input('jenis_arus'), ['in', 'out'], true)) {
+            $query->where('jenis_arus', $request->input('jenis_arus'));
+        }
+
+        // Filter Status
+        if ($request->filled('status') && in_array($request->input('status'), ['success', 'voided'], true)) {
+            $query->where('status', $request->input('status'));
+        }
+
+        return [$query, $selectedUnit];
+    }
+
+    private function periodeLabel(Request $request, Carbon $anchorDate): string
+    {
+        $anchorMonth = $anchorDate->copy()->startOfMonth();
+        $periode = (string) $request->input('periode', 'all');
+
+        return match ($periode) {
+            'today' => $anchorDate->translatedFormat('d M Y'),
+            '7days' => $anchorDate->copy()->subDays(6)->translatedFormat('d M Y') . ' - ' . $anchorDate->translatedFormat('d M Y'),
+            'month' => $anchorMonth->translatedFormat('F Y'),
+            'custom' => $request->filled(['start_date', 'end_date'])
+                ? Carbon::parse($request->input('start_date'))->translatedFormat('d M Y') . ' - ' . Carbon::parse($request->input('end_date'))->translatedFormat('d M Y')
+                : 'Semua Periode',
+            default => 'Semua Periode',
+        };
     }
 }

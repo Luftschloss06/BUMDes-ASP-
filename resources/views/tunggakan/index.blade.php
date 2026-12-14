@@ -161,7 +161,7 @@
                 <input
                     id="arrearsSearchInput"
                     class="w-full h-11 pl-11 pr-4 bg-surface text-on-surface placeholder:text-outline text-body-md font-body-md rounded-lg focus:outline-none focus:ring-2 focus:ring-primary shadow-sm"
-                    placeholder="Cari Nama Pelanggan, No. Sambungan (CUST-...), atau Seri Meteran..."
+                    placeholder="Cari Nama Pelanggan, Kode Pelanggan (PLG-...), atau Seri Meteran..."
                     type="text"
                 />
             </div>

@@ -103,7 +103,7 @@
                 <div class="font-caption text-caption text-on-primary-container uppercase tracking-wider">Tata Kelola</div>
             </div>
 
-            @if(auth()->user()->role === 'admin')
+            @if(in_array(auth()->user()->role, ['admin', 'pengelola']))
             <a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg transition-colors {{ request()->routeIs('akun-peran.*') ? 'bg-primary text-on-primary font-body-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08)]' : 'font-body-md text-body-md text-on-primary-container hover:bg-primary/40 hover:text-on-primary' }}"
                href="{{ route('akun-peran.index') }}">
                 <span class="material-symbols-outlined text-[20px]">manage_accounts</span>
