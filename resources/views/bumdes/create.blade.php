@@ -14,25 +14,14 @@
         <span class="font-semibold text-forest">Registrasi BUMDes Baru</span>
     </nav>
 
-    <!-- Page Header & Multi-Tenant Guarantee Badge -->
-    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div>
-            <h1 class="font-heading font-bold text-[26px] text-forest-text tracking-tight">
-                Registrasi BUMDes Baru
-            </h1>
-            <p class="text-[13.5px] text-forest-muted mt-0.5">
-                Daftarkan BUMDes untuk mulai menggunakan platform sistem informasi manajemen terintegrasi.
-            </p>
-        </div>
-
-        <div class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-mint-badge/60 border border-[#B7CDAC]/60 shadow-sm shrink-0">
-            <svg class="w-4 h-4 text-forest shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
-            </svg>
-            <span class="text-[11.5px] font-semibold text-[#2A402D] tracking-wide">
-                Privasi Data Terjamin: Data setiap BUMDes terpisah dan aman
-            </span>
-        </div>
+    <!-- Page Header -->
+    <div>
+        <h1 class="font-heading font-bold text-[26px] text-forest-text tracking-tight">
+            Registrasi BUMDes Baru
+        </h1>
+        <p class="text-[13.5px] text-forest-muted mt-0.5">
+            Daftarkan BUMDes untuk mulai menggunakan platform sistem informasi manajemen terintegrasi.
+        </p>
     </div>
 
     <!-- Alert Notifikasi Sukses -->
@@ -63,13 +52,13 @@
     <!-- 2-Column Responsive Layout -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         
-        <!-- Left Column: Registration Form (7 cols) -->
-        <form action="{{ route('bumdes.store') }}" method="POST" class="lg:col-span-7 space-y-6">
+        <!-- Registration Form -->
+        <form action="{{ route('bumdes.store') }}" method="POST" class="lg:col-span-8 lg:col-start-3 space-y-6">
             @csrf
 
             <!-- Card 1: Identitas Entitas BUMDes -->
             <div class="bg-white border border-mint-border rounded-xl shadow-sm overflow-hidden">
-                <div class="px-6 py-4 bg-mint-surface border-b border-mint-border flex items-center justify-between gap-4">
+                <div class="px-6 py-4 bg-mint-surface border-b border-mint-border flex items-center gap-4">
                     <div class="flex items-center gap-3">
                         <span class="w-6 h-6 rounded-full bg-forest text-white text-xs font-bold flex items-center justify-center shrink-0">1</span>
                         <div>
@@ -77,9 +66,6 @@
                             <p class="text-[11.5px] text-forest-muted">Kelengkapan Administrasi Lembaga Desa</p>
                         </div>
                     </div>
-                    <span class="px-2.5 py-0.5 rounded-full bg-mint-badgeLight border border-[#CDE9D5] text-[11px] font-medium text-forest shrink-0">
-                        Kompilasi Hukum
-                    </span>
                 </div>
 
                 <div class="p-6 space-y-4">
@@ -169,17 +155,13 @@
 
             <!-- Card 2: Akun Admin Utama BUMDes -->
             <div class="bg-white border border-mint-border rounded-xl shadow-sm overflow-hidden">
-                <div class="px-6 py-4 bg-mint-surface border-b border-mint-border flex items-center justify-between gap-4">
+                <div class="px-6 py-4 bg-mint-surface border-b border-mint-border flex items-center gap-4">
                     <div class="flex items-center gap-3">
                         <span class="w-6 h-6 rounded-full bg-forest text-white text-xs font-bold flex items-center justify-center shrink-0">2</span>
                         <div>
                             <h2 class="font-heading font-semibold text-[15px] text-forest-text">Akun Admin Utama BUMDes</h2>
-                            <p class="text-[11.5px] text-forest-muted">Kredensial Otoritas Operasional Lokal</p>
                         </div>
                     </div>
-                    <span class="px-2.5 py-0.5 rounded-full bg-mint-badge text-[11px] font-medium text-[#2A402D] shrink-0">
-                        Tingkat Admin BUMDes
-                    </span>
                 </div>
 
                 <div class="p-6 space-y-4">
@@ -261,36 +243,10 @@
                             <span x-text="isPasswordMatch ? 'Kata sandi cocok' : 'Kata sandi belum cocok'"></span>
                         </div>
                     </div>
-
-                    <!-- Default Access Role Callout -->
-                    <div class="p-4 rounded-lg bg-[#EBF7EB]/70 border border-mint-badge flex items-start gap-3">
-                        <svg class="w-4 h-4 text-forest mt-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
-                        </svg>
-                        <div>
-                            <h4 class="text-[13px] font-semibold text-forest-text">Tingkat Hak Akses Default: Admin Pengelola BUMDes</h4>
-                            <p class="text-xs text-forest-muted leading-relaxed mt-1">
-                                Akun ini memiliki kendali penuh atas manajemen unit usaha lokal, penugasan bendahara, dan katalog transaksi dalam lingkup BUMDes ini secara otomatis.
-                            </p>
-                        </div>
-                    </div>
                 </div>
             </div>
 
-            <!-- Card 3: Klausul Batasan Privasi Platform (Cream Box) -->
-            <div class="p-5 bg-mint-cream border border-[#DFE6DC] rounded-xl shadow-sm flex items-start gap-3.5">
-                <div class="w-9 h-9 rounded-lg bg-mint-badgeLight border border-mint-badge flex items-center justify-center text-forest font-bold shrink-0">
-                    @
-                </div>
-                <div>
-                    <h3 class="font-heading font-semibold text-sm text-forest-text">Klausul Batasan Privasi Platform</h3>
-                    <p class="text-[12.5px] text-forest-muted leading-relaxed mt-1">
-                        Sesuai regulasi tata kelola <strong class="text-forest-text">data yang terpisah per BUMDes</strong>, Admin Platform tidak memiliki wewenang atau visibilitas untuk memeriksa pembukuan buku besar, arus kas, maupun arsip keuangan internal BUMDes setelah registrasi disahkan. Hak mutlak pencatatan tetap berada di otoritas Pengurus Desa.
-                    </p>
-                </div>
-            </div>
-
-            <!-- Card 4: Action Bar -->
+            <!-- Card 3: Action Bar -->
             <div class="p-4 bg-white border border-mint-border rounded-xl shadow-sm flex flex-wrap items-center justify-between gap-4">
                 <button type="button" @click="resetForm()" 
                         class="h-[44px] px-4 rounded-lg border border-mint-inputBorder text-[13px] font-semibold text-forest-muted hover:bg-mint-surface transition inline-flex items-center gap-2">
@@ -310,129 +266,6 @@
                 </div>
             </div>
         </form>
-
-        <!-- Right Column: Live Tenant Preview & Info Cards (5 cols) -->
-        <div class="lg:col-span-5 space-y-6">
-            
-            <!-- Card 1: Tenant Preview -->
-            <div class="bg-white border border-mint-border rounded-xl shadow-sm overflow-hidden">
-                <!-- Dark Forest Header -->
-                <div class="p-5 bg-forest-dark text-white space-y-3">
-                    <div class="flex items-center justify-between">
-                        <span class="px-2 py-0.5 rounded bg-white/15 text-[10px] font-bold uppercase tracking-wider">
-                            Pratinjau BUMDes
-                        </span>
-                        <span class="inline-flex items-center gap-1.5 text-[11px] font-medium text-forest-sage">
-                            <span class="w-2 h-2 rounded-full bg-forest-sage"></span>
-                            Draft Pendaftaran
-                        </span>
-                    </div>
-                    <div>
-                        <div class="text-[11px] font-medium text-forest-sage">ID Sistem:</div>
-                        <div class="flex items-center justify-between mt-0.5">
-                            <span class="font-mono font-bold text-lg tracking-wider">#{{ $nextKodeBumdes }}</span>
-                            <button type="button" @click="navigator.clipboard.writeText('{{ $nextKodeBumdes }}')" title="Salin ID Sistem" class="text-forest-sage hover:text-white transition">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Preview Details -->
-                <div class="p-5 space-y-4">
-                    <div>
-                        <div class="text-[11px] text-forest-muted">Nama Lembaga BUMDes</div>
-                        <h3 class="font-heading font-bold text-base text-forest-text tracking-tight mt-0.5" x-text="form.nama_bumdes || '-'"></h3>
-                    </div>
-
-                    <div class="pt-3 border-t border-[#F1F5EE] space-y-3">
-                        <div class="flex items-start gap-2.5">
-                            <svg class="w-4 h-4 text-forest-subtle mt-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                            <div>
-                                <div class="text-[11px] text-forest-muted">Wilayah Yurisdiksi</div>
-                                <div class="text-[12.5px] font-semibold text-forest-text" x-text="wilayahYurisdiksi"></div>
-                            </div>
-                        </div>
-
-                        <div class="flex items-start gap-2.5">
-                            <svg class="w-4 h-4 text-forest-subtle mt-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-                            <div>
-                                <div class="text-[11px] text-forest-muted">Direktur BUMDes</div>
-                                <div class="text-[12.5px] font-semibold text-forest-text" x-text="form.nama_direktur || '-'"></div>
-                            </div>
-                        </div>
-
-                        <div class="flex items-start gap-2.5">
-                            <svg class="w-4 h-4 text-forest-subtle mt-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
-                            <div>
-                                <div class="text-[11px] text-forest-muted">Admin Terdaftar Pertama</div>
-                                <div class="text-[12.5px] font-semibold text-forest-text" x-text="form.nama_admin || '-'"></div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Schema Isolasi Box -->
-                    <div class="p-3 bg-mint-surface border border-mint-border rounded-lg flex items-center justify-between">
-                        <div class="flex items-center gap-2.5">
-                            <svg class="w-4 h-4 text-forest shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"/></svg>
-                            <div>
-                                <div class="text-[11px] font-semibold text-forest-text">Schema Isolasi</div>
-                                <div class="font-mono text-[10px] text-forest-muted">schema_bumdes_{{ preg_replace('/\D/', '', $nextKodeBumdes) }}</div>
-                            </div>
-                        </div>
-                        <span class="px-2 py-0.5 bg-white border border-[#CDE9D5] rounded text-[10.5px] font-semibold text-forest">
-                            Ready
-                        </span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Card 2: Skema Partisi Basis Data -->
-            <div class="p-5 bg-white border border-mint-border rounded-xl shadow-sm space-y-3">
-                <div class="flex items-center gap-2.5">
-                    <svg class="w-4 h-4 text-forest" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"/></svg>
-                    <h4 class="font-heading font-semibold text-sm text-forest-text">Penyimpanan Data Terpisah</h4>
-                </div>
-                <p class="text-xs text-forest-muted leading-relaxed">
-                    Setiap BUMDes memiliki ruang penyimpanan data sendiri yang terpisah dan terlindungi. Riwayat transaksi tidak akan bercampur dengan data BUMDes lain.
-                </p>
-                <div class="p-3 bg-mint-surface border border-mint-border rounded-lg space-y-2">
-                    <div class="flex items-center justify-between text-[11px]">
-                        <span class="text-forest-muted">Ruang Penyimpanan Awal:</span>
-                        <span class="font-semibold text-forest-text">250 MB / 5 GB</span>
-                    </div>
-                    <div class="w-full h-1.5 bg-mint-border rounded-full overflow-hidden">
-                        <div class="h-full bg-forest-progress rounded-full" style="width: 12%"></div>
-                    </div>
-                    <div class="text-right text-[10.5px] font-medium text-forest-muted">
-                        Pencadangan Otomatis Harian (00:00 WIB)
-                    </div>
-                </div>
-            </div>
-
-            <!-- Card 3: Panduan Admin Platform -->
-            <div class="p-5 bg-white border border-mint-border rounded-xl shadow-sm space-y-3.5">
-                <div class="flex items-center gap-2.5">
-                    <svg class="w-4 h-4 text-forest" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
-                    <h4 class="font-heading font-semibold text-sm text-forest-text">Panduan Admin Platform</h4>
-                </div>
-                <ul class="space-y-3 text-xs text-forest-muted leading-relaxed">
-                    <li class="flex items-start gap-2.5">
-                        <svg class="w-4 h-4 text-forest mt-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                        <span><strong class="text-forest-text">Validasi SK Perdes:</strong> Pastikan dokumen pendirian BUMDes telah diverifikasi oleh Kantor Dinas PMD sebelum klik submit.</span>
-                    </li>
-                    <li class="flex items-start gap-2.5">
-                        <svg class="w-4 h-4 text-forest mt-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                        <span><strong class="text-forest-text">Penyerahan Berita Acara:</strong> Kredensial akun awal wajib diserahkan via Berita Acara Serah Terima (BAST) Kredensial Resmi.</span>
-                    </li>
-                    <li class="flex items-start gap-2.5">
-                        <svg class="w-4 h-4 text-forest mt-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                        <span><strong class="text-forest-text">Ketentuan Aktivasi:</strong> Admin BUMDes diwajibkan mengganti kata sandi default saat login pertama kali di aplikasi.</span>
-                    </li>
-                </ul>
-            </div>
-
-        </div>
     </div>
 </div>
 
@@ -521,11 +354,6 @@
                     invalid: 'Format tidak valid',
                     unknown: 'Gagal dicek',
                 }[this.usernameStatus] || 'Belum diisi';
-            },
-            get wilayahYurisdiksi() {
-                const kec = this.form.kecamatan.replace(/^Kecamatan\s+/i, 'Kec. ');
-                const kab = this.form.kabupaten.replace(/^Kabupaten\s+/i, 'Kab. ');
-                return [this.form.desa, kec, kab].filter(Boolean).join(', ') || '-';
             },
             get isPasswordStrong() {
                 return /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/.test(this.form.password);

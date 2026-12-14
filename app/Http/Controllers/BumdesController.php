@@ -21,9 +21,7 @@ class BumdesController extends Controller
 {
     public function create()
     {
-        return view('bumdes.create', [
-            'nextKodeBumdes' => $this->nextKodeBumdes(),
-        ]);
+        return view('bumdes.create');
     }
 
     /**
@@ -46,19 +44,6 @@ class BumdesController extends Controller
             'available' => ! DB::table('pengguna')->where('username', $username)->exists(),
             'username' => $username,
         ]);
-    }
-
-    /**
-     * Kode BUMDes berikutnya, dipakai untuk pratinjau di halaman registrasi.
-     */
-    private function nextKodeBumdes(): string
-    {
-        $lastNumber = (int) DB::table('bumdes')
-            ->pluck('kode_bumdes')
-            ->map(fn ($kode) => (int) preg_replace('/\D+/', '', (string) $kode))
-            ->max();
-
-        return 'BD' . str_pad((string) ($lastNumber + 1), 2, '0', STR_PAD_LEFT);
     }
 
     public function store(Request $request)
