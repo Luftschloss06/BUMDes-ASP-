@@ -32,7 +32,7 @@ Semua akun memakai kata sandi **`rahasia123`**.
 | Peran | Username | Halaman setelah masuk | Kegunaan utama |
 |---|---|---|---|
 | Admin | `admin.platform1` | Registrasi BUMDes | Mendaftarkan BUMDes baru serta mengelola akun dan peran |
-| Pengelola | `pengelola.bd01` | Dashboard Pengelola | Mencatat transaksi, tagihan, pembayaran, unit usaha, dan data master |
+| Pengelola | `pengelola.bd01` | Dashboard Pengelola | Mencatat transaksi, tagihan, pembayaran, unit usaha, data master, serta akun Direktur/Pemdes |
 | Direktur | `direktur.bd01` | Dashboard Direktur BUMDes | Melihat ringkasan kinerja, laporan, tunggakan, dan transaksi (baca saja) |
 | Pemdes | `pemdes.bd01` | Dashboard Pengawasan Pemerintah Desa | Memantau keuangan desa, transaksi (baca saja), ekspor laporan, dan MUSDES |
 

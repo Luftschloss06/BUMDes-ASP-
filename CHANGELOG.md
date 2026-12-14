@@ -4,10 +4,11 @@ Semua perubahan penting pada aplikasi BUMDes Desa Tirta. Format mengikuti
 [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
-## [1.1.4] - 2026-12-12
+## [1.1.4] - 2026-12-14
 
 Perbaikan registrasi BUMDes, kompatibilitas collation database, ekspor Excel,
-navigasi antarmuka, serta konsistensi data master dengan unit usaha.
+navigasi antarmuka, konsistensi data master dengan unit usaha, akses pengelola
+ke akun Direktur/Pemdes, serta filter ekspor transaksi.
 
 ### Ditambahkan
 
@@ -36,6 +37,14 @@ navigasi antarmuka, serta konsistensi data master dengan unit usaha.
 
 ### Diperbaiki
 
+- **BUG-01:** Pengelola kini dapat membuka **Pengaturan Akun & Peran** dan
+  mengelola akun Direktur serta Pemerintah Desa pada BUMDes-nya. Akun dari
+  BUMDes lain, akun Pengelola, dan akun Admin tetap tidak dapat diubah (403).
+- **BUG-03:** Ekspor transaksi Excel/PDF kini mengikuti filter halaman
+  (periode, unit usaha, pencarian, jenis arus, dan status). Berkas hasil ekspor
+  juga mencantumkan periode dan unit yang dipilih.
+- Placeholder pencarian tunggakan diperjelas menjadi kode pelanggan (`PLG-...`),
+  bukan `CUST-...`.
 - Form registrasi BUMDes dibuka kosong, tidak lagi terisi data contoh, sehingga
   admin dapat mendaftarkan BUMDes lain dengan bersih.
 - Isian yang sudah diketik tetap dipertahankan saat validasi gagal (kecuali kata

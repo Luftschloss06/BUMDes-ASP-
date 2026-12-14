@@ -389,6 +389,10 @@ identik.
    `pemdes.bd01` (password demo `rahasia123`).
 3. Buka dashboard, transaksi, jurnal, laba-rugi, dan ekspor **Excel
    (`.xlsx`)**.
+   - Login `pengelola.bd01`, buka **Pengaturan Akun & Peran**, lalu tambah/ubah
+     akun Direktur atau Pemdes. Akun dari BUMDes lain harus ditolak.
+   - Ekspor transaksi setelah memilih periode dan unit hanya memuat baris yang
+     sesuai filter, dan keterangan periode/unit tercantum pada berkas.
 4. Registrasi BUMDes baru dari akun admin:
    - 3 akun dibuat: `pengelola.bdXX`, `direktur.bdXX`, `pemdes.bdXX`;
    - 32 akun standar disalin;
