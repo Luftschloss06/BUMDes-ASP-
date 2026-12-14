@@ -202,7 +202,7 @@
                         <div>
                             <span class="font-caption text-caption text-on-surface-variant block mb-1">Kategori Akun Akuntansi</span>
                             <div class="flex items-center gap-2 text-on-surface font-body-semibold text-body-semibold">
-                                <span class="px-2 py-0.5 rounded bg-surface-container text-primary font-mono text-[12px]">
+                                <span class="px-2 py-0.5 rounded bg-surface-container text-primary font-mono text-label-sm">
                                     {{ $transaksi->akunKeuangan->kode_akun ?? '-' }}
                                 </span>
                                 <span class="truncate">{{ $transaksi->akunKeuangan->nama_akun ?? '-' }}</span>
@@ -298,12 +298,12 @@
                             <h2 class="font-title-md text-title-md text-on-surface">Pencatatan Buku Jurnal Otomatis</h2>
                         </div>
                         <p class="font-caption text-caption text-on-surface-variant mt-0.5">
-                            Pembukuan berpasangan otomatis sesuai standar keuangan desa (SAK-ETAP BUMDes)
+                            Pembukuan berpasangan otomatis.
                         </p>
                     </div>
                     <div class="flex items-center gap-space-sm">
                         <span class="font-caption text-caption text-on-surface-variant">No. Jurnal:</span>
-                        <span class="font-mono font-semibold text-primary bg-primary-fixed/40 px-2 py-1 rounded text-[13px]">
+                        <span class="font-mono font-semibold text-primary bg-primary-fixed/40 px-2 py-1 rounded text-label-md">
                             {{ $transaksi->nomor_jurnal }}
                         </span>
                     </div>
@@ -368,7 +368,7 @@
                         </tbody>
                         <tfoot>
                             <tr class="bg-surface-container font-body-semibold text-body-semibold text-on-surface">
-                                <td class="py-3 px-space-md uppercase font-title-md text-[13px]">Total Keseimbangan Jurnal</td>
+                                <td class="py-3 px-space-md uppercase font-title-md text-label-md">Total Keseimbangan Jurnal</td>
                                 <td class="py-3 px-space-md text-right text-primary font-bold">
                                     Rp {{ number_format($transaksi->total_debit, 0, ',', '.') }}
                                 </td>
@@ -484,7 +484,7 @@
                                     </span>
                                 @endif
                                 @if($log->status_label)
-                                    <div class="mt-1 inline-flex items-center gap-1 text-[11px] {{ $log->warna_badge === 'error' ? 'text-error' : 'text-primary' }} font-medium">
+                                    <div class="mt-1 inline-flex items-center gap-1 text-caption {{ $log->warna_badge === 'error' ? 'text-error' : 'text-primary' }} font-medium">
                                         <span class="w-1.5 h-1.5 rounded-full {{ $log->warna_badge === 'error' ? 'bg-error' : 'bg-primary' }}"></span>
                                         {{ $log->status_label }}
                                     </div>
@@ -504,26 +504,6 @@
         </div>
     </div>
 
-    <!-- C. Footer Action Notice -->
-    <footer class="rounded-xl bg-surface-container-high p-space-md shadow-sm">
-        <div class="flex items-start md:items-center gap-space-md">
-            <div class="w-10 h-10 rounded-lg bg-tertiary text-on-tertiary flex items-center justify-center shrink-0">
-                <span class="material-symbols-outlined text-[20px]">shield</span>
-            </div>
-            <div class="flex-1 min-w-0">
-                <span class="font-body-semibold text-body-semibold text-on-surface block leading-tight">
-                    Protokol Pencegahan Manipulasi Data Desa
-                </span>
-                <p class="font-caption text-caption text-on-surface-variant mt-0.5 leading-relaxed">
-                    Setiap tindakan koreksi nominal, penyesuaian akun, atau pembatalan transaksi secara otomatis disematkan ke dalam audit log abadi yang tidak dapat dihapus dan mewajibkan pengisian berita acara alasan perubahan untuk transparansi akuntabilitas desa.
-                </p>
-            </div>
-            <div class="hidden sm:flex items-center gap-1 font-caption text-caption text-primary shrink-0">
-                <span class="material-symbols-outlined text-[16px]">lock</span>
-                <span class="font-semibold">Sistem Terkunci</span>
-            </div>
-        </div>
-    </footer>
 </div>
 
 <!-- Modals -->

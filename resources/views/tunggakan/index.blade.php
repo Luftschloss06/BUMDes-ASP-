@@ -33,7 +33,7 @@
             </nav>
 
             <div class="flex items-baseline gap-space-sm pt-1">
-                <h1 class="font-display-lg text-display-lg text-on-surface tracking-tight">Daftar Tunggakan Layanan Air</h1>
+                <h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Daftar Tunggakan Layanan Air</h1>
             </div>
 
             <div class="flex flex-wrap items-center gap-x-space-md gap-y-1 pt-1 font-body-md text-body-md text-on-surface-variant">
@@ -148,77 +148,6 @@
             </div>
             <div class="mt-space-md pt-space-xs w-full bg-surface-container rounded-full h-2 overflow-hidden">
                 <div class="bg-secondary h-full rounded-full" style="width: {{ $summary['rasio_numeric'] }}%"></div>
-            </div>
-        </div>
-    </div>
-
-    <!-- VISUAL OPERATIONAL BANNER WITH METRICS GRAPHIC -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-md bg-surface-container-lowest rounded-xl p-space-lg shadow-sm">
-        <div class="lg:col-span-8 flex flex-col justify-between space-y-space-md">
-            <div class="flex flex-col space-y-space-xs">
-                <div class="flex items-center gap-2">
-                    <span class="px-2 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed font-caption text-caption uppercase tracking-wider font-semibold">Regulasi &amp; Siklus Denda</span>
-                    <span class="font-caption text-caption text-on-surface-variant">SK Direktur BUMDes No. 04/2023</span>
-                </div>
-                <h3 class="font-headline-sm text-headline-sm text-on-surface">Pemberlakuan Denda Keterlambatan Otomatis</h3>
-                <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
-                    Tagihan jatuh tempo pada tanggal 20 pukul 23:59 WIB. Setiap pergantian siklus bulanan baru yang belum terlunasi dikenakan denda kumulatif <strong>Rp 5.000 per bulan</strong>. Meteran air dengan tunggakan melampaui 90 hari kalender (3 siklus) wajib diterbitkan Surat Peringatan Ketiga (SP-3) dan dilakukan penutupan segel fisik.
-                </p>
-            </div>
-
-            <div class="grid grid-cols-3 gap-space-sm pt-2">
-                <div class="p-space-sm rounded-lg bg-surface-container-low flex flex-col">
-                    <span class="font-caption text-caption text-on-surface-variant">Tingkat 1 (1 Bulan)</span>
-                    <span class="font-body-semibold text-body-semibold text-tertiary mt-0.5">Pengingat WA Santun</span>
-                    <span class="font-label-sm text-label-sm text-outline">+ Denda Rp 5.000</span>
-                </div>
-                <div class="p-space-sm rounded-lg bg-surface-container-low flex flex-col">
-                    <span class="font-caption text-caption text-on-surface-variant">Tingkat 2 (2 Bulan)</span>
-                    <span class="font-body-semibold text-body-semibold text-tertiary-container mt-0.5">Surat Peringatan 2 (SP-2)</span>
-                    <span class="font-label-sm text-label-sm text-outline">+ Denda Rp 10.000</span>
-                </div>
-                <div class="p-space-sm rounded-lg bg-error-container/30 flex flex-col">
-                    <span class="font-caption text-caption text-error font-medium">Tingkat 3 (≥ 3 Bulan)</span>
-                    <span class="font-body-semibold text-body-semibold text-error mt-0.5">SP-3 &amp; Penyegelan Meter</span>
-                    <span class="font-label-sm text-label-sm text-error">+ Denda Kumulatif</span>
-                </div>
-            </div>
-        </div>
-
-        <!-- Inline SVG Analytics Graphic -->
-        <div class="lg:col-span-4 flex flex-col items-center justify-center p-space-md rounded-xl bg-surface-container-low">
-            <span class="font-title-md text-title-md text-on-surface font-semibold mb-2">Sebaran Tingkat Tunggakan</span>
-            <div class="relative w-44 h-44 flex items-center justify-center">
-                @php
-                    $circumference = 238.76; // 2 * pi * r(38)
-                    $sebaranTotal = max(1, (int) ($summary['sebaran_total'] ?? 0));
-                    $lenSatu = $circumference * (($summary['sebaran']['satu_bulan'] ?? 0) / $sebaranTotal);
-                    $lenDua = $circumference * (($summary['sebaran']['dua_bulan'] ?? 0) / $sebaranTotal);
-                    $lenKritis = $circumference * (($summary['sebaran']['kritis_tiga_bulan'] ?? 0) / $sebaranTotal);
-                    $offsetDua = -$lenSatu;
-                    $offsetKritis = -($lenSatu + $lenDua);
-                @endphp
-                <svg class="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
-                    <circle class="text-surface-container-high" cx="50" cy="50" fill="none" r="38" stroke="currentColor" stroke-width="12"></circle>
-                    <circle class="text-tertiary-fixed-dim" cx="50" cy="50" fill="none" r="38" stroke="currentColor" stroke-dasharray="{{ round($lenSatu, 1) }} {{ $circumference }}" stroke-dashoffset="0" stroke-width="12"></circle>
-                    <circle class="text-on-tertiary-container" cx="50" cy="50" fill="none" r="38" stroke="currentColor" stroke-dasharray="{{ round($lenDua, 1) }} {{ $circumference }}" stroke-dashoffset="{{ round($offsetDua, 1) }}" stroke-width="12"></circle>
-                    <circle class="text-error" cx="50" cy="50" fill="none" r="38" stroke="currentColor" stroke-dasharray="{{ round($lenKritis, 1) }} {{ $circumference }}" stroke-dashoffset="{{ round($offsetKritis, 1) }}" stroke-width="12"></circle>
-                </svg>
-                <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
-                    <span class="font-metric-md text-metric-md text-on-surface font-bold">{{ $summary['pelanggan_menunggak'] }}</span>
-                    <span class="font-caption text-caption text-on-surface-variant">Total Kasus</span>
-                </div>
-            </div>
-            <div class="flex items-center justify-center gap-space-md mt-3 font-caption text-caption">
-                <span class="flex items-center gap-1 text-on-surface">
-                    <span class="w-2.5 h-2.5 rounded-full bg-tertiary-fixed-dim"></span> 1 Bln ({{ $summary['sebaran']['satu_bulan'] }})
-                </span>
-                <span class="flex items-center gap-1 text-on-surface">
-                    <span class="w-2.5 h-2.5 rounded-full bg-on-tertiary-container"></span> 2 Bln ({{ $summary['sebaran']['dua_bulan'] }})
-                </span>
-                <span class="flex items-center gap-1 text-error font-medium">
-                    <span class="w-2.5 h-2.5 rounded-full bg-error"></span> ≥3 Bln ({{ $summary['sebaran']['kritis_tiga_bulan'] }})
-                </span>
             </div>
         </div>
     </div>
@@ -419,38 +348,6 @@
         </div>
     </div>
 
-    <!-- PANEL KEBIJAKAN, ATURAN SISTEM & HAK AKSES -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-space-md">
-        <div class="p-space-lg rounded-xl bg-surface-container-lowest shadow-sm flex flex-col space-y-space-xs">
-            <div class="w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center text-primary mb-1">
-                <span class="material-symbols-outlined text-[20px]">schedule</span>
-            </div>
-            <h4 class="font-title-md text-title-md text-on-surface font-semibold">Cron Otomatis Harian</h4>
-            <p class="font-body-md text-body-md text-on-surface-variant">
-                Pemeriksaan status tagihan berjalan otomatis setiap tengah malam (00:00 WIB). Semua invoice lewat tanggal 20 otomatis berstatus Menunggak dan denda Rp 5.000 dikalkulasi secara instan ke neraca unit.
-            </p>
-        </div>
-
-        <div class="p-space-lg rounded-xl bg-surface-container-lowest shadow-sm flex flex-col space-y-space-xs">
-            <div class="w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center text-secondary mb-1">
-                <span class="material-symbols-outlined text-[20px]">sync_saved_locally</span>
-            </div>
-            <h4 class="font-title-md text-title-md text-on-surface font-semibold">Sinkronisasi Pelunasan Kasir</h4>
-            <p class="font-body-md text-body-md text-on-surface-variant">
-                Saat loket menerima pelunasan tunai/QRIS, data tunggakan seketika terhapus dari daftar ini. Status sambungan pelanggan terverifikasi kembali aktif secara langsung pada aplikasi petugas lapangan.
-            </p>
-        </div>
-
-        <div class="p-space-lg rounded-xl bg-surface-container-lowest shadow-sm flex flex-col space-y-space-xs">
-            <div class="w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center text-tertiary mb-1">
-                <span class="material-symbols-outlined text-[20px]">admin_panel_settings</span>
-            </div>
-            <h4 class="font-title-md text-title-md text-on-surface font-semibold">Matriks Hak Akses Terpisah</h4>
-            <p class="font-body-md text-body-md text-on-surface-variant">
-                Direktur BUMDes memiliki hak pantau eksekutif dan audit laporan tanpa risiko kesalahan klik operasional. Pengelola unit memegang wewenang eksekusi WA reminder serta aksi penindakan meteran.
-            </p>
-        </div>
-    </div>
 </div>
 @endsection
 

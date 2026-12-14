@@ -11,21 +11,15 @@
             <nav class="flex items-center gap-2 font-caption text-caption text-on-surface-variant">
                 <span>Beranda</span>
                 <span class="text-outline-variant">/</span>
-                <span>Tata Kelola &amp; Kepatuhan</span>
+                <span>Laporan</span>
                 <span class="text-outline-variant">/</span>
-                <span>Laporan &amp; Audit Log</span>
-                <span class="text-outline-variant">/</span>
-                <span class="text-primary font-body-semibold">Audit Log</span>
+                <span>Audit Log</span>
             </nav>
             <div class="flex items-center gap-space-sm flex-wrap">
                 <h1 class="font-headline-lg text-headline-lg text-primary">Audit Log &amp; Jejak Aktivitas Sistem</h1>
-                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-label-sm font-label-sm bg-secondary-container text-on-secondary-container">
-                    <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
-                    Terkunci Permanen
-                </span>
             </div>
             <p class="font-body-md text-body-md text-on-surface-variant max-w-3xl">
-                Rekaman jejak digital seluruh aktivitas, perubahan data, dan otorisasi pengguna secara permanen dan tidak dapat dimanipulasi sesuai protokol transparansi BUMDes.
+                Rekap aktivitas dan perubahan data pengguna.
             </p>
         </div>
 
@@ -62,7 +56,7 @@
     </div>
 
     <!-- B. Ringkasan Metrik Audit Log (Top Summary Bar) -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-space-md mb-space-lg">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md mb-space-lg">
         <!-- Total Log -->
         <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm relative overflow-hidden flex flex-col justify-between">
             <div class="flex items-center justify-between">
@@ -133,26 +127,6 @@
             <div class="absolute bottom-0 left-0 right-0 h-1 bg-error"></div>
         </div>
 
-        <!-- Integritas Log Cryptographic -->
-        <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm relative overflow-hidden flex flex-col justify-between">
-            <div class="flex items-center justify-between">
-                <span class="font-title-md text-title-md text-on-surface-variant">Integritas Log</span>
-                <span class="w-8 h-8 rounded-lg bg-secondary-container flex items-center justify-center text-primary">
-                    <span class="material-symbols-outlined text-[18px]">lock</span>
-                </span>
-            </div>
-            <div class="mt-3 flex items-baseline justify-between">
-                <span class="font-metric-lg text-metric-lg text-primary">100%</span>
-                <span class="inline-flex items-center gap-1 font-label-sm text-label-sm text-secondary font-body-semibold">
-                    <span class="material-symbols-outlined text-[16px]">check_circle</span>
-                    Valid
-                </span>
-            </div>
-            <div class="mt-2 text-caption font-caption text-outline truncate" title="Pemeriksaan keaslian data berhasil">
-                Data Terverifikasi
-            </div>
-            <div class="absolute bottom-0 left-0 right-0 h-1 bg-primary"></div>
-        </div>
     </div>
 
     <!-- C. Panel Filter Penelusuran -->
@@ -559,26 +533,6 @@
         </div>
     </div>
 
-    <!-- F. Pernyataan SOP & Keamanan (Bottom Banner) -->
-    <div class="bg-surface-container-high rounded-xl p-space-md shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-space-md">
-        <div class="flex items-start gap-space-md">
-            <div class="w-10 h-10 rounded-xl bg-primary text-on-primary flex items-center justify-center shrink-0 mt-0.5">
-                <span class="material-symbols-outlined text-[22px]">policy</span>
-            </div>
-            <div>
-                <h4 class="font-title-md text-title-md text-on-surface">Protokol Keamanan Data &amp; Batasan Wewenang Akses</h4>
-                <p class="font-body-md text-body-md text-on-surface-variant mt-0.5">
-                    Sistem mencatat otomatis setiap mutasi dan peristiwa tanpa intervensi manual. Seluruh entri bersifat <strong>kekal dan tidak dapat diubah</strong>; Pengelola maupun Admin Sistem tidak memiliki izin edit atau hapus. Penelusuran audit ini terbatas hanya bagi <strong>Pengelola BUMDes</strong> dan <strong>Direktur BUMDes</strong> demi transparansi internal dan kepatuhan akuntansi.
-                </p>
-            </div>
-        </div>
-        <div class="shrink-0 flex items-center gap-space-sm pl-12 md:pl-0">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-lowest text-on-surface text-caption font-caption shadow-sm">
-                <span class="material-symbols-outlined text-secondary text-[16px]">gavel</span>
-                UU Desa No. 6/2014 &amp; PP 11/2021
-            </span>
-        </div>
-    </div>
 </div>
 @endsection
 

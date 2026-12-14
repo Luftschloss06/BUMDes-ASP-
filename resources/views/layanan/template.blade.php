@@ -22,10 +22,7 @@
             </nav>
 
             <div class="flex items-center gap-3 pt-1">
-                <h1 class="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">Pengaturan Template Layanan Berlangganan</h1>
-                <span class="px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm uppercase tracking-wider font-semibold">
-                    No-Code Config
-                </span>
+                <h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Pengaturan Template Layanan Berlangganan</h1>
             </div>
 
             <div class="flex flex-wrap items-center gap-x-4 gap-y-1 pt-0.5">
@@ -41,19 +38,10 @@
                     <span class="material-symbols-outlined text-[18px]">water_drop</span>
                     <span>{{ $unit->nama_unit }} ({{ $unit->kategori }})</span>
                 </div>
-                <span class="text-outline-variant font-caption">â€¢</span>
+                <span class="text-outline-variant font-caption">•</span>
                 <p class="font-body-md text-body-md text-on-surface-variant max-w-4xl">
-                    Konfigurasi otomatis modul berlangganan terintegrasi untuk pencatatan meteran bulanan, penetapan tarif progresif, dan penerbitan nota tagihan warga otomatis.
+                    Atur tarif dan siklus tagihan untuk unit ini.
                 </p>
-            </div>
-        </div>
-
-        <!-- Quick Meta Pill -->
-        <div class="flex items-center gap-2 self-start lg:self-center bg-surface-container px-3.5 py-2 rounded-xl text-on-surface-variant">
-            <span class="material-symbols-outlined text-[20px] text-secondary">verified_user</span>
-            <div class="text-right">
-                <span class="block font-caption text-caption text-on-surface-variant uppercase font-semibold tracking-wider">Audit Validasi</span>
-                <span class="font-label-md text-label-md text-on-surface font-semibold">Standar Permendesa No. 3/2021</span>
             </div>
         </div>
     </div>
@@ -84,12 +72,12 @@
                                 <span class="material-symbols-outlined text-[16px]">category</span>
                                 {{ $unit->kategori }} / Layanan Berlangganan
                             </span>
-                            <span>â€¢</span>
+                            <span>•</span>
                             <span class="flex items-center gap-1">
                                 <span class="material-symbols-outlined text-[16px]">calendar_today</span>
                                 Terakhir disimpan: {{ $config['last_saved_at'] }}
                             </span>
-                            <span>â€¢</span>
+                            <span>•</span>
                             <span class="flex items-center gap-1 font-body-semibold text-primary font-semibold">
                                 <span class="material-symbols-outlined text-[16px]">hub</span>
                                 {{ number_format($customerCount, 0, ',', '.') }} Pelanggan Aktif
@@ -97,7 +85,7 @@
                         </div>
                         <p class="font-caption text-caption text-on-surface-variant/90 pt-1 flex items-center gap-1.5 bg-surface-container-low px-3 py-1.5 rounded-lg w-fit">
                             <span class="material-symbols-outlined text-[16px] text-secondary">domain_verification</span>
-                            <strong>Keterangan Unit:</strong> Konfigurasi ini hanya berlaku untuk unit {{ $unit->nama_unit }}.
+                            <strong>Unit:</strong> {{ $unit->nama_unit }}
                         </p>
                     </div>
                 </div>
@@ -107,11 +95,11 @@
                     <div class="flex flex-col text-right">
                         <span class="font-body-semibold text-body-semibold text-on-surface">Operasional Template</span>
                         <span class="font-caption text-caption text-secondary" id="toggleStatusLabel">
-                            {{ $config['is_active'] ? 'Status Aktif & Menerima Catat Meter' : 'Template Dinonaktifkan Sementara' }}
+                            {{ $config['is_active'] ? 'Aktif' : 'Nonaktif' }}
                         </span>
                     </div>
                     <label class="relative inline-flex items-center cursor-pointer">
-                        <input {{ $config['is_active'] ? 'checked' : '' }} name="is_active" value="1" class="sr-only peer" id="templateToggle" onchange="document.getElementById('toggleStatusLabel').innerText = this.checked ? 'Status Aktif & Menerima Catat Meter' : 'Template Dinonaktifkan Sementara'" type="checkbox"/>
+                        <input {{ $config['is_active'] ? 'checked' : '' }} name="is_active" value="1" class="sr-only peer" id="templateToggle" onchange="document.getElementById('toggleStatusLabel').innerText = this.checked ? 'Aktif' : 'Nonaktif'" type="checkbox"/>
                         <div class="w-14 h-8 bg-surface-variant peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-on-primary after:content-[''] after:absolute after:top-[4px] after:left-[4px] after:bg-surface-container-lowest after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-primary"></div>
                     </label>
                 </div>
@@ -122,8 +110,8 @@
         <div class="space-y-space-sm">
             <div class="flex items-center justify-between">
                 <div>
-                    <h2 class="font-headline-sm text-headline-sm text-on-surface font-bold">Katalog Modul Layanan BUMDes</h2>
-                    <p class="font-caption text-caption text-on-surface-variant">Pilih atau ubah kerangka alur bisnis berkala sesuai karakteristik unit usaha desa.</p>
+                    <h2 class="font-headline-sm text-headline-sm text-on-surface font-bold">Katalog Layanan</h2>
+                    <p class="font-caption text-caption text-on-surface-variant">Pilih template layanan untuk unit ini.</p>
                 </div>
                 <span class="font-label-sm text-label-sm text-secondary bg-surface-container px-3 py-1 rounded-full">{{ count($katalogTemplate) }} Template Tersedia</span>
             </div>
@@ -180,7 +168,7 @@
                         <span class="material-symbols-outlined text-secondary text-[22px]">tune</span>
                         Parameter Operasional &amp; Siklus Penagihan
                     </h2>
-                    <p class="font-caption text-caption text-on-surface-variant">Tentukan rentang penugasan pencatat meter, batas tenggat tempo warga, dan pola penomoran invoice.</p>
+                    <p class="font-caption text-caption text-on-surface-variant">Atur siklus pencatatan, jatuh tempo, dan denda.</p>
                 </div>
                 <span class="text-caption font-caption text-primary bg-primary-fixed/40 px-3 py-1 rounded-md font-semibold">Tahun Operasional {{ $currentYear }}</span>
             </div>
@@ -193,7 +181,7 @@
                         <input class="w-full h-[46px] px-4 rounded-lg bg-surface-container text-on-surface font-body-md text-body-md focus:outline-none cursor-not-allowed" readonly type="text" value="{{ $config['unit_usaha'] }}"/>
                         <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">lock</span>
                     </div>
-                    <span class="font-caption text-caption text-on-surface-variant">Terkunci ke data master BUMDes</span>
+                    <span class="font-caption text-caption text-on-surface-variant">Mengikuti unit yang dipilih</span>
                 </div>
 
                 <!-- Input 2 -->
@@ -207,7 +195,7 @@
                         </select>
                         <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none text-[18px]">expand_more</span>
                     </div>
-                    <span class="font-caption text-caption text-on-surface-variant">Aplikasi Mobile Kader Lapangan</span>
+                    <span class="font-caption text-caption text-on-surface-variant">Siklus pencatatan meter</span>
                 </div>
 
                 <!-- Input 3 -->
@@ -232,7 +220,7 @@
                         <input name="denda_keterlambatan" class="w-full h-[46px] pl-10 pr-14 bg-surface-container-low text-on-surface font-body-md text-body-md rounded-lg focus:outline-none focus:ring-2 focus:ring-primary" type="text" value="{{ $config['denda_keterlambatan'] }}"/>
                         <span class="absolute right-3 top-1/2 -translate-y-1/2 font-caption text-caption text-on-surface-variant">/ bulan</span>
                     </div>
-                    <span class="font-caption text-caption text-on-surface-variant">Dikenakan kumulatif per invoice nunggak</span>
+                    <span class="font-caption text-caption text-on-surface-variant">Denda per tagihan terlambat</span>
                 </div>
             </div>
 
@@ -241,11 +229,11 @@
                 <div class="p-space-md rounded-xl bg-surface-container-low flex flex-col md:flex-row md:items-center justify-between gap-space-md">
                     <div class="space-y-1 flex-1">
                         <div class="flex flex-wrap items-center gap-2">
-                            <span class="font-label-md text-label-md text-on-surface font-semibold">Format Penomoran Tagihan Otomatis (Invoice Schema):</span>
+                            <span class="font-label-md text-label-md text-on-surface font-semibold">Format Nomor Tagihan:</span>
                             <code id="invoiceFormatDisplay" class="px-2.5 py-1 rounded bg-surface-container-highest text-primary font-mono font-bold text-label-md">{{ $config['invoice_format'] }}</code>
                             <input type="text" name="invoice_format" id="invoiceFormatInput" value="{{ $config['invoice_format'] }}" class="hidden px-2.5 py-1 rounded bg-surface-container-lowest text-primary font-mono font-bold text-label-md ring-1 ring-primary focus:outline-none"/>
                         </div>
-                        <p class="font-caption text-caption text-on-surface-variant">Contoh hasil cetak: <strong>{{ $config['invoice_format'] }}</strong> (Otomatis tercetak di struk thermal loket &amp; invoice PDF WhatsApp).</p>
+                        <p class="font-caption text-caption text-on-surface-variant">Contoh: <strong>{{ $config['invoice_format'] }}</strong></p>
                     </div>
                     <button onclick="toggleFormulaEdit()" class="px-4 py-2 rounded-lg bg-surface-container-lowest text-on-surface hover:bg-surface-container font-label-md text-label-md font-semibold transition-colors shrink-0 shadow-sm flex items-center gap-1.5" type="button">
                         <span class="material-symbols-outlined text-[16px]">code</span>
@@ -263,7 +251,7 @@
             <div>
                 <div class="flex items-center gap-2">
                     <h2 class="font-headline-sm text-headline-sm text-on-surface font-bold">Skema &amp; Tabel Tarif Pengukuran Air Bersih</h2>
-                    <span class="px-2.5 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm text-label-sm font-semibold">Satuan: per mÂ³</span>
+                    <span class="px-2.5 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm text-label-sm font-semibold">Satuan: per m³</span>
                 </div>
                 <p class="font-caption text-caption text-on-surface-variant mt-0.5">Penetapan tarif subsidi silang antara rumah tangga, unit niaga desa, dan fasilitas umum.</p>
             </div>
@@ -273,14 +261,6 @@
             </button>
         </div>
 
-        <!-- Alert / System Rule Notice -->
-        <div class="mx-space-lg mb-space-md p-space-sm rounded-lg bg-secondary-container/40 flex items-start gap-2.5 text-on-secondary-container">
-            <span class="material-symbols-outlined text-[20px] text-secondary shrink-0 mt-0.5">info</span>
-            <p class="font-caption text-caption leading-relaxed">
-                <strong>Aturan Validasi Sistem:</strong> Penyesuaian skema tarif baru hanya akan berlaku efektif untuk <strong>periode penagihan berikutnya (bulan depan)</strong>. Seluruh lembar tagihan yang telah berstatus terbit atau berjalan di bulan berjalan tidak akan mengalami mutasi tarif.
-            </p>
-        </div>
-
         <!-- The Data Table -->
         <div class="overflow-x-auto">
             <table class="w-full text-left font-body-md text-body-md">
@@ -288,7 +268,7 @@
                     <tr class="bg-surface-container-high text-on-surface font-label-md text-label-md uppercase tracking-wider">
                         <th class="py-3 px-space-lg font-bold">Kode &amp; Golongan Pelanggan</th>
                         <th class="py-3 px-space-md font-bold">Skema Pemakaian</th>
-                        <th class="py-3 px-space-md font-bold">Tarif Air per mÂ³</th>
+                        <th class="py-3 px-space-md font-bold">Tarif Air per m³</th>
                         <th class="py-3 px-space-md font-bold">Biaya Beban Adm.</th>
                         <th class="py-3 px-space-md font-bold">Masa Berlaku</th>
                         <th class="py-3 px-space-md font-bold text-center">Status Tarif</th>
@@ -377,46 +357,11 @@
         </div>
     </div>
 
-    <!-- G. Card Informasi Integritas & Fitur Terhubung (SOP Workflow Visual) -->
-    <div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm space-y-space-md">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-space-sm">
-            <div class="space-y-0.5">
-                <h3 class="font-headline-sm text-headline-sm text-on-surface font-bold flex items-center gap-2">
-                    <span class="material-symbols-outlined text-secondary text-[24px]">account_tree</span>
-                    Integritas Alur Data &amp; Jurnal Finansial Otomatis
-                </h3>
-                <p class="font-caption text-caption text-on-surface-variant">
-                    Template berlangganan terhubung otomatis ke siklus akuntansi standar BUMDes tanpa perlu pencatatan ganda manual.
-                </p>
-            </div>
-            <span class="px-3 py-1 bg-surface-container text-on-surface font-label-sm text-label-sm font-semibold rounded-lg self-start">
-                Arsitektur Zero-Input Accounting
-            </span>
-        </div>
-
-        <!-- Stepper Flow Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-5 gap-space-sm pt-2">
-            @foreach($workflowSteps as $ws)
-                <div class="p-space-md rounded-xl {{ $ws['highlight'] ? 'bg-primary-fixed/40' : 'bg-surface-container-low' }} flex flex-col justify-between space-y-2 relative">
-                    <div>
-                        <div class="flex items-center justify-between">
-                            <span class="w-6 h-6 rounded-full bg-primary text-on-primary font-bold text-caption flex items-center justify-center">{{ $ws['step'] }}</span>
-                            <span class="material-symbols-outlined {{ $ws['highlight'] ? 'text-primary' : 'text-secondary' }} text-[20px]">{{ $ws['icon'] }}</span>
-                        </div>
-                        <h4 class="font-body-semibold text-body-semibold {{ $ws['highlight'] ? 'text-primary' : 'text-on-surface' }} mt-2">{{ $ws['title'] }}</h4>
-                        <p class="font-caption text-caption text-on-surface-variant mt-1">{{ $ws['desc'] }}</p>
-                    </div>
-                    <span class="font-label-sm text-label-sm {{ $ws['highlight'] ? 'text-primary font-bold' : 'text-secondary font-semibold' }}">{{ $ws['badge'] }}</span>
-                </div>
-            @endforeach
-        </div>
-    </div>
-
     <!-- F. Tombol Aksi (Action Footer Bar) -->
     <div class="p-space-md rounded-xl bg-surface-container-lowest shadow-sm flex flex-col sm:flex-row items-center justify-between gap-space-md">
         <div class="flex items-center gap-2 text-on-surface-variant font-caption text-caption">
-            <span class="material-symbols-outlined text-[18px] text-secondary">cloud_done</span>
-            <span id="lastSavedText">Draf konfigurasi otomatis tersimpan lokal pada {{ $config['last_saved_at'] }}</span>
+            <span class="material-symbols-outlined text-[18px] text-secondary">save</span>
+            <span id="lastSavedText">Terakhir disimpan: {{ $config['last_saved_at'] }}</span>
         </div>
 
         <div class="flex items-center flex-wrap gap-space-sm w-full sm:w-auto justify-end">
@@ -472,7 +417,7 @@
                 </div>
                 <div class="grid grid-cols-3 gap-space-sm">
                     <div>
-                        <label class="block font-label-md text-label-md text-on-surface font-semibold mb-1">Tarif / mÂ³ (Rp)</label>
+                        <label class="block font-label-md text-label-md text-on-surface font-semibold mb-1">Tarif / m³ (Rp)</label>
                         <input name="tarif" required value="5500" class="w-full h-10 px-3 rounded-lg bg-surface-container-low text-on-surface font-body-md focus:outline-none focus:ring-2 focus:ring-primary"/>
                     </div>
                     <div>

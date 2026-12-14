@@ -30,7 +30,7 @@
             </div>
 
             <div class="flex items-baseline gap-3 pt-1">
-                <h1 class="font-headline-lg text-headline-lg text-primary tracking-tight font-bold">Daftar Tagihan Pelanggan Layanan</h1>
+                <h1 class="font-headline-lg text-headline-lg text-primary tracking-tight">Daftar Tagihan Pelanggan Layanan</h1>
                 <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-medium">
                     <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
                     Periode Aktif: {{ $periodeLabel }}
@@ -40,7 +40,7 @@
             <p class="font-body-md text-body-md text-on-surface-variant">
                 Unit Usaha: <span class="font-semibold text-primary">{{ $unit->nama_unit }}</span>
                 • BUMDes: <span class="font-semibold text-primary">{{ $profile->nama_bumdes ?? 'BUMDes' }}</span>
-                • Pengelolaan invoice terbit, verifikasi bayar loket, dan audit kepatuhan pelanggan.
+                • Pengelolaan tagihan, pembayaran loket, dan riwayat pelanggan.
             </p>
         </div>
 
@@ -196,11 +196,6 @@
             <span id="tag-wilayah" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-surface-container text-primary">
                 Wilayah: Semua Dusun
             </span>
-            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-secondary-container text-on-secondary-container">
-                Tarif: Domestik, Niaga &amp; Sosial
-            </span>
-            <span class="text-outline">•</span>
-            <span>Menampilkan data aktual pemakaian meteran {{ $profile->nama_bumdes ?? 'BUMDes' }}</span>
         </div>
     </div>
 
@@ -227,7 +222,7 @@
                             <td class="py-4 px-4 text-center font-caption text-caption text-on-surface-variant">{{ $invoices->firstItem() + $loop->index }}</td>
                             <td class="py-4 px-4">
                                 <span class="font-mono text-body-semibold font-semibold {{ $inv['invoice_color'] }}">{{ $inv['invoice_no'] }}</span>
-                                <div class="text-[11px] {{ $inv['terbit_color'] }}">{{ $inv['terbit_sub'] }}</div>
+                                <div class="text-caption {{ $inv['terbit_color'] }}">{{ $inv['terbit_sub'] }}</div>
                             </td>
                             <td class="py-4 px-4">
                                 <div class="font-body-semibold text-body-semibold text-on-surface leading-snug">{{ $inv['customer_name'] }}</div>
@@ -247,11 +242,11 @@
                             </td>
                             <td class="py-4 px-4 text-right">
                                 <div class="font-body-semibold text-body-semibold {{ $inv['amount_color'] }}">{{ $inv['amount_formatted'] }}</div>
-                                <div class="text-[11px] {{ $inv['sub_amount_color'] }} js-sub-amount">{{ $inv['sub_amount_text'] }}</div>
+                                <div class="text-caption {{ $inv['sub_amount_color'] }} js-sub-amount">{{ $inv['sub_amount_text'] }}</div>
                             </td>
                             <td class="py-4 px-4">
                                 <span class="font-body-md text-body-md {{ $inv['due_date_color'] }}">{{ $inv['due_date'] }}</span>
-                                <div class="text-[11px] {{ $inv['due_sub_color'] }} js-due-sub">{{ $inv['due_sub_text'] }}</div>
+                                <div class="text-caption {{ $inv['due_sub_color'] }} js-due-sub">{{ $inv['due_sub_text'] }}</div>
                             </td>
                             <td class="py-4 px-4 text-center js-status-cell">
                                 @if($inv['status_code'] === 'LUNAS')
@@ -347,31 +342,9 @@
     </div>
 
     <!-- Accounting Integration Banner (SAK-ETAP & Tata Kelola Keuangan Desa) -->
-    <div class="bg-primary-container text-on-primary p-space-lg rounded-xl shadow-md relative overflow-hidden">
-        <div class="absolute -right-8 -top-8 w-44 h-44 rounded-full bg-surface-container-lowest/5 pointer-events-none"></div>
-        <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-space-md relative z-10">
-            <div class="flex items-start gap-space-md max-w-3xl">
-                <div class="w-12 h-12 rounded-xl bg-surface-container-lowest/10 flex items-center justify-center text-primary-fixed shrink-0">
-                    <span class="material-symbols-outlined text-[28px]">account_balance</span>
-                </div>
-                <div class="space-y-1">
-                    <div class="flex items-center gap-2">
-                        <span class="font-title-md text-title-md font-bold tracking-tight text-on-primary">Sistem Integrasi Akuntansi Otomatis (SAK-ETAP &amp; Kemendesa)</span>
-                        <span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-primary text-primary-fixed uppercase tracking-wider">Sync Aktif</span>
-                    </div>
-                    <p class="font-body-md text-body-md text-primary-fixed-dim leading-relaxed">
-                        Tagihan yang diterbitkan melalui Modul Catat Meter sudah tercatat pada <a class="underline hover:text-on-primary font-medium" href="{{ route('transaksi-keuangan.index') }}">Buku Kas Masuk BUMDes</a> dan <a class="underline hover:text-on-primary font-medium" href="{{ route('jurnal-otomatis.index') }}">Jurnal Otomatis Kas vs Pendapatan Air PAM</a>. Validasi pembayaran di halaman ini memutakhirkan status tagihan menjadi Lunas, mencatat metode pembayaran, dan menambahkan jejak audit pada transaksi terkait tanpa mengubah nominal yang telah dibukukan. Ringkasannya mengalir ke <a class="underline hover:text-on-primary font-medium" href="{{ route('laporan-laba-rugi') }}">Laporan Laba Rugi Unit Air Bersih</a>.
-                    </p>
-                </div>
-            </div>
-
-            <div class="flex items-center gap-space-sm self-stretch lg:self-auto justify-end">
-                <a class="h-10 px-4 rounded-lg bg-surface-container-lowest/15 hover:bg-surface-container-lowest/25 text-on-primary font-body-semibold text-body-semibold flex items-center gap-2 transition-all text-sm" href="{{ route('jurnal-otomatis.index') }}">
-                    <span>Jurnal Otomatis Kas &amp; Pendapatan</span>
-                    <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
-                </a>
-            </div>
-        </div>
+    <!-- Footer Info -->
+    <div class="text-center font-caption text-caption text-on-surface-variant">
+        Data tagihan unit {{ $unit->nama_unit ?? 'layanan' }}.
     </div>
 
     <!-- Modal Pelunasan Kasir (Interactive Template) -->
@@ -430,7 +403,7 @@
                 </div>
 
                 <div class="space-y-1.5">
-                    <label class="font-label-md text-label-md text-on-surface font-semibold block">Akun Kas Penerima (SAK-ETAP)</label>
+                    <label class="font-label-md text-label-md text-on-surface font-semibold block">Akun Kas Penerima</label>
                     <select name="cash_account" id="input-cash-account" class="w-full h-11 px-3.5 bg-surface-container-low text-on-surface font-body-md text-body-md rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20">
                         @forelse($cashAccounts as $account)
                             <option value="{{ $account['code'] }}">{{ $account['label'] }}</option>
@@ -577,11 +550,11 @@
                 const dueSub = row.querySelector('.js-due-sub');
 
                 if (subAmount) {
-                    subAmount.className = 'text-[11px] text-secondary font-medium js-sub-amount';
+                    subAmount.className = 'text-caption text-secondary font-medium js-sub-amount';
                     subAmount.textContent = data.invoice.sub_amount_text;
                 }
                 if (dueSub) {
-                    dueSub.className = 'text-[11px] text-secondary font-medium js-due-sub';
+                    dueSub.className = 'text-caption text-secondary font-medium js-due-sub';
                     dueSub.textContent = 'Selesai';
                 }
                 if (statusCell) {

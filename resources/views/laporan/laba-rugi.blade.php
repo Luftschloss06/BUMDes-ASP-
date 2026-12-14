@@ -16,13 +16,6 @@
             </div>
             <div class="flex items-center gap-space-sm flex-wrap">
                 <h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Laporan Laba Rugi</h1>
-                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm">
-                    <span class="material-symbols-outlined text-[14px]">verified</span>
-                    SAK-ETAP Kemendesa v2.4
-                </span>
-                <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-caption text-caption">
-                    Otomatis dari Jurnal (Hanya Baca)
-                </span>
             </div>
             <p class="font-caption text-caption text-on-surface-variant mt-1">
                 <strong class="text-on-surface">{{ $bumdesNama }}</strong> • {{ $wilayah }}
@@ -188,21 +181,6 @@
         </div>
     </div>
 
-    <!-- Formula Callout Banner -->
-    <div class="bg-surface-container-low rounded-xl px-space-md py-3 shadow-sm mb-space-lg flex flex-col md:flex-row items-center justify-between gap-space-sm">
-        <div class="flex items-center gap-2.5 min-w-0">
-            <span class="material-symbols-outlined text-primary text-[20px] shrink-0">calculate</span>
-            <div class="font-caption text-caption text-on-surface truncate">
-                <strong class="font-body-semibold text-primary">Rekonsiliasi SAK-ETAP:</strong>
-                Laba Bersih = Pendapatan Operasional (Rp {{ number_format($summary['total_pendapatan'], 0, ',', '.') }}) − Beban Operasional (Rp {{ number_format($summary['total_beban'], 0, ',', '.') }}) = <span class="font-body-semibold text-primary">Rp {{ number_format($summary['laba_bersih'], 0, ',', '.') }}</span>
-            </div>
-        </div>
-        <div class="flex items-center gap-2 shrink-0">
-            <span class="w-2 h-2 rounded-full {{ $summary['rekonsiliasi_valid'] ? 'bg-primary' : 'bg-tertiary' }} animate-ping"></span>
-            <span class="font-label-sm text-label-sm {{ $summary['rekonsiliasi_valid'] ? 'text-primary' : 'text-tertiary-container' }} font-body-semibold">Selisih Rekonsiliasi: {{ $summary['rekonsiliasi_label'] }}</span>
-        </div>
-    </div>
-
     <!-- Visual Analytics & Charts Section -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-md mb-space-lg">
         <!-- 6-Month Income vs Expense Trend -->
@@ -284,11 +262,6 @@
                 <h2 class="font-headline-sm text-headline-sm text-on-surface">Laporan Laba Rugi Komprehensif ({{ $selectedUnit === 'all' ? 'Konsolidasi' : $unitLabel }})</h2>
                 <p class="font-caption text-caption text-on-surface-variant">{{ $periodeLabel }} • Mata Uang: Rupiah (IDR)</p>
             </div>
-            <div class="flex items-center gap-2">
-                <span class="px-2.5 py-1 rounded bg-secondary-container text-on-secondary-container font-label-sm text-label-sm">
-                    Buku Besar Terverifikasi
-                </span>
-            </div>
         </div>
 
         <!-- Statement Table -->
@@ -318,7 +291,7 @@
                             <td class="py-3 px-space-lg font-caption text-caption text-outline">{{ $item['kode'] }}</td>
                             <td class="py-3 px-space-md">{{ $item['uraian'] }}</td>
                             <td class="py-3 px-space-md font-caption text-caption">{{ $item['unit_nama'] }}</td>
-                            <td class="py-3 px-space-md text-right font-metric-md text-[15px] text-on-surface">{{ number_format($item['jumlah'], 0, ',', '.') }}</td>
+                            <td class="py-3 px-space-md text-right font-metric-md text-title-md text-on-surface">{{ number_format($item['jumlah'], 0, ',', '.') }}</td>
                             <td class="py-3 px-space-lg text-right text-outline">-</td>
                         </tr>
                     @empty
@@ -330,7 +303,7 @@
                     <!-- Subtotal Pendapatan -->
                     <tr class="bg-surface-container-high/40 font-body-semibold text-primary">
                         <td class="py-3.5 px-space-lg text-right" colspan="4">TOTAL PENDAPATAN OPERASIONAL (A):</td>
-                        <td class="py-3.5 px-space-lg text-right font-metric-md text-[17px] text-primary">Rp {{ number_format($summary['total_pendapatan'], 0, ',', '.') }}</td>
+                        <td class="py-3.5 px-space-lg text-right font-metric-md text-headline-sm text-primary">Rp {{ number_format($summary['total_pendapatan'], 0, ',', '.') }}</td>
                     </tr>
 
                     <!-- Spacer Row -->
@@ -350,7 +323,7 @@
                             <td class="py-3 px-space-lg font-caption text-caption text-outline">{{ $item['kode'] }}</td>
                             <td class="py-3 px-space-md">{{ $item['uraian'] }}</td>
                             <td class="py-3 px-space-md font-caption text-caption">{{ $item['unit_nama'] }}</td>
-                            <td class="py-3 px-space-md text-right font-metric-md text-[15px] text-on-surface">{{ number_format($item['jumlah'], 0, ',', '.') }}</td>
+                            <td class="py-3 px-space-md text-right font-metric-md text-title-md text-on-surface">{{ number_format($item['jumlah'], 0, ',', '.') }}</td>
                             <td class="py-3 px-space-lg text-right text-outline">-</td>
                         </tr>
                     @empty
@@ -362,33 +335,36 @@
                     <!-- Subtotal Beban -->
                     <tr class="bg-surface-container-high/40 font-body-semibold text-tertiary">
                         <td class="py-3.5 px-space-lg text-right" colspan="4">TOTAL BEBAN OPERASIONAL (B):</td>
-                        <td class="py-3.5 px-space-lg text-right font-metric-md text-[17px] text-tertiary">Rp {{ number_format($summary['total_beban'], 0, ',', '.') }}</td>
-                    </tr>
-
-                    <!-- GRAND TOTAL: LABA BERSIH -->
-                    <tr class="bg-primary text-on-primary font-headline-sm">
-                        <td class="py-4 px-space-lg" colspan="3">
-                            <div class="flex items-center gap-2">
-                                <span class="material-symbols-outlined text-[24px]">verified</span>
-                                <span>LABA BERSIH TAHUN BERJALAN (A - B)</span>
-                            </div>
-                        </td>
-                        <td class="py-4 px-space-lg text-right" colspan="2">
-                            <span class="font-metric-lg text-metric-lg text-secondary-container underline decoration-double decoration-2">
-                                Rp {{ number_format($summary['laba_bersih'], 0, ',', '.') }}
-                            </span>
-                        </td>
+                        <td class="py-3.5 px-space-lg text-right font-metric-md text-headline-sm text-tertiary">Rp {{ number_format($summary['total_beban'], 0, ',', '.') }}</td>
                     </tr>
                 </tbody>
             </table>
         </div>
 
-        <!-- Compliance Integrity Footer -->
-        <div class="p-space-md bg-surface-container-low/50 flex flex-col md:flex-row items-center justify-between text-caption font-caption text-on-surface-variant gap-2">
-            <div class="flex items-center gap-2">
-                <span class="material-symbols-outlined text-primary text-[18px]">lock</span>
-                <span>Laporan ini dibentuk otomatis secara digital dari <strong>{{ $summary['jumlah_jurnal'] }} entri Jurnal Berpasangan</strong> tanpa intervensi manual pengeditan angka.</span>
+        <!-- Accumulated Totals Footer -->
+        <div class="p-space-md bg-surface-container-low border-t border-surface-container grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-space-md">
+            <div>
+                <div class="font-caption text-caption text-on-surface-variant uppercase tracking-wider font-semibold">Laba Bersih Tahun Berjalan</div>
+                <div class="font-body-semibold text-body-semibold text-on-surface mt-0.5">{{ $periodeLabel }}</div>
+                <div class="font-caption text-caption text-on-surface-variant mt-1">Pendapatan operasional dikurangi beban operasional.</div>
             </div>
+            <div class="sm:text-right">
+                <div class="font-caption text-caption text-on-surface-variant uppercase tracking-wider font-semibold">Total Pendapatan</div>
+                <div class="font-title-md text-title-md font-bold text-primary mt-1">Rp {{ number_format($summary['total_pendapatan'], 0, ',', '.') }}</div>
+            </div>
+            <div class="sm:text-right">
+                <div class="font-caption text-caption text-on-surface-variant uppercase tracking-wider font-semibold">Total Beban</div>
+                <div class="font-title-md text-title-md font-bold text-tertiary-container mt-1">Rp {{ number_format($summary['total_beban'], 0, ',', '.') }}</div>
+            </div>
+            <div class="sm:text-right">
+                <div class="font-caption text-caption text-on-surface-variant uppercase tracking-wider font-semibold">Laba Bersih</div>
+                <div class="font-title-md text-title-md font-bold text-on-surface mt-1">Rp {{ number_format($summary['laba_bersih'], 0, ',', '.') }}</div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="p-space-md bg-surface-container-low/50 flex flex-col md:flex-row items-center justify-between text-caption font-caption text-on-surface-variant gap-2">
+            <span>Laporan Laba Rugi {{ $periodeLabel }}</span>
             <div class="flex items-center gap-3">
                 <span>Kode Verifikasi: <strong>{{ $summary['hash_kredensial'] }}</strong></span>
                 <span>Dicetak: {{ $summary['waktu_cetak'] }}</span>
@@ -396,37 +372,6 @@
         </div>
     </div>
 
-    <!-- Endorsement & Legal Validation Signatures -->
-    <div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm">
-        <div class="mb-space-md text-center md:text-left">
-            <h3 class="font-title-md text-title-md text-on-surface">Lembar Pengesahan &amp; Verifikasi Laporan Keuangan</h3>
-            <p class="font-caption text-caption text-on-surface-variant">Dokumen resmi disahkan berdasarkan Peraturan Menteri Desa PDTT No. 3 Tahun 2021</p>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-space-lg pt-space-sm text-center">
-            @foreach($signatures as $sig)
-                <div class="bg-surface-container-low/40 rounded-xl p-space-md flex flex-col items-center justify-between min-h-[190px]">
-                    <div>
-                        <span class="font-caption text-caption uppercase tracking-wider text-outline">{{ $sig['keterangan'] }}</span>
-                        <p class="font-label-md text-label-md text-on-surface font-body-semibold mt-1">{{ $sig['jabatan'] }}</p>
-                    </div>
-                    <div class="w-16 h-16 rounded-full {{ $sig['icon_bg'] }} flex items-center justify-center my-2">
-                        <span class="material-symbols-outlined text-[32px]">{{ $sig['icon'] }}</span>
-                    </div>
-                    <div>
-                        <p class="font-body-semibold text-body-semibold text-on-surface">{{ $sig['nama'] }}</p>
-                        <p class="font-caption text-caption text-outline">{{ $sig['nomor'] }}</p>
-                    </div>
-                </div>
-            @endforeach
-        </div>
-
-        <!-- Legal disclaimer notice -->
-        <div class="mt-space-md pt-3 flex items-start gap-2 text-caption font-caption text-outline">
-            <span class="material-symbols-outlined text-[16px] shrink-0 text-primary">gavel</span>
-            <span>Laporan Laba Rugi ini merupakan bagian tak terpisahkan dari Laporan Pertanggungjawaban Tahunan (LPJ) {{ $bumdesNama }} yang dilaporkan kepada Musyawarah Desa (Musdes) dan Kementerian Desa PDTT melalui sistem e-BUMDes terintegrasi.</span>
-        </div>
-    </div>
 </div>
 @endsection
 

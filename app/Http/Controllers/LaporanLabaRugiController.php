@@ -346,9 +346,6 @@ class LaporanLabaRugiController extends Controller
         ]);
         $wilayah = $wilayahParts ? implode(', ', $wilayahParts) : '-';
 
-        $namaPengelola = $profile->nama_pengelola ?? 'Pengelola Keuangan';
-        $namaDirektur = $profile->direktur_utama ?? 'Direktur BUMDes';
-
         $totalJurnalDiperiksa = (int) $laba['total_jurnal_diperiksa'];
         $jurnalSeimbang = (int) $laba['jumlah_jurnal_seimbang'];
         $rekonsiliasiValid = $totalJurnalDiperiksa === 0 || $jurnalSeimbang === $totalJurnalDiperiksa;
@@ -356,33 +353,6 @@ class LaporanLabaRugiController extends Controller
         $rekonsiliasiLabel = $rekonsiliasiValid
             ? 'Rp 0 (Valid & Seimbang)'
             : $jurnalTidakSeimbang . ' jurnal perlu diperiksa';
-
-        $signatures = [
-            [
-                'keterangan' => 'Disusun Oleh,',
-                'jabatan' => 'Pengelola Keuangan BUMDes',
-                'icon' => 'signature',
-                'icon_bg' => 'bg-surface-container-high/60 text-primary',
-                'nama' => $namaPengelola,
-                'nomor' => 'BUMDes ' . $desa,
-            ],
-            [
-                'keterangan' => 'Disetujui Oleh,',
-                'jabatan' => 'Direktur BUMDes',
-                'icon' => 'draw',
-                'icon_bg' => 'bg-secondary-container/40 text-primary',
-                'nama' => $namaDirektur,
-                'nomor' => 'BUMDes ' . $desa,
-            ],
-            [
-                'keterangan' => 'Mengetahui & Mengesahkan,',
-                'jabatan' => 'Kepala ' . $this->namaDesa($desa) . ' (Penasihat)',
-                'icon' => 'approval',
-                'icon_bg' => 'bg-surface-container-high/60 text-secondary',
-                'nama' => 'Pemerintah ' . $this->namaDesa($desa),
-                'nomor' => 'Musyawarah Desa (Musdes)',
-            ],
-        ];
 
         $hash = '#' . strtoupper(substr(hash('sha256', implode('|', [
             Tenant::code(),
@@ -432,7 +402,6 @@ class LaporanLabaRugiController extends Controller
             'trendRangeLabel' => $trendRangeLabel,
             'unitContributions' => $unitContributions,
             'unitHighlight' => $unitHighlight,
-            'signatures' => $signatures,
         ];
     }
 

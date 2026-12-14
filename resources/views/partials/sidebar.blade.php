@@ -146,19 +146,5 @@
             </a>
             @endif
         </nav>
-
-        <!-- Server Status Footer -->
-        <div class="p-space-md bg-primary/30">
-            <div class="bg-primary/40 rounded-lg p-space-sm flex items-center justify-between">
-                <div class="flex items-center gap-space-sm">
-                    <span class="w-2.5 h-2.5 rounded-full bg-secondary-container animate-pulse"></span>
-                    <div class="flex flex-col">
-                        <span class="font-label-sm text-label-sm text-on-primary">Server Online</span>
-                        <span class="font-caption text-caption text-on-primary-container">Desa Tirta</span>
-                    </div>
-                </div>
-                <span class="material-symbols-outlined text-on-primary-container text-[18px]">verified_user</span>
-            </div>
-        </div>
     </div>
 </aside>

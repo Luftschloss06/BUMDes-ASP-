@@ -49,7 +49,7 @@
                 </span>
             </div>
             <div class="flex items-baseline gap-space-md flex-wrap">
-                <h1 class="font-display-lg text-display-lg text-on-surface tracking-tight">Transaksi Keuangan</h1>
+                <h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Transaksi Keuangan</h1>
                 <span class="font-caption text-caption text-outline">Buku Kas Besar Unit Terpadu</span>
             </div>
             <p class="font-body-md text-body-md text-on-surface-variant mt-1 max-w-3xl">
@@ -199,12 +199,7 @@
                        value="{{ request('search') }}"
                        placeholder="Cari nomor transaksi (TRX-...) atau keterangan transaksi..."
                        type="text"/>
-                <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
-                    <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-semibold bg-surface-container text-on-surface-variant">
-                        <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
-                        &lt;10s SLA
-                    </span>
-                </div>
+                <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none"></div>
             </div>
 
             <!-- Quick Action Filter Triggers -->
@@ -303,7 +298,7 @@
         <div class="overflow-x-auto w-full">
             <table class="w-full text-left border-collapse min-w-[980px]">
                 <thead>
-                    <tr class="bg-surface-container-high/60 text-on-surface font-title-md text-[12px] tracking-wider uppercase">
+                    <tr class="bg-surface-container-high/60 text-on-surface font-title-md text-label-sm tracking-wider uppercase">
                         <th class="py-3.5 pl-4 pr-2 font-semibold w-12 text-center">No</th>
                         <th class="py-3.5 px-3 font-semibold">ID &amp; Tanggal Transaksi</th>
                         <th class="py-3.5 px-3 font-semibold">Unit Usaha</th>
@@ -345,7 +340,7 @@
 
                             <!-- Unit Usaha -->
                             <td class="py-4 px-3">
-                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-container-high font-body-semibold text-body-semibold text-on-surface text-[12px]">
+                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-container-high font-body-semibold text-body-semibold text-on-surface text-label-sm">
                                     <span class="material-symbols-outlined text-[15px] {{ $trx->unitUsaha->warna_ikon ?? 'text-primary' }}">
                                         {{ $trx->unitUsaha->ikon ?? 'storefront' }}
                                     </span>
@@ -503,11 +498,11 @@
                 {{-- Page Numbers --}}
                 @for($page = 1; $page <= $transaksis->lastPage(); $page++)
                     @if($page == $transaksis->currentPage())
-                        <span class="w-8 h-8 rounded flex items-center justify-center bg-primary text-on-primary font-body-semibold text-body-semibold text-[13px] shadow-sm">
+                        <span class="w-8 h-8 rounded flex items-center justify-center bg-primary text-on-primary font-body-semibold text-body-semibold text-label-md shadow-sm">
                             {{ $page }}
                         </span>
                     @elseif($page <= 3 || $page == $transaksis->lastPage() || abs($page - $transaksis->currentPage()) <= 1)
-                        <a href="{{ $transaksis->url($page) }}" class="w-8 h-8 rounded flex items-center justify-center bg-surface-container-lowest hover:bg-surface-container text-on-surface font-body-md text-body-md text-[13px] transition-colors">
+                        <a href="{{ $transaksis->url($page) }}" class="w-8 h-8 rounded flex items-center justify-center bg-surface-container-lowest hover:bg-surface-container text-on-surface font-body-md text-body-md text-label-md transition-colors">
                             {{ $page }}
                         </a>
                     @elseif($page == 4 && $transaksis->lastPage() > 4)
@@ -535,85 +530,6 @@
         </div>
     </div>
 
-    <!-- Bottom Visual Info & Audit Policy Section -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-space-md">
-        <!-- Audit Compliance & Role Access Policy -->
-        <div class="lg:col-span-2 rounded-xl bg-surface-container-low p-space-md flex flex-col justify-between shadow-sm">
-            <div>
-                <div class="flex items-center gap-space-sm mb-space-sm">
-                    <div class="w-8 h-8 rounded-lg bg-primary-container text-on-primary flex items-center justify-center shrink-0">
-                        <span class="material-symbols-outlined text-[18px]">security</span>
-                    </div>
-                    <div>
-                        <h2 class="font-title-md text-title-md text-on-surface">Aturan Hak Akses &amp; Kepatuhan Audit</h2>
-                        <p class="font-caption text-caption text-on-surface-variant">Protokol pencatatan keuangan desa sesuai Permendesa &amp; Standar Akuntansi ETAP</p>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-space-sm mt-3">
-                    <div class="p-3 rounded-lg bg-surface-container-lowest">
-                        <div class="flex items-center gap-1.5 text-primary mb-1">
-                            <span class="material-symbols-outlined text-[17px]">manage_accounts</span>
-                            <span class="font-body-semibold text-body-semibold text-on-surface text-[13px]">Pengelola BUMDes (Bpk. Hartono)</span>
-                        </div>
-                        <p class="font-caption text-caption text-on-surface-variant leading-relaxed">
-                            Memiliki wewenang penuh untuk mencatat transaksi kas baru, memperbarui entri yang belum diverifikasi, dan melakukan pembatalan. Setiap pembatalan wajib menyertakan berita acara/catatan audit.
-                        </p>
-                    </div>
-                    <div class="p-3 rounded-lg bg-surface-container-lowest">
-                        <div class="flex items-center gap-1.5 text-secondary mb-1">
-                            <span class="material-symbols-outlined text-[17px]">visibility</span>
-                            <span class="font-body-semibold text-body-semibold text-on-surface text-[13px]">Direktur BUMDes (Mode Hanya Baca)</span>
-                        </div>
-                        <p class="font-caption text-caption text-on-surface-variant leading-relaxed">
-                            Memiliki akses penelusuran tak terbatas, penyaringan menyeluruh, ekspor laporan berkala, serta rekapitulasi riwayat audit tanpa hak mengubah nominal data yang tersimpan.
-                        </p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="flex items-center justify-between pt-3 mt-3 text-on-surface-variant">
-                <div class="flex items-center gap-2">
-                    <span class="material-symbols-outlined text-[18px] text-primary">fact_check</span>
-                    <span class="font-caption text-caption">Semua transaksi yang dibatalkan tersimpan selamanya dalam log rekonsiliasi.</span>
-                </div>
-                <span class="font-caption text-caption text-outline font-semibold">Integritas 100% Terverifikasi</span>
-            </div>
-        </div>
-
-        <!-- Quick Analytics Mini Widget -->
-        <div class="rounded-xl bg-surface-container-lowest p-space-md shadow-sm flex flex-col justify-between">
-            <div>
-                <div class="flex items-center justify-between mb-space-sm">
-                    <span class="font-title-md text-title-md text-on-surface">Distribusi Kas per Unit</span>
-                    <span class="font-caption text-caption text-outline">Bulan Berjalan</span>
-                </div>
-
-                <div class="space-y-3 mt-2">
-                    @forelse($distribusiUnit as $item)
-                        <div class="flex flex-col gap-1">
-                            <div class="flex justify-between font-caption text-caption">
-                                <span class="font-semibold text-on-surface">{{ $item['nama'] }}</span>
-                                <span class="{{ $item['text'] }} font-bold">{{ $item['persen'] }}% ({{ $item['nominal'] }})</span>
-                            </div>
-                            <div class="w-full h-2 rounded-full bg-surface-container overflow-hidden">
-                                <div class="h-full {{ $item['bar'] }} rounded-full" style="width: {{ $item['persen'] }}%"></div>
-                            </div>
-                        </div>
-                    @empty
-                        <div class="p-4 rounded-lg bg-surface-container-low text-center font-caption text-caption text-outline">
-                            Belum ada pemasukan pada periode data terakhir.
-                        </div>
-                    @endforelse
-                </div>
-            </div>
-
-            <div class="pt-3 mt-3 flex items-center justify-between">
-                <span class="font-caption text-caption text-on-surface-variant">Siklus tutup buku:</span>
-                <span class="font-caption text-caption font-semibold text-primary">{{ $tutupBukuLabel }}</span>
-            </div>
-        </div>
-    </div>
 </div>
 
 <!-- Modal tambah transaksi -->

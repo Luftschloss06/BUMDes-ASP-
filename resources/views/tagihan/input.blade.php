@@ -125,17 +125,11 @@
 
             <!-- 2. Meter Readings & Realtime Volume Calculation Card -->
             <section class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm">
-                <div class="flex items-center justify-between mb-space-md pb-space-sm bg-surface-container-low -mx-space-lg -mt-space-lg px-space-lg pt-space-md rounded-t-xl">
-                    <div class="flex items-center gap-space-sm">
-                        <div class="w-7 h-7 rounded-lg bg-primary-container text-on-primary flex items-center justify-center">
-                            <span class="material-symbols-outlined text-[18px]">speed</span>
-                        </div>
-                        <h2 class="font-title-md text-title-md text-primary">2. Data Angka Meter &amp; Kalkulasi Pemakaian</h2>
+                <div class="flex items-center gap-3 mb-space-md">
+                    <div class="w-7 h-7 rounded-lg bg-primary-container text-on-primary flex items-center justify-center">
+                        <span class="material-symbols-outlined text-[18px]">speed</span>
                     </div>
-                    <span class="text-caption font-caption text-secondary flex items-center gap-1">
-                        <span class="material-symbols-outlined text-[14px]">sync</span>
-                        Sinkronisasi Otomatis
-                    </span>
+                    <h2 class="font-title-md text-title-md text-primary">2. Data Angka Meter &amp; Kalkulasi Pemakaian</h2>
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-space-md items-center">
@@ -186,23 +180,16 @@
                         <span class="material-symbols-outlined text-[16px] text-outline">schedule</span>
                         <span>Waktu Input: <strong>{{ $periode['waktu_input'] }}</strong></span>
                     </div>
-                    <div class="flex items-center gap-1">
-                        <span class="material-symbols-outlined text-[16px] text-secondary">verified</span>
-                        <span class="text-secondary font-medium">Validasi Angka Lolos Audit</span>
-                    </div>
                 </div>
             </section>
 
             <!-- 3. Progressive Tariff Breakdown Card -->
             <section class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm">
-                <div class="flex items-center justify-between mb-space-md pb-space-sm bg-surface-container-low -mx-space-lg -mt-space-lg px-space-lg pt-space-md rounded-t-xl">
-                    <div class="flex items-center gap-space-sm">
-                        <div class="w-7 h-7 rounded-lg bg-primary-container text-on-primary flex items-center justify-center">
-                            <span class="material-symbols-outlined text-[18px]">calculate</span>
-                        </div>
-                        <h2 class="font-title-md text-title-md text-primary">3. Rincian Perhitungan Skema Tarif Progresif ({{ $customer['kode_tarif'] }})</h2>
+                <div class="flex items-center gap-space-sm mb-space-md">
+                    <div class="w-7 h-7 rounded-lg bg-primary-container text-on-primary flex items-center justify-center">
+                        <span class="material-symbols-outlined text-[18px]">calculate</span>
                     </div>
-                    <span class="px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface font-label-sm text-label-sm">Perdes No. 04/2023</span>
+                    <h2 class="font-title-md text-title-md text-primary">3. Rincian Perhitungan Skema Tarif Progresif ({{ $customer['kode_tarif'] }})</h2>
                 </div>
 
                 <!-- Tier Breakdown Rows -->
@@ -393,63 +380,6 @@
                 </div>
             </section>
 
-            <!-- 2. Compliance & Validation Checklist -->
-            <section class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm">
-                <div class="flex items-center gap-space-sm mb-space-md pb-space-sm bg-surface-container-low -mx-space-lg -mt-space-lg px-space-lg pt-space-md rounded-t-xl">
-                    <div class="w-7 h-7 rounded-lg bg-secondary-container text-on-secondary-container flex items-center justify-center">
-                        <span class="material-symbols-outlined text-[18px]">rule</span>
-                    </div>
-                    <h2 class="font-title-md text-title-md text-primary">Pemeriksaan Kepatuhan</h2>
-                </div>
-
-                <div class="space-y-space-sm">
-                    <div class="flex items-start gap-space-sm p-space-sm rounded-lg bg-surface-container-low">
-                        <div class="w-5 h-5 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0 mt-0.5">
-                            <span class="material-symbols-outlined text-[14px] font-bold">check</span>
-                        </div>
-                        <div class="min-w-0">
-                            <span id="checkMeterTitle" class="font-body-semibold text-body-semibold text-on-surface block leading-tight">Meter Akhir ({{ $meterAkhir }}) &gt;= Meter Awal ({{ $meterAwal }})</span>
-                            <p id="checkMeterDesc" class="font-caption text-caption text-outline">Konsumsi positif valid tercatat {{ $calc['volume'] }} m³ tanpa anomali minus.</p>
-                        </div>
-                    </div>
-
-                    <div class="flex items-start gap-space-sm p-space-sm rounded-lg bg-surface-container-low">
-                        <div class="w-5 h-5 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0 mt-0.5">
-                            <span class="material-symbols-outlined text-[14px] font-bold">check</span>
-                        </div>
-                        <div class="min-w-0">
-                            <span class="font-body-semibold text-body-semibold text-on-surface block leading-tight">Integritas Data Meter</span>
-                            <p class="font-caption text-caption text-outline">Status meter: {{ $customer['meter_status'] }} • Sumber tarif: {{ $customer['sumber_tarif'] }}</p>
-                        </div>
-                    </div>
-
-                    <div class="flex items-start gap-space-sm p-space-sm rounded-lg bg-surface-container-low">
-                        <div class="w-5 h-5 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0 mt-0.5">
-                            <span class="material-symbols-outlined text-[14px] font-bold">check</span>
-                        </div>
-                        <div class="min-w-0">
-                            <span class="font-body-semibold text-body-semibold text-on-surface block leading-tight">Status Pelanggan {{ $customer['is_sealed'] ? 'Perlu Verifikasi' : 'Memenuhi Syarat' }}</span>
-                            <p class="font-caption text-caption text-outline">{{ $customer['is_sealed'] ? 'Meter pelanggan masih tersegel, tagihan tidak dapat diterbitkan.' : 'Pelanggan aktif dan instalasi meter tidak berstatus segel.' }}</p>
-                        </div>
-                    </div>
-
-                    <div class="flex items-start gap-space-sm p-space-sm rounded-lg bg-surface-container-low">
-                        <div class="w-5 h-5 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0 mt-0.5">
-                            <span class="material-symbols-outlined text-[14px] font-bold">{{ $hasPosted ? 'lock' : 'check' }}</span>
-                        </div>
-                        <div class="min-w-0">
-                            @if($hasPosted)
-                                <span class="font-body-semibold text-body-semibold text-on-surface block leading-tight">Tagihan Periode Ini Sudah Terbit</span>
-                                <p class="font-caption text-caption text-outline">Invoice {{ $existingInvoice }} sudah diterbitkan dan tidak dapat diubah dari halaman ini (mencegah tagihan ganda).</p>
-                            @else
-                                <span class="font-body-semibold text-body-semibold text-on-surface block leading-tight">Anti-Duplikasi Tagihan Lolos</span>
-                                <p class="font-caption text-caption text-outline">Belum ada nota terbit untuk pelanggan ini pada {{ $periode['nama'] }}.</p>
-                            @endif
-                        </div>
-                    </div>
-                </div>
-            </section>
-
             <!-- 3. Primary Execution Actions Card -->
             <section class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm">
                 <div class="flex flex-col gap-space-sm">
@@ -488,7 +418,7 @@
                     </div>
 
                     <p class="font-caption text-caption text-outline text-center mt-space-xs">
-                        Penerbitan resmi akan otomatis mencatat pendapatan ke Buku Kas &amp; Jurnal Akuntansi BUMDes (di luar pendapatan yang sudah tercatat).
+                        Tagihan resmi akan tercatat di kas dan jurnal.
                     </p>
                 </div>
             </section>
@@ -571,7 +501,6 @@
             let akhir = parseInt(akhirRaw, 10);
             if (isNaN(akhir)) akhir = meterAwal;
 
-            const isValid = akhir >= meterAwal;
             const volume = Math.max(0, akhir - meterAwal);
             const isSocial = kodeTarif === 'SOSIAL';
             const blok1Vol = isSocial ? volume : Math.min(10, volume);
@@ -598,11 +527,6 @@
             document.getElementById('invBlok2Val').textContent = formatRupiah(blok2Total);
             document.getElementById('invTotalAmount').textContent = formatRupiah(total);
             document.getElementById('invTerbilangText').textContent = terbilangRupiah(total);
-
-            document.getElementById('checkMeterTitle').textContent = `Meter Akhir (${akhir}) >= Meter Awal (${meterAwal})`;
-            document.getElementById('checkMeterDesc').textContent = isValid
-                ? `Konsumsi positif valid tercatat ${volume} m³ tanpa anomali minus.`
-                : `Peringatan: Meter akhir tidak boleh lebih kecil dari meter awal (${meterAwal} m³).`;
         }
 
         if (meterAkhirInput) {

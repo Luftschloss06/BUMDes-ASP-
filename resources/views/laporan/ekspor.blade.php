@@ -14,20 +14,10 @@
                 <span class="material-symbols-outlined text-[14px]">chevron_right</span>
                 <span class="text-primary font-body-semibold text-body-semibold">Ekspor Laporan</span>
             </div>
-            <h1 class="font-display-lg text-display-lg text-primary">Ekspor Laporan Keuangan &amp; Operasional</h1>
+            <h1 class="font-headline-lg text-headline-lg text-primary">Ekspor Laporan Keuangan &amp; Operasional</h1>
             <p class="font-body-md text-body-md text-on-surface-variant max-w-3xl">
-                Unduh salinan resmi laporan akuntansi BUMDes berstandar SAK-ETAP dan regulasi Permendesa No. 3/2021 untuk bahan pertanggungjawaban Musyawarah Desa (Musdes). Seluruh angka ditarik langsung dari data transaksi, tagihan, dan jurnal.
+                Unduh laporan keuangan dan operasional BUMDes.
             </p>
-        </div>
-
-        <div class="flex items-center gap-space-sm bg-surface-container px-space-md py-space-sm rounded-xl self-start lg:self-center shadow-sm">
-            <div class="w-8 h-8 rounded-lg bg-primary-container flex items-center justify-center text-on-primary">
-                <span class="material-symbols-outlined text-[18px]">verified_user</span>
-            </div>
-            <div class="flex flex-col">
-                <span class="font-label-sm text-label-sm text-primary font-bold uppercase tracking-wider">Status Akses Terautentikasi</span>
-                <span class="font-caption text-caption text-on-surface-variant">Otoritas: Pengelola BUMDes</span>
-            </div>
         </div>
     </div>
 
@@ -240,15 +230,11 @@
                             <span class="font-body-semibold text-body-semibold text-on-surface block" id="metaRowCount">{{ $preview['meta']['row_count'] }} baris</span>
                         </div>
                         <div>
-                            <span class="font-caption text-caption text-on-surface-variant">Sifat Dokumen:</span>
-                            <span class="font-body-semibold text-body-semibold text-on-surface block text-primary">Terverifikasi &amp; Hanya Baca</span>
-                        </div>
-                        <div>
                             <span class="font-caption text-caption text-on-surface-variant">Waktu Dibuat:</span>
                             <span class="font-body-semibold text-body-semibold text-on-surface block" id="metaGeneratedAt">{{ $preview['meta']['generated_at'] }}</span>
                         </div>
                         <div>
-                            <span class="font-caption text-caption text-on-surface-variant">Kode Verifikasi:</span>
+                            <span class="font-caption text-caption text-on-surface-variant">Kode Dokumen:</span>
                             <span class="font-caption text-caption font-mono text-secondary font-bold truncate block" id="metaHash">Kode: {{ $preview['meta']['hash'] }}</span>
                         </div>
                     </div>
@@ -327,7 +313,7 @@
                         <div id="previewHashFooter" class="flex items-center justify-between pt-2 text-[7px] text-outline font-mono">
                             <span class="flex items-center gap-1">
                                 <span class="material-symbols-outlined text-[10px]">qr_code_2</span>
-                                SI-BUMDes Kemendesa Auth
+                                SI-BUMDes
                             </span>
                             <span>Hal 1 dari 1</span>
                         </div>
@@ -337,7 +323,7 @@
                 </div>
 
                 <span class="font-caption text-caption text-on-surface-variant text-center pt-1">
-                    Pratinjau otomatis diperbarui saat jenis laporan, unit usaha, dan periode diubah.
+                    Pratinjau laporan.
                 </span>
             </div>
 

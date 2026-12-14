@@ -17,11 +17,7 @@
             </nav>
 
             <div class="flex flex-wrap items-center gap-space-sm">
-                <span class="font-display-lg text-display-lg text-primary tracking-tight">Laporan Transaksi Rinci</span>
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-semibold tracking-wide">
-                    <span class="material-symbols-outlined text-[16px]">verified</span>
-                    SAK-ETAP Kemendesa v2.4 (Buku Pembantu Pendukung Laba Rugi)
-                </span>
+                <span class="font-headline-lg text-headline-lg text-primary tracking-tight">Laporan Transaksi Rinci</span>
             </div>
 
             <div class="flex items-center gap-2 text-on-surface-variant font-body-md text-body-md mt-0.5">
@@ -34,7 +30,7 @@
             </div>
 
             <p class="font-body-md text-body-md text-on-surface-variant max-w-4xl mt-1">
-                Rincian catatan mutasi transaksi debit dan kredit per unit usaha sebagai lampiran sah pembuktian Laporan Laba Rugi pada Musyawarah Desa (Musdes).
+                Rincian transaksi debit dan kredit per unit usaha.
             </p>
         </div>
 
@@ -48,28 +44,6 @@
                 <span class="material-symbols-outlined text-[20px]">table_view</span>
                 <span>Ekspor Excel (.xlsx)</span>
             </a>
-        </div>
-    </div>
-
-    <!-- Reconciliation Alert Banner -->
-    <div class="bg-surface-container-low rounded-xl p-space-md mb-space-lg shadow-sm flex items-start gap-space-md">
-        <div class="w-10 h-10 rounded-lg bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0">
-            <span class="material-symbols-outlined text-[22px]">policy</span>
-        </div>
-        <div class="flex-1 flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
-            <div class="flex flex-col">
-                <span class="font-title-md text-title-md text-primary font-semibold flex items-center gap-2">
-                    Integritas Pembukuan &amp; Rekonsiliasi SAK-ETAP
-                    <span class="w-2 h-2 rounded-full bg-secondary animate-ping"></span>
-                </span>
-                <p class="font-body-md text-body-md text-on-surface-variant mt-0.5">
-                    Nilai pemasukan dan pengeluaran dihitung langsung dari transaksi pada periode terpilih. Transaksi dengan status <em>Dibatalkan</em> tetap diaudit dan direkam namun dikecualikan dari kalkulasi subtotal.
-                </p>
-            </div>
-            <div class="flex items-center gap-2 bg-surface-container-lowest px-3 py-1.5 rounded-lg shrink-0">
-                <span class="material-symbols-outlined text-secondary text-[18px]">lock</span>
-                <span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Mode Hanya Baca: Pengelola</span>
-            </div>
         </div>
     </div>
 
@@ -127,7 +101,7 @@
         <!-- Metric 4: Volume Transaksi & Audit -->
         <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col justify-between">
             <div class="flex items-center justify-between mb-space-sm">
-                <span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider font-semibold">Integritas Entri Data</span>
+                <span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider font-semibold">Status Entri Data</span>
                 <div class="w-8 h-8 rounded-lg bg-surface-container-high text-primary flex items-center justify-center">
                     <span class="material-symbols-outlined text-[18px]">fact_check</span>
                 </div>
@@ -209,7 +183,7 @@
                 </div>
             </div>
 
-            <!-- Filter 3: Kategori COA -->
+            <!-- Filter 3: Kategori Akun -->
             <div class="md:col-span-3 flex flex-col gap-1.5">
                 <label class="font-label-md text-label-md text-on-surface font-semibold flex items-center gap-1.5" for="filter-coa">
                     <span class="material-symbols-outlined text-[16px] text-primary">account_tree</span>
@@ -399,55 +373,33 @@
                     @endforelse
                 </tbody>
 
-                <!-- Multi-tier Footer Totals & Cumulative Reconciliation -->
-                <tfoot>
-                    <!-- Page Subtotal -->
-                    <tr class="bg-surface-container-high/70 text-on-surface font-semibold">
-                        <td class="py-3 px-4 text-right font-title-md text-title-md" colspan="6">
-                            Subtotal Entri Valid (Halaman Ini):
-                        </td>
-                        <td class="py-3 px-4 text-right whitespace-nowrap font-mono text-primary font-bold">
-                            Rp {{ number_format($subtotalPemasukan, 0, ',', '.') }}
-                        </td>
-                        <td class="py-3 px-4 text-right whitespace-nowrap font-mono text-tertiary-container font-bold">
-                            Rp {{ number_format($subtotalPengeluaran, 0, ',', '.') }}
-                        </td>
-                        <td class="py-3 px-4 text-left font-caption text-caption text-on-surface-variant" colspan="2">
-                            *Entri yang dibatalkan dikecualikan dari subtotal
-                        </td>
-                    </tr>
-
-                    <!-- Official Cumulative Total Across Selected Period -->
-                    <tr class="bg-primary text-on-primary">
-                        <td class="py-4 px-4 text-right" colspan="6">
-                            <div class="font-title-md text-title-md font-bold uppercase tracking-wider text-primary-fixed">
-                                Akumulasi Total Berjalan Periode {{ $activePeriod['periode_text'] }} ({{ $kpi['entri_valid'] }} Transaksi Sah)
-                            </div>
-                            <div class="font-caption text-caption text-primary-fixed-dim">
-                                Ringkasan dihitung dari transaksi terpilih
-                            </div>
-                        </td>
-                        <td class="py-4 px-4 text-right whitespace-nowrap">
-                            <div class="font-caption text-caption text-primary-fixed-dim uppercase">Total Pemasukan</div>
-                            <div class="font-metric-md text-metric-md font-bold text-primary-fixed">
-                                Rp {{ number_format($kpi['pemasukan_valid'], 0, ',', '.') }}
-                            </div>
-                        </td>
-                        <td class="py-4 px-4 text-right whitespace-nowrap">
-                            <div class="font-caption text-caption text-primary-fixed-dim uppercase">Total Pengeluaran</div>
-                            <div class="font-metric-md text-metric-md font-bold text-tertiary-fixed">
-                                Rp {{ number_format($kpi['pengeluaran_beban'], 0, ',', '.') }}
-                            </div>
-                        </td>
-                        <td class="py-4 px-4 text-center bg-primary-container" colspan="2">
-                            <div class="font-caption text-caption text-primary-fixed uppercase tracking-wider">Saldo Bersih (Surplus)</div>
-                            <div class="font-title-md text-title-md font-bold text-on-primary">
-                                Rp {{ number_format($kpi['surplus_bersih'], 0, ',', '.') }}
-                            </div>
-                        </td>
-                    </tr>
-                </tfoot>
             </table>
+        </div>
+
+        <!-- Accumulated Totals Footer -->
+        <div class="p-space-md bg-surface-container-low border-t border-surface-container grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-space-md">
+            <div>
+                <div class="font-caption text-caption text-on-surface-variant uppercase tracking-wider font-semibold">Akumulasi Total Berjalan</div>
+                <div class="font-body-semibold text-body-semibold text-on-surface mt-0.5">Periode {{ $activePeriod['periode_text'] }}</div>
+                <div class="font-caption text-caption text-on-surface-variant mt-1">
+                    {{ $kpi['entri_valid'] }} transaksi sah · {{ $kpi['entri_void'] }} dibatalkan
+                </div>
+                <div class="font-caption text-caption text-on-surface-variant mt-1">
+                    Subtotal halaman: Rp {{ number_format($subtotalPemasukan, 0, ',', '.') }} masuk · Rp {{ number_format($subtotalPengeluaran, 0, ',', '.') }} keluar
+                </div>
+            </div>
+            <div class="sm:text-right">
+                <div class="font-caption text-caption text-on-surface-variant uppercase tracking-wider font-semibold">Total Pemasukan</div>
+                <div class="font-title-md text-title-md font-bold text-primary mt-1">Rp {{ number_format($kpi['pemasukan_valid'], 0, ',', '.') }}</div>
+            </div>
+            <div class="sm:text-right">
+                <div class="font-caption text-caption text-on-surface-variant uppercase tracking-wider font-semibold">Total Pengeluaran</div>
+                <div class="font-title-md text-title-md font-bold text-tertiary-container mt-1">Rp {{ number_format($kpi['pengeluaran_beban'], 0, ',', '.') }}</div>
+            </div>
+            <div class="sm:text-right">
+                <div class="font-caption text-caption text-on-surface-variant uppercase tracking-wider font-semibold">Saldo Bersih</div>
+                <div class="font-title-md text-title-md font-bold text-on-surface mt-1">Rp {{ number_format($kpi['surplus_bersih'], 0, ',', '.') }}</div>
+            </div>
         </div>
 
         <!-- Pagination & Audit Trace Status -->
@@ -471,81 +423,5 @@
         </div>
     </div>
 
-    <!-- Musdes Governance, Legal Compliance & Audit Sign-Off Box -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-md">
-        <!-- Visual Representation of Units Contribution -->
-        <div class="lg:col-span-4 bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col justify-between">
-            <div>
-                <div class="flex items-center justify-between mb-space-sm">
-                    <span class="font-title-md text-title-md text-primary font-bold">Proporsi Arus Kas Unit</span>
-                    <span class="material-symbols-outlined text-[20px] text-secondary">pie_chart</span>
-                </div>
-                <p class="font-body-md text-body-md text-on-surface-variant mb-space-md">
-                    Distribusi kontribusi kas bruto per unit usaha pada buku transaksi {{ $activePeriod['periode_text'] }}:
-                </p>
-
-                <!-- Inline SVG Visualization -->
-                <div class="flex items-center gap-space-md">
-                    @php($chartOffset = 0)
-                    <svg class="w-24 h-24 shrink-0 transform -rotate-90" viewBox="0 0 36 36" aria-label="Proporsi pemasukan per unit usaha">
-                        <path class="text-surface-container" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="4"></path>
-                        @foreach($proporsiUnit as $item)
-                            <path class="{{ $item['dot'] }}" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-dasharray="{{ $item['persen'] }}, 100" stroke-dashoffset="-{{ $chartOffset }}" stroke-width="4"></path>
-                            @php($chartOffset += $item['persen'])
-                        @endforeach
-                    </svg>
-                    <div class="flex flex-col gap-1 text-caption font-caption">
-                        @forelse($proporsiUnit as $item)
-                            <div class="flex items-center gap-2">
-                                <span class="w-2.5 h-2.5 rounded-full {{ $item['dot'] }}"></span>
-                                <span class="text-on-surface">{{ $item['nama'] }} ({{ $item['persen'] }}%)</span>
-                            </div>
-                        @empty
-                            <span class="text-on-surface-variant">Belum ada pemasukan valid.</span>
-                        @endforelse
-                    </div>
-                </div>
-            </div>
-
-            <div class="mt-space-md pt-space-sm bg-surface-container-low p-space-sm rounded-lg flex items-center justify-between text-caption font-caption">
-                <span class="text-on-surface-variant font-medium">Buku Kas Pembantu</span>
-                <span class="text-primary font-bold">Sinkronisasi Penuh</span>
-            </div>
-        </div>
-
-        <!-- Official 3-Party Audit Sign-off (Pengelola, Direktur, Pemdes) -->
-        <div class="lg:col-span-8 bg-surface-container-lowest rounded-xl p-space-md shadow-sm">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm mb-space-md">
-                <div>
-                    <span class="font-title-md text-title-md text-primary font-bold block">Lembar Verifikasi Lampiran Musyawarah Desa (Musdes)</span>
-                    <span class="font-caption text-caption text-on-surface-variant">Dokumen sah sesuai Permendesa PDTT No. 3/2021 tentang Tata Kelola Pelaporan BUMDes</span>
-                </div>
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-high text-primary font-label-sm text-label-sm font-semibold">
-                    <span class="material-symbols-outlined text-[16px]">verified_user</span>
-                    Tanda Tangan Digital Terotorisasi
-                </span>
-            </div>
-
-            <!-- 3 Signature Columns -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-space-md pt-2">
-                @foreach($verifikator as $pihak)
-                    <div class="bg-surface-container-low p-space-md rounded-xl flex flex-col justify-between text-center relative overflow-hidden">
-                        <div class="font-caption text-caption text-on-surface-variant uppercase tracking-wider font-semibold mb-2">
-                            {{ $pihak['peran'] }}
-                        </div>
-                        <div class="py-4 flex flex-col items-center justify-center">
-                            <span class="material-symbols-outlined {{ $pihak['icon_class'] }} text-[36px]">{{ $pihak['icon'] }}</span>
-                            <span class="font-caption text-caption {{ $pihak['hash_class'] }} mt-1 font-mono">{{ $pihak['hash'] }}</span>
-                        </div>
-                        <div>
-                            <div class="font-body-semibold text-body-semibold text-primary">{{ $pihak['nama'] }}</div>
-                            <div class="font-caption text-caption text-on-surface-variant">{{ $pihak['jabatan'] }}</div>
-                            <div class="font-label-sm text-label-sm text-secondary font-medium mt-1">{{ $pihak['waktu'] }}</div>
-                        </div>
-                    </div>
-                @endforeach
-            </div>
-        </div>
-    </div>
 </div>
 @endsection

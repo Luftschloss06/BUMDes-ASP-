@@ -17,13 +17,9 @@
             </nav>
             <div class="flex items-center gap-3 pt-1">
                 <h1 class="font-headline-lg text-headline-lg text-primary tracking-tight">Profil BUMDes</h1>
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm">
-                    <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
-                    Terdaftar Kemendesa
-                </span>
             </div>
             <p class="font-body-md text-body-md text-on-surface-variant max-w-2xl">
-                Kelola identitas, legalitas, dan informasi operasional {{ $profil->nama_bumdes }} sebagai acuan tunggal dokumen tata kelola desa.
+                Kelola identitas dan legalitas {{ $profil->nama_bumdes }}.
             </p>
         </div>
 
@@ -96,10 +92,6 @@
                             <p class="font-caption text-caption text-on-surface-variant">Lembaga Usaha Berbadan Hukum Desa</p>
                         </div>
                     </div>
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm self-start sm:self-auto shadow-sm">
-                        <span class="material-symbols-outlined text-[16px] text-secondary">verified</span>
-                        {{ $profil->nomor_perdes }}
-                    </span>
                 </div>
 
                 {{-- Logo & Branding Banner Section --}}
@@ -121,8 +113,6 @@
                             {{ $profil->tagline }}
                         </p>
                         <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 mt-2">
-                            <span class="text-caption font-caption px-2 py-0.5 rounded bg-surface-container-highest text-on-surface-variant">Format: SVG/PNG</span>
-                            <span class="text-caption font-caption px-2 py-0.5 rounded bg-surface-container-highest text-on-surface-variant">Rasio 1:1 Transparan</span>
                             <button class="text-label-sm font-label-sm text-primary hover:underline ml-1 no-print"
                                     onclick="toggleEditProfileMode()"
                                     type="button">
@@ -184,7 +174,7 @@
                 </div>
 
                 {{-- Quick Summary Metrics Bar --}}
-                <div class="pt-4 border-t-0 bg-surface-container-high/60 -mx-6 -mb-6 p-6 rounded-b-xl grid grid-cols-3 gap-2 text-center">
+                <div class="pt-4 border-t-0 bg-surface-container-high/60 -mx-6 -mb-6 p-6 rounded-b-xl grid grid-cols-2 gap-2 text-center">
                     <div class="flex flex-col">
                         <span class="font-caption text-caption text-on-surface-variant">Unit Usaha Aktif</span>
                         <span class="font-metric-md text-metric-md text-primary font-bold">{{ $profil->jumlah_unit_usaha }} Unit</span>
@@ -192,10 +182,6 @@
                     <div class="flex flex-col">
                         <span class="font-caption text-caption text-on-surface-variant">Tahun Berdiri</span>
                         <span class="font-metric-md text-metric-md text-primary font-bold">{{ $profil->tahun_berdiri }}</span>
-                    </div>
-                    <div class="flex flex-col">
-                        <span class="font-caption text-caption text-on-surface-variant">Skor Kepatuhan</span>
-                        <span class="font-metric-md text-metric-md text-secondary font-bold">{{ number_format($profil->skor_kepatuhan, 1) }}%</span>
                     </div>
                 </div>
             </div>
@@ -209,8 +195,7 @@
                             <span class="material-symbols-outlined text-[20px]">edit</span>
                         </div>
                         <div>
-                            <h2 class="font-headline-sm text-headline-sm text-primary">Mode Pembaharuan Profil</h2>
-                            <p class="font-caption text-caption text-on-surface-variant">Sinkronisasi data identitas ke dokumen resmi</p>
+                            <h2 class="font-headline-sm text-headline-sm text-primary">Edit Profil</h2>
                         </div>
                     </div>
                     <button class="text-on-surface-variant hover:text-on-surface p-1.5 rounded-lg hover:bg-surface-container-high"
@@ -249,7 +234,7 @@
                                     Pilih Berkas Logo (.PNG / .SVG)
                                 </label>
                                 <p class="font-caption text-caption text-on-surface-variant" id="selected-file-name">
-                                    Direkomendasikan berkas transparan 512x512 piksel beresolusi tinggi.
+                                    Gunakan logo transparan agar hasil cetak rapi.
                                 </p>
                                 @error('logo')
                                     <p class="font-caption text-caption text-error">{{ $message }}</p>
@@ -372,50 +357,16 @@
             </div>
 
             {{-- Historical Verification & Document Badges --}}
-            <div class="bg-surface-container-lowest rounded-xl p-5 shadow-sm space-y-4">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-2">
-                        <span class="material-symbols-outlined text-secondary text-[20px]">policy</span>
-                        <span class="font-title-md text-title-md text-on-surface">Legalitas Terarsip</span>
-                    </div>
-                    <span class="font-label-sm text-label-sm text-on-surface-variant">3 Dokumen Valid</span>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div class="p-3 rounded-lg bg-surface-container-low flex flex-col justify-between">
-                        <span class="font-label-sm text-label-sm text-on-surface truncate">Perdes Pendirian</span>
-                        <span class="font-caption text-caption text-secondary font-semibold mt-1">No. 04 Th {{ $profil->tahun_berdiri }}</span>
-                        <span class="font-caption text-caption text-on-surface-variant text-[11px] mt-2">Diresmikan BPD Sukamaju</span>
-                    </div>
-                    <div class="p-3 rounded-lg bg-surface-container-low flex flex-col justify-between">
-                        <span class="font-label-sm text-label-sm text-on-surface truncate">Sertifikat Badan Hukum</span>
-                        <span class="font-caption text-caption text-secondary font-semibold mt-1">{{ $profil->nomor_ahu }}</span>
-                        <span class="font-caption text-caption text-on-surface-variant text-[11px] mt-2">Kemenkumham RI</span>
-                    </div>
-                    <div class="p-3 rounded-lg bg-surface-container-low flex flex-col justify-between">
-                        <span class="font-label-sm text-label-sm text-on-surface truncate">Nomor Induk Berusaha</span>
-                        <span class="font-caption text-caption text-secondary font-semibold mt-1">{{ $profil->nib }}</span>
-                        <span class="font-caption text-caption text-on-surface-variant text-[11px] mt-2">Kementerian Investasi/OSS</span>
-                    </div>
-                </div>
-            </div>
         </div>
 
         {{-- RIGHT COLUMN: Preview Kop Surat & Operational Status (5 Cols) --}}
         <div class="lg:col-span-5 flex flex-col space-y-space-lg">
             {{-- Interactive Kop Surat Preview Card --}}
             <div class="bg-surface-container-lowest rounded-xl p-6 shadow-sm flex flex-col space-y-4">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-2">
-                        <span class="material-symbols-outlined text-primary text-[20px]">drafts</span>
-                        <h2 class="font-title-md text-title-md text-on-surface">Pratinjau Kop Surat Resmi</h2>
-                    </div>
-                    <span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-caption text-caption">
-                        Render Otomatis
-                    </span>
+                <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary text-[20px]">drafts</span>
+                    <h2 class="font-title-md text-title-md text-on-surface">Pratinjau Kop Surat Resmi</h2>
                 </div>
-                <p class="font-caption text-caption text-on-surface-variant">
-                    Tata letak kepala naskah dinas yang otomatis disematkan pada seluruh faktur, nota kuitansi, neraca akuntansi, dan berkas Musdes.
-                </p>
 
                 {{-- The Realistic Kop Letterhead Sheet Preview --}}
                 <div class="p-5 rounded-xl bg-surface-bright shadow-inner relative overflow-hidden flex flex-col" id="kop-surat-sheet">
@@ -439,7 +390,7 @@
                             <div class="font-title-md text-title-md font-bold text-primary tracking-tight mt-0.5" id="kop-preview-title">
                                 BADAN USAHA MILIK DESA "{{ strtoupper(preg_replace('/^BUMDes\s+/i', '', $profil->nama_bumdes)) }}"
                             </div>
-                            <div class="font-caption text-caption text-on-surface-variant text-[11px] truncate mt-0.5" id="kop-preview-address">
+                            <div class="font-caption text-caption text-on-surface-variant truncate mt-0.5" id="kop-preview-address">
                                 {{ explode(',', $profil->alamat)[0] }}, {{ str_replace('Desa ', '', $profil->nama_desa) }}, {{ str_replace('Kecamatan ', '', $profil->kecamatan) }}, {{ str_replace('Kabupaten ', '', $profil->kabupaten) }} 16720 &bull; Telp: {{ trim(explode('/', $profil->kontak)[0]) }}
                             </div>
                         </div>
@@ -451,22 +402,7 @@
                         <div class="w-full h-[0.5px] bg-outline-variant"></div>
                     </div>
 
-                    {{-- Placeholder dummy text of typical administrative letter body --}}
-                    <div class="space-y-2 opacity-65 py-1">
-                        <div class="flex justify-between font-caption text-caption text-[11px] text-on-surface-variant">
-                            <span>Nomor: 014/TMS-SKM/LAP/{{ now()->format('Y') }}</span>
-                            <span>{{ str_replace('Desa ', '', $profil->nama_desa) }}, {{ now()->translatedFormat('d F Y') }}</span>
-                        </div>
-                        <div class="h-2 w-2/5 rounded bg-surface-container-highest"></div>
-                        <div class="h-2 w-full rounded bg-surface-container-highest"></div>
-                        <div class="h-2 w-4/5 rounded bg-surface-container-highest"></div>
-                    </div>
-
-                    <div class="mt-4 pt-3 flex items-center justify-between text-caption font-caption text-on-surface-variant bg-surface-container-low px-3 py-2 rounded-lg no-print">
-                        <span class="flex items-center gap-1">
-                            <span class="material-symbols-outlined text-[14px] text-secondary">verified_user</span>
-                            Format Standar Kemendesa
-                        </span>
+                    <div class="mt-4 pt-3 flex items-center justify-end text-caption font-caption text-on-surface-variant bg-surface-container-low px-3 py-2 rounded-lg no-print">
                         <a class="text-primary hover:underline font-label-sm text-label-sm"
                            href="{{ route('profil-bumdes.cetak-kop') }}"
                            target="_blank">
@@ -488,7 +424,6 @@
                         <div class="flex flex-col min-w-0">
                             <span class="font-label-sm text-label-sm text-on-surface-variant">Status Badan Hukum</span>
                             <span class="font-body-semibold text-body-semibold text-on-surface">{{ $profil->status_badan_hukum }}</span>
-                            <span class="font-caption text-caption text-secondary mt-0.5">Terdaftar resmi pada data Kemendesa PDTT</span>
                         </div>
                     </div>
                     <div class="flex items-start gap-3 p-3 rounded-lg bg-surface-container-low">
@@ -496,7 +431,6 @@
                         <div class="flex flex-col min-w-0">
                             <span class="font-label-sm text-label-sm text-on-surface-variant">Nomor Induk Berusaha (NIB)</span>
                             <span class="font-body-semibold text-body-semibold text-on-surface font-mono">{{ $profil->nib }}</span>
-                            <span class="font-caption text-caption text-on-surface-variant mt-0.5">Klasifikasi Usaha Baku: {{ $profil->kbli }}</span>
                         </div>
                     </div>
                     <div class="flex items-start gap-3 p-3 rounded-lg bg-surface-container-low">
@@ -504,7 +438,7 @@
                         <div class="flex flex-col min-w-0">
                             <span class="font-label-sm text-label-sm text-on-surface-variant">Akun Pengelola Utama</span>
                             <span class="font-body-semibold text-body-semibold text-on-surface">{{ $profil->nama_pengelola }}</span>
-                            <span class="font-caption text-caption text-on-surface-variant">ID Sistem: {{ $profil->username_pengelola }} ({{ $profil->jabatan_pengelola }})</span>
+                            <span class="font-caption text-caption text-on-surface-variant">Username: {{ $profil->username_pengelola }}</span>
                         </div>
                     </div>
                     <div class="flex items-start gap-3 p-3 rounded-lg bg-surface-container-low">
@@ -517,17 +451,6 @@
                             <span class="font-caption text-caption text-on-surface-variant">Disimpan oleh: {{ $profil->updated_by }}</span>
                         </div>
                     </div>
-                </div>
-            </div>
-
-            {{-- Policy & Compliance Notice --}}
-            <div class="bg-primary/5 rounded-xl p-5 shadow-sm flex items-start gap-3.5">
-                <span class="material-symbols-outlined text-primary text-[24px] shrink-0 mt-0.5">info</span>
-                <div class="flex flex-col space-y-1">
-                    <span class="font-title-md text-title-md text-primary">Kepatuhan Regulasi &amp; Kop Laporan</span>
-                    <p class="font-caption text-caption text-on-surface-variant leading-relaxed">
-                        Data profil ini otomatis dijadikan kepala surat (kop resmi) pada seluruh cetak laporan keuangan berkala, kuitansi transaksi unit usaha, dan pertanggungjawaban Musyawarah Desa (Musdes).
-                    </p>
                 </div>
             </div>
         </div>

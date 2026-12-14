@@ -26,7 +26,7 @@
         <!-- Action Toolbar (Left 7 cols on XL) -->
         <div class="xl:col-span-7 flex flex-wrap items-center gap-2">
             <!-- Primary Action -->
-            <a href="{{ route('transaksi-keuangan.create') }}" class="inline-flex items-center gap-2 px-space-md h-11 rounded-lg bg-primary hover:bg-[#26392E] text-on-primary font-body-semibold text-body-semibold transition-all shadow-sm active:scale-95">
+            <a href="{{ route('transaksi-keuangan.create') }}" class="inline-flex items-center gap-2 px-space-md h-11 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-body-semibold text-body-semibold transition-all shadow-sm active:scale-95">
                 <span class="material-symbols-outlined text-[20px]">add_circle</span>
                 <span>+ Tambah Transaksi Kas</span>
             </a>
@@ -104,7 +104,7 @@
         <div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm relative overflow-hidden">
             <div class="flex items-center justify-between mb-3">
                 <span class="text-title-md font-title-md text-on-surface-variant">Pemasukan Kas</span>
-                <div class="w-9 h-9 rounded-lg bg-[#3D8057]/10 flex items-center justify-center text-[#3D8057]">
+                <div class="w-9 h-9 rounded-lg bg-secondary/10 flex items-center justify-center text-secondary">
                     <span class="material-symbols-outlined text-[20px]">trending_up</span>
                 </div>
             </div>
@@ -157,15 +157,15 @@
                 <!-- Legend Strip -->
                 <div class="flex items-center gap-3">
                     <div class="flex items-center gap-1.5 text-caption font-caption text-on-surface">
-                        <span class="w-3 h-3 rounded-sm bg-[#344C3D]"></span>
+                        <span class="w-3 h-3 rounded-sm bg-primary-container"></span>
                         <span>Pemasukan</span>
                     </div>
                     <div class="flex items-center gap-1.5 text-caption font-caption text-on-surface">
-                        <span class="w-3 h-3 rounded-sm bg-[#9B7653]"></span>
+                        <span class="w-3 h-3 rounded-sm bg-tertiary-container"></span>
                         <span>Beban</span>
                     </div>
                     <div class="flex items-center gap-1.5 text-caption font-caption text-on-surface">
-                        <span class="w-2.5 h-2.5 rounded-full bg-[#3D8057]"></span>
+                        <span class="w-2.5 h-2.5 rounded-full bg-secondary"></span>
                         <span>Laba Bersih</span>
                     </div>
                 </div>
@@ -177,9 +177,9 @@
                     @foreach($chart as $item)
                         <div class="flex-1 flex flex-col items-center gap-1.5 {{ $item['active'] ? 'bg-surface-container-low/70 py-1 rounded-lg' : '' }}">
                             <div class="w-full flex items-end justify-center gap-1 h-44">
-                                <div class="w-1/3 {{ $item['active'] ? 'bg-[#1E3527]' : 'bg-[#344C3D]/80' }} rounded-t" style="height: {{ $item['masuk_pct'] }}%" title="Pemasukan: {{ $item['masuk_label'] }}"></div>
-                                <div class="w-1/3 {{ $item['active'] ? 'bg-[#9B7653]' : 'bg-[#9B7653]/80' }} rounded-t" style="height: {{ $item['keluar_pct'] }}%" title="Beban: {{ $item['keluar_label'] }}"></div>
-                                <div class="w-1/3 bg-[#3D8057] rounded-t" style="height: {{ $item['laba_pct'] }}%" title="Laba Bersih: {{ $item['laba_label'] }}"></div>
+                                <div class="w-1/3 {{ $item['active'] ? 'bg-primary' : 'bg-primary-container/80' }} rounded-t" style="height: {{ $item['masuk_pct'] }}%" title="Pemasukan: {{ $item['masuk_label'] }}"></div>
+                                <div class="w-1/3 {{ $item['active'] ? 'bg-tertiary-container' : 'bg-tertiary-container/80' }} rounded-t" style="height: {{ $item['keluar_pct'] }}%" title="Beban: {{ $item['keluar_label'] }}"></div>
+                                <div class="w-1/3 bg-secondary rounded-t" style="height: {{ $item['laba_pct'] }}%" title="Laba Bersih: {{ $item['laba_label'] }}"></div>
                             </div>
                             <span class="{{ $item['active'] ? 'font-body-semibold text-primary' : 'font-caption text-outline' }} text-caption">{{ $item['label'] }}</span>
                         </div>
@@ -259,7 +259,7 @@
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse" id="tabel-transaksi-terakhir">
                 <thead>
-                    <tr class="bg-surface-container h-11 text-on-surface text-[12px] font-title-md uppercase tracking-wider">
+                    <tr class="bg-surface-container h-11 text-on-surface text-label-sm font-title-md uppercase tracking-wider">
                         <th class="px-space-md rounded-l-lg">No. TRX &amp; Bukti</th>
                         <th class="px-space-md">Waktu Transaksi</th>
                         <th class="px-space-md">Unit Usaha</th>
@@ -286,7 +286,7 @@
                             </td>
                             <td class="px-space-md">
                                 @if($trx['tipe'] === 'Masuk')
-                                    <span class="inline-flex items-center gap-1 text-[#3D8057] text-label-sm font-label-sm bg-[#3D8057]/10 px-2 py-0.5 rounded-full">
+                                    <span class="inline-flex items-center gap-1 text-secondary text-label-sm font-label-sm bg-secondary/10 px-2 py-0.5 rounded-full">
                                         <span class="material-symbols-outlined text-[14px]">arrow_downward</span> Masuk
                                     </span>
                                 @else
@@ -300,13 +300,13 @@
                             </td>
                             <td class="px-space-md">
                                 <div class="flex items-center gap-1.5 text-on-surface">
-                                    <span class="w-5 h-5 rounded-full {{ $trx['petugas_badge'] }} text-[10px] flex items-center justify-center font-bold">{{ $trx['petugas_inisial'] }}</span>
+                                    <span class="w-5 h-5 rounded-full {{ $trx['petugas_badge'] }} text-caption flex items-center justify-center font-bold">{{ $trx['petugas_inisial'] }}</span>
                                     <span>{{ $trx['petugas'] }}</span>
                                 </div>
                             </td>
                             <td class="px-space-md text-center">
-                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-caption font-body-semibold {{ $trx['status'] === 'Dibatalkan' ? 'bg-tertiary-container/10 text-tertiary-container' : 'bg-[#3D8057]/10 text-[#3D8057]' }}">
-                                    <span class="w-1.5 h-1.5 rounded-full {{ $trx['status'] === 'Dibatalkan' ? 'bg-tertiary-container' : 'bg-[#3D8057]' }}"></span>
+                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-caption font-body-semibold {{ $trx['status'] === 'Dibatalkan' ? 'bg-tertiary-container/10 text-tertiary-container' : 'bg-secondary/10 text-secondary' }}">
+                                    <span class="w-1.5 h-1.5 rounded-full {{ $trx['status'] === 'Dibatalkan' ? 'bg-tertiary-container' : 'bg-secondary' }}"></span>
                                     {{ $trx['status'] }}
                                 </span>
                             </td>

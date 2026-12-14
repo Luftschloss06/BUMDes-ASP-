@@ -127,7 +127,7 @@
             <div class="mt-4">
                 <div class="flex items-baseline gap-2">
                     <span class="font-metric-lg text-metric-lg text-on-surface">{{ $summary['pemakaian_lalu'] }}</span>
-                    <span class="font-body-semibold text-body-semibold text-on-surface-variant">mÂ³</span>
+                    <span class="font-body-semibold text-body-semibold text-on-surface-variant">m³</span>
                 </div>
                 <div class="mt-2 flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm">
                     <span>Rerata per SR</span>
@@ -300,58 +300,6 @@
                 @endforeach
                 <a href="{{ request()->fullUrlWithQuery(['page' => min($lastPage, $currentPage + 1)]) }}" class="w-8 h-8 rounded-lg bg-surface-container-lowest text-on-surface-variant hover:text-on-surface flex items-center justify-center shadow-sm">
                     <span class="material-symbols-outlined text-[18px]">chevron_right</span>
-                </a>
-            </div>
-        </div>
-    </div>
-
-    <!-- Bottom Panel: System Rules, Compliance & Operational Notes -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-space-md mb-space-lg">
-        <div class="lg:col-span-2 p-5 rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between">
-            <div>
-                <div class="flex items-center gap-space-sm mb-3">
-                    <div class="w-7 h-7 rounded-md bg-secondary-container text-on-secondary-container flex items-center justify-center">
-                        <span class="material-symbols-outlined text-[18px]">policy</span>
-                    </div>
-                    <h3 class="font-headline-sm text-headline-sm text-on-surface">Tata Kelola &amp; Kepatuhan Pelanggan {{ $unit->nama_unit }}</h3>
-                </div>
-                <div class="space-y-2.5 font-body-md text-body-md text-on-surface-variant">
-                    <div class="flex items-start gap-2.5">
-                        <span class="material-symbols-outlined text-secondary text-[18px] shrink-0 mt-0.5">verified_user</span>
-                        <p>
-                            <strong class="text-on-surface font-semibold">Integritas Unit Usaha Terikat:</strong> Seluruh data pelanggan dan meteran terikat ke {{ $unit->nama_unit }}. Entitas data terisolasi otomatis dari unit BUMDes lain.
-                        </p>
-                    </div>
-                    <div class="flex items-start gap-2.5">
-                        <span class="material-symbols-outlined text-secondary text-[18px] shrink-0 mt-0.5">archive</span>
-                        <p>
-                            <strong class="text-on-surface font-semibold">Kebijakan Arsip Permanen:</strong> Sambungan rumah yang diputus atau disegel tidak pernah dihapus. Catatan meteran dan rekonsiliasi kas masa lalu tetap terikat pada riwayat audit desa.
-                        </p>
-                    </div>
-                </div>
-            </div>
-            <div class="pt-4 mt-4 bg-surface-container-low rounded-lg p-3 flex items-center justify-between">
-                <span class="font-caption text-caption text-on-surface-variant">Data pelanggan {{ $unit->nama_unit }} tersimpan aman</span>
-                <span class="font-label-sm text-label-sm font-semibold text-primary">SOP Perdes No. 04/2021</span>
-            </div>
-        </div>
-
-        <!-- Quick Operational Alert -->
-        <div class="p-5 rounded-xl bg-surface-container shadow-sm flex flex-col justify-between">
-            <div>
-                <div class="flex items-center gap-2 text-primary mb-2">
-                    <span class="material-symbols-outlined text-[20px]">event_repeat</span>
-                    <span class="font-headline-sm text-headline-sm">Siklus Catat Meter</span>
-                </div>
-                <p class="font-body-md text-body-md text-on-surface-variant">
-                    Pencatatan meter mengikuti konfigurasi template layanan unit. Saat ini {{ $summary['segel_sr'] }} pelanggan berstatus segel dan perlu verifikasi lapangan.
-                </p>
-            </div>
-            <div class="mt-4 pt-3 flex items-center justify-between">
-                <span class="font-caption text-caption text-on-surface-variant">Petugas Lapangan: 3 Orang</span>
-                <a href="{{ route('template-layanan', ['unit_id' => $unit->id]) }}" class="font-label-md text-label-md text-primary font-semibold hover:underline flex items-center gap-1">
-                    <span>Lihat Jadwal</span>
-                    <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
                 </a>
             </div>
         </div>

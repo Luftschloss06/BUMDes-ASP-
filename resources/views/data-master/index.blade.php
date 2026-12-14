@@ -16,8 +16,8 @@
                 <span class="text-primary font-body-semibold">Data Master</span>
             </div>
             <div class="flex items-baseline gap-space-sm pt-1">
-                <h1 class="font-display-lg text-display-lg text-primary tracking-tight">Data Master Unit Usaha</h1>
-                <span class="hidden sm:inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-label-sm bg-secondary-container text-on-secondary-fixed-variant uppercase tracking-wider">Modul Operasional</span>
+                <h1 class="font-headline-lg text-headline-lg text-primary tracking-tight">Data Master Unit Usaha</h1>
+                <span class="hidden sm:inline-flex px-2.5 py-0.5 rounded-full text-caption font-label-sm bg-secondary-container text-on-secondary-fixed-variant uppercase tracking-wider">Modul Operasional</span>
             </div>
             <p class="font-body-md text-body-md text-on-surface-variant max-w-3xl">
                 Kelola entitas pendukung aktivitas operasional seperti data pelanggan langganan, master komoditas produk, dan katalog tarif layanan terdistribusi per unit usaha.
@@ -29,7 +29,7 @@
             <div class="relative bg-surface-container-low rounded-xl px-3 py-1.5 shadow-sm flex items-center gap-2">
                 <span class="material-symbols-outlined text-primary text-[20px]">storefront</span>
                 <div class="flex flex-col text-left pr-2">
-                    <span class="font-caption text-[11px] text-outline uppercase tracking-wider leading-none">Unit Usaha Terpilih</span>
+                    <span class="font-caption text-caption text-outline uppercase tracking-wider leading-none">Unit Usaha Terpilih</span>
                     <select class="bg-transparent font-title-md text-title-md text-on-surface font-semibold focus:outline-none cursor-pointer pr-4 appearance-none py-0.5"
                             id="unitUsahaSelect"
                             data-filter-select>
@@ -252,7 +252,7 @@
             <div class="overflow-x-auto rounded-xl shadow-sm bg-surface-container-lowest">
                 <table class="w-full text-left border-collapse">
                     <thead>
-                        <tr class="bg-surface-container text-on-surface-variant font-label-md text-label-md uppercase tracking-wider text-[12px] h-11">
+                        <tr class="bg-surface-container text-on-surface-variant font-label-md text-label-md uppercase tracking-wider text-label-sm h-11">
                             <th class="py-3 px-4 w-12 text-center">No</th>
                             <th class="py-3 px-4">ID &amp; No. Meteran</th>
                             <th class="py-3 px-4">Nama Pelanggan</th>
@@ -313,12 +313,12 @@
                                 <td class="py-3.5 px-4">
                                     <div class="flex flex-col">
                                         @if ($isAktif)
-                                            <span class="flex items-center gap-1 text-on-surface text-[13px]">
+                                            <span class="flex items-center gap-1 text-on-surface text-body-md">
                                                 <span class="material-symbols-outlined text-[14px] text-secondary">chat</span> {{ $pelanggan->no_telepon }}
                                             </span>
                                             <span class="font-caption text-caption text-on-surface-variant">{{ $pelanggan->alamat_domisili }}</span>
                                         @else
-                                            <span class="flex items-center gap-1 text-outline text-[13px]">
+                                            <span class="flex items-center gap-1 text-outline text-body-md">
                                                 <span class="material-symbols-outlined text-[14px]">phone_disabled</span> {{ $pelanggan->no_telepon ?: '-' }}
                                             </span>
                                             <span class="font-caption text-caption text-outline">{{ $pelanggan->alamat_domisili }}</span>
@@ -333,11 +333,11 @@
                                 </td>
                                 <td class="py-3.5 px-4 text-center">
                                     @if ($isAktif)
-                                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[12px] font-label-sm bg-secondary-container text-on-secondary-fixed-variant">
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-label-sm font-label-sm bg-secondary-container text-on-secondary-fixed-variant">
                                             <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span> Aktif
                                         </span>
                                     @else
-                                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[12px] font-label-sm bg-surface-container text-outline">
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-label-sm font-label-sm bg-surface-container text-outline">
                                             <span class="w-1.5 h-1.5 rounded-full bg-outline"></span> Nonaktif
                                         </span>
                                     @endif
@@ -428,7 +428,7 @@
             <div class="overflow-x-auto rounded-xl shadow-sm bg-surface-container-lowest">
                 <table class="w-full text-left border-collapse">
                     <thead>
-                        <tr class="bg-surface-container text-on-surface-variant font-label-md text-label-md uppercase tracking-wider text-[12px] h-11">
+                        <tr class="bg-surface-container text-on-surface-variant font-label-md text-label-md uppercase tracking-wider text-label-sm h-11">
                             <th class="py-3 px-4 w-12 text-center">No</th>
                             <th class="py-3 px-4">Kode Produk</th>
                             <th class="py-3 px-4">Nama Produk &amp; Spesifikasi</th>
@@ -456,7 +456,7 @@
                                     <span class="font-label-sm text-secondary">{{ $produk->stok_gudang }} {{ $produk->satuan }}</span>
                                 </td>
                                 <td class="py-3 px-4 text-center">
-                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[12px] font-label-sm bg-secondary-container text-on-secondary-fixed-variant">
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-label-sm font-label-sm bg-secondary-container text-on-secondary-fixed-variant">
                                         {{ ucfirst($produk->status) }}
                                     </span>
                                 </td>
@@ -498,7 +498,7 @@
             <div class="overflow-x-auto rounded-xl shadow-sm bg-surface-container-lowest">
                 <table class="w-full text-left border-collapse">
                     <thead>
-                        <tr class="bg-surface-container text-on-surface-variant font-label-md text-label-md uppercase tracking-wider text-[12px] h-11">
+                        <tr class="bg-surface-container text-on-surface-variant font-label-md text-label-md uppercase tracking-wider text-label-sm h-11">
                             <th class="py-3 px-4 w-12 text-center">No</th>
                             <th class="py-3 px-4">Kode Layanan</th>
                             <th class="py-3 px-4">Nama Layanan / Jasa</th>
@@ -520,7 +520,7 @@
                                 <td class="py-3 px-4 font-body-semibold">{{ $layanan->skema_tarif }}</td>
                                 <td class="py-3 px-4 text-on-surface-variant">{{ $layanan->biaya_administrasi }}</td>
                                 <td class="py-3 px-4 text-center">
-                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[12px] font-label-sm bg-secondary-container text-on-secondary-fixed-variant">
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-label-sm font-label-sm bg-secondary-container text-on-secondary-fixed-variant">
                                         {{ ucfirst($layanan->status) }}
                                     </span>
                                 </td>
@@ -542,130 +542,6 @@
                         @endforelse
                     </tbody>
                 </table>
-            </div>
-        </div>
-    </div>
-
-    {{-- Operational Policy & Audit Guardrails Section --}}
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-space-lg mt-space-sm mb-space-lg">
-        {{-- Policy Info Card --}}
-        <div class="lg:col-span-2 bg-surface-container-low rounded-xl p-space-lg shadow-sm flex flex-col justify-between">
-            <div>
-                <div class="flex items-center gap-space-sm mb-space-sm">
-                    <div class="w-8 h-8 rounded-lg bg-primary text-on-primary flex items-center justify-center shrink-0">
-                        <span class="material-symbols-outlined text-[18px]">verified_user</span>
-                    </div>
-                    <div>
-                        <h4 class="font-title-md text-title-md text-primary font-bold">Integritas Data Master &amp; Kepatuhan Kebijakan BUMDes</h4>
-                        <span class="font-caption text-caption text-on-surface-variant">Berdasarkan Ketentuan SOP Tata Kelola Finansial &amp; Operasional Tirta Mandiri</span>
-                    </div>
-                </div>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-space-md pt-space-sm">
-                    <div class="bg-surface-container-lowest p-space-md rounded-lg flex flex-col justify-start">
-                        <div class="flex items-center gap-2 text-primary font-body-semibold text-[13px] mb-1">
-                            <span class="material-symbols-outlined text-[18px] text-secondary">share_location</span>
-                            <span>Isolasi Unit Usaha</span>
-                        </div>
-                        <p class="font-caption text-caption text-on-surface-variant leading-relaxed">
-                            Seluruh relasi data master terikat <em>strictly</em> pada unit aktif <strong class="text-primary">"{{ $selectedUnitShortName }}"</strong> demi memisahkan pembukuan laba rugi antar unit.
-                        </p>
-                    </div>
-                    <div class="bg-surface-container-lowest p-space-md rounded-lg flex flex-col justify-start">
-                        <div class="flex items-center gap-2 text-primary font-body-semibold text-[13px] mb-1">
-                            <span class="material-symbols-outlined text-[18px] text-secondary">lock_clock</span>
-                            <span>Proteksi Riwayat Audit</span>
-                        </div>
-                        <p class="font-caption text-caption text-on-surface-variant leading-relaxed">
-                            Data pelanggan tidak dihapus permanen melainkan dinonaktifkan (<em>soft-disable</em>) agar tidak merusak konsistensi jejak riwayat invoice tahun lalu.
-                        </p>
-                    </div>
-                    <div class="bg-surface-container-lowest p-space-md rounded-lg flex flex-col justify-start">
-                        <div class="flex items-center gap-2 text-primary font-body-semibold text-[13px] mb-1">
-                            <span class="material-symbols-outlined text-[18px] text-secondary">sync_saved_locally</span>
-                            <span>Sinkronisasi Otomatis</span>
-                        </div>
-                        <p class="font-caption text-caption text-on-surface-variant leading-relaxed">
-                            Katalog pelanggan, produk, dan tarif layanan otomatis terhubung ke sistem POS kasir loket pembayaran desa dan aplikasi catat meter mandiri warga.
-                        </p>
-                    </div>
-                </div>
-            </div>
-            <div class="mt-space-md pt-space-sm flex items-center justify-between text-caption text-on-surface-variant border-t border-surface-container">
-                <span class="flex items-center gap-1">
-                    <span class="material-symbols-outlined text-[16px] text-primary">info</span>
-                    Terakhir diperbarui oleh Petugas Loket ({{ auth()->user()->name ?? 'Bpk. Hartono' }}) pada 24 Okt 2024, 08:30 WIB
-                </span>
-                @if($sopUnitId && auth()->user()->role === 'pengelola')
-                <a class="text-primary hover:underline font-body-semibold flex items-center gap-0.5"
-                   href="{{ route('template-layanan.unduh-sop', ['unit_id' => $sopUnitId]) }}">
-                    <span>Unduh Pedoman SOP</span>
-                    <span class="material-symbols-outlined text-[14px]">open_in_new</span>
-                </a>
-                @elseif($sopUnitId)
-                <span class="text-outline font-body-semibold flex items-center gap-0.5" title="SOP unit dikelola oleh Pengelola BUMDes">
-                    <span>SOP dikelola Pengelola BUMDes</span>
-                    <span class="material-symbols-outlined text-[14px]">info</span>
-                </span>
-                @else
-                <span class="text-outline font-body-semibold flex items-center gap-0.5" title="Template layanan belum tersedia untuk unit ini">
-                    <span>Pedoman SOP belum tersedia</span>
-                    <span class="material-symbols-outlined text-[14px]">info</span>
-                </span>
-                @endif
-            </div>
-        </div>
-
-        {{-- Quick Master Summary Snapshot Card --}}
-        <div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col justify-between">
-            <div>
-                <div class="flex items-center justify-between mb-space-sm">
-                    <span class="font-caption text-caption text-outline uppercase tracking-wider">Distribusi Golongan</span>
-                    <span class="font-label-sm text-label-sm text-secondary bg-secondary-container/40 px-2 py-0.5 rounded-full">Oktober 2024</span>
-                </div>
-                <h4 class="font-title-md text-title-md text-primary font-bold">Segmentasi Sambungan Air</h4>
-                <p class="font-caption text-caption text-on-surface-variant mb-space-md">Komposisi {{ $stats['total_pelanggan'] }} pelanggan yang tercatat di jaringan pipa utama desa.</p>
-
-                {{-- Visual Distribution Bar --}}
-                <div class="w-full h-3 bg-surface-container rounded-full overflow-hidden flex gap-0.5 mb-space-sm">
-                    <div class="h-full bg-primary" style="width: 85.7%;" title="Rumah Tangga: 360 (85.7%)"></div>
-                    <div class="h-full bg-tertiary-container" style="width: 10%;" title="Niaga / UMKM: 42 (10%)"></div>
-                    <div class="h-full bg-secondary" style="width: 4.3%;" title="Sosial / Ibadah: 18 (4.3%)"></div>
-                </div>
-
-                <div class="space-y-2 pt-1">
-                    <div class="flex items-center justify-between font-caption text-caption">
-                        <span class="flex items-center gap-1.5 text-on-surface">
-                            <span class="w-2.5 h-2.5 rounded-sm bg-primary"></span>
-                            Rumah Tangga (RT)
-                        </span>
-                        <span class="font-body-semibold text-primary">360 Pelanggan (85.7%)</span>
-                    </div>
-                    <div class="flex items-center justify-between font-caption text-caption">
-                        <span class="flex items-center gap-1.5 text-on-surface">
-                            <span class="w-2.5 h-2.5 rounded-sm bg-tertiary-container"></span>
-                            Niaga / Warung / Industri Rumah
-                        </span>
-                        <span class="font-body-semibold text-tertiary">42 Pelanggan (10.0%)</span>
-                    </div>
-                    <div class="flex items-center justify-between font-caption text-caption">
-                        <span class="flex items-center gap-1.5 text-on-surface">
-                            <span class="w-2.5 h-2.5 rounded-sm bg-secondary"></span>
-                            Fasilitas Sosial &amp; Tempat Ibadah
-                        </span>
-                        <span class="font-body-semibold text-secondary">18 Titik (4.3%)</span>
-                    </div>
-                </div>
-            </div>
-
-            {{-- Action Footer --}}
-            <div class="pt-space-md mt-space-md border-t border-surface-container flex items-center justify-between">
-                <span class="font-caption text-caption text-outline">Kapasitas Sumber: 12 L/dtk</span>
-                <button class="px-3 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary font-label-sm text-label-sm transition-colors flex items-center gap-1"
-                        onclick="alert('Membuka Peta Zonasi Meteran Wilayah Desa Tirta Mandiri')"
-                        type="button">
-                    <span class="material-symbols-outlined text-[16px]">map</span>
-                    <span>Peta Sebaran</span>
-                </button>
             </div>
         </div>
     </div>

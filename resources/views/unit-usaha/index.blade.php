@@ -70,7 +70,6 @@
             <div class="absolute -right-3 -top-3 w-16 h-16 bg-secondary-container/30 rounded-full opacity-50 group-hover:scale-125 transition-transform duration-500 pointer-events-none"></div>
             <div class="flex items-center justify-between">
                 <span class="font-label-md text-label-md text-secondary uppercase tracking-wide">Unit Aktif</span>
-                <span class="px-2 py-0.5 rounded-full bg-surface-container-low text-secondary font-label-sm text-label-sm">Siap Transaksi</span>
             </div>
             <div class="mt-3">
                 <div class="flex items-baseline gap-2">
@@ -79,7 +78,7 @@
                         <span class="material-symbols-outlined text-[14px]">arrow_upward</span> {{ $activePercentage }}%
                     </span>
                 </div>
-                <p class="font-caption text-caption text-on-surface-variant mt-1">Terhubung ke POS &amp; Kas Kasir</p>
+                <p class="font-caption text-caption text-on-surface-variant mt-1">Unit yang dapat dipakai</p>
             </div>
         </div>
 
@@ -87,7 +86,6 @@
         <div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between relative overflow-hidden group">
             <div class="flex items-center justify-between">
                 <span class="font-label-md text-label-md text-outline uppercase tracking-wide">Ditangguhkan</span>
-                <span class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">Arsip Riwayat</span>
             </div>
             <div class="mt-3">
                 <div class="font-metric-lg text-metric-lg text-outline tracking-tight">{{ $inactiveUnits }} Unit</div>
@@ -303,75 +301,6 @@
         </div>
     </div>
 
-    {{-- Operational Guide & System Rules Banner --}}
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-space-md mb-space-lg">
-        <div class="lg:col-span-2 bg-surface-container-lowest p-space-lg rounded-xl shadow-sm">
-            <div class="flex items-center gap-space-sm mb-3">
-                <div class="w-8 h-8 rounded-lg bg-surface-container-low flex items-center justify-center text-primary">
-                    <span class="material-symbols-outlined text-[20px]">verified_user</span>
-                </div>
-                <h3 class="font-title-md text-title-md text-on-surface">Aturan Sistem &amp; Kebijakan Unit Usaha</h3>
-            </div>
-            <p class="font-body-md text-body-md text-on-surface-variant mb-4">
-                Prinsip keutuhan data dan pemisahan operasional antar-BUMDes menjamin kepatuhan audit pembukuan desa.
-            </p>
-            <div class="space-y-3">
-                <div class="flex items-start gap-3 p-3 rounded-lg bg-surface-container-low/60">
-                    <span class="material-symbols-outlined text-secondary text-[20px] shrink-0 mt-0.5">check_circle</span>
-                    <div class="flex flex-col">
-                        <span class="font-body-semibold text-body-semibold text-on-surface">Nama Unit Harus Unik</span>
-                        <span class="font-caption text-caption text-on-surface-variant">Nama unit unik dalam satu BUMDes (terpisah per BUMDes) guna mencegah tumpang tindih pembukuan jurnal umum dan pembebanan anggaran.</span>
-                    </div>
-                </div>
-                <div class="flex items-start gap-3 p-3 rounded-lg bg-surface-container-low/60">
-                    <span class="material-symbols-outlined text-secondary text-[20px] shrink-0 mt-0.5">check_circle</span>
-                    <div class="flex flex-col">
-                        <span class="font-body-semibold text-body-semibold text-on-surface">Audit Log Tidak Dapat Dihapus</span>
-                        <span class="font-caption text-caption text-on-surface-variant">Unit nonaktif tidak muncul pada pilihan transaksi kas baru, namun riwayat transaksi masa lalu tetap utuh dan tersimpan aman di audit log.</span>
-                    </div>
-                </div>
-                <div class="flex items-start gap-3 p-3 rounded-lg bg-surface-container-low/60">
-                    <span class="material-symbols-outlined text-secondary text-[20px] shrink-0 mt-0.5">check_circle</span>
-                    <div class="flex flex-col">
-                        <span class="font-body-semibold text-body-semibold text-on-surface">Otomasi Sinkronisasi Finansial</span>
-                        <span class="font-caption text-caption text-on-surface-variant">Unit yang berhasil dibuat langsung otomatis tersedia pada form transaksi keuangan kasir &amp; buku besar tanpa perlu pengaturan tambahan.</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        {{-- Quick Info / Village Spotlight Card --}}
-        <div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col justify-between">
-            <div>
-                <div class="flex items-center justify-between mb-3">
-                    <span class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant">Profil Operasional</span>
-                    <span class="material-symbols-outlined text-primary text-[20px]">analytics</span>
-                </div>
-                <div class="font-headline-sm text-headline-sm text-on-surface">BUMDes Tirta Mandiri</div>
-                <p class="font-caption text-caption text-on-surface-variant mt-1">
-                    Desa Tirta, Kec. Ngemplak &bull; Badan Hukum Resmi No. AHU-00129.AH.01.04.Tahun 2021
-                </p>
-                <div class="mt-4 p-3 rounded-lg bg-surface-container">
-                    <div class="flex justify-between items-center mb-1">
-                        <span class="font-caption text-caption text-on-surface-variant">Kapasitas Portofolio Unit</span>
-                        <span class="font-label-sm text-label-sm font-semibold text-primary">{{ $totalUnits }} / {{ $maxCapacity }} Unit Aktif</span>
-                    </div>
-                    <div class="w-full bg-surface-container-high h-2 rounded-full overflow-hidden">
-                        <div class="bg-primary h-full rounded-full" style="width: {{ $capacityPercentage }}%"></div>
-                    </div>
-                </div>
-            </div>
-            <div class="mt-6 pt-4 flex items-center justify-between">
-                <span class="font-caption text-caption text-on-surface-variant">Perlu unit baru?</span>
-                <button class="font-body-semibold text-body-semibold text-primary hover:underline flex items-center gap-1 text-sm"
-                        onclick="toggleModal(true)"
-                        type="button">
-                    Form Pendaftaran <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
-                </button>
-            </div>
-        </div>
-    </div>
-
     {{-- Modal / Slide-over Dialog: Form Tambah/Edit Unit Usaha --}}
     <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-primary-container/45 backdrop-blur-sm {{ $errors->any() ? '' : 'hidden' }} transition-opacity"
          id="unitModal">
@@ -523,7 +452,7 @@
             <div class="space-y-3 font-body-md text-body-md">
                 <div class="p-3 rounded-lg bg-surface-container-low flex flex-col">
                     <span class="font-caption text-caption text-outline">Nama Unit</span>
-                    <span class="font-body-semibold text-body-semibold text-on-surface text-base" id="detailName">-</span>
+                    <span class="font-body-semibold text-body-semibold text-on-surface text-title-md" id="detailName">-</span>
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                     <div class="p-3 rounded-lg bg-surface-container-low flex flex-col">
@@ -559,7 +488,7 @@
          id="toastNotification">
         <div class="bg-primary text-on-primary px-4 py-3 rounded-xl shadow-lg flex items-center gap-3">
             <span class="material-symbols-outlined text-[20px] text-secondary-container" id="toastIcon">check_circle</span>
-            <span class="font-body-semibold text-body-semibold text-sm" id="toastMessage">
+            <span class="font-body-semibold text-body-semibold text-body-md" id="toastMessage">
                 {{ session('success', 'Perubahan berhasil disimpan!') }}
             </span>
         </div>

@@ -90,10 +90,6 @@
                 <span class="material-symbols-outlined text-[18px]">arrow_back</span>
                 Batal &amp; Kembali
             </a>
-            <div class="hidden xl:flex items-center gap-2 px-3 h-11 rounded-lg bg-surface-container text-secondary font-caption text-caption">
-                <span class="material-symbols-outlined text-[18px]">verified_user</span>
-                Loket Kasir Terhubung SAK-ETAP
-            </div>
         </div>
     </div>
 
@@ -213,33 +209,9 @@
                 </div>
             </div>
 
-            <!-- Quick Ledger Insight / Meter Picture Evidence -->
-            <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm space-y-space-sm">
-                <div class="flex items-center justify-between">
-                    <span class="font-title-md text-title-md text-on-surface font-semibold flex items-center gap-2">
-                        <span class="material-symbols-outlined text-[20px] text-primary">photo_camera</span>
-                        Dokumentasi Fisik Water Meter
-                    </span>
-                    <span class="font-caption text-caption text-on-surface-variant">{{ $invoice['meter_photo_date'] }}</span>
-                </div>
-                <div class="flex items-center gap-3 p-2 rounded-lg bg-surface-container-low">
-                    <div class="w-16 h-16 rounded-md bg-surface-container overflow-hidden shrink-0 flex items-center justify-center">
-                        @if($invoice['meter_photo_url'])
-                            <img class="w-full h-full object-cover" alt="Dokumentasi Fisik Water Meter" src="{{ $invoice['meter_photo_url'] }}"/>
-                        @else
-                            <span class="material-symbols-outlined text-[28px] text-on-surface-variant">water_damage</span>
-                        @endif
-                    </div>
-                    <div class="flex-1 min-w-0">
-                        <p class="font-body-semibold text-body-semibold text-on-surface truncate">{{ $invoice['meter_dial'] }}</p>
-                        <p class="font-caption text-caption text-on-surface-variant">{{ $invoice['meter_checker'] }}</p>
-                        <p class="font-caption text-caption text-secondary font-medium">{{ $invoice['meter_gps_note'] }}</p>
-                    </div>
-                </div>
-            </div>
         </div>
 
-        <!-- RIGHT COLUMN: Payment Processing Form & SAK-ETAP Automation Sequence (7 cols) -->
+        <!-- RIGHT COLUMN: Payment Processing Form (7 cols) -->
         <div class="lg:col-span-7 flex flex-col space-y-space-md">
             <!-- Interactive Cashier Form Container -->
             <div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm space-y-space-lg">
@@ -342,7 +314,7 @@
                             </div>
                         </div>
                         <div>
-                            <label class="block font-label-md text-label-md text-on-surface mb-1">No. Registrasi Kuitansi Calon Terbit</label>
+                            <label class="block font-label-md text-label-md text-on-surface mb-1">No. Kuitansi</label>
                             <div class="flex items-center justify-between h-[46px] px-3 rounded-lg bg-surface-container-low text-on-surface">
                                 <span class="font-body-semibold text-body-semibold text-primary font-mono">{{ $kasir['no_kuitansi'] }}</span>
                                 <span class="material-symbols-outlined text-[18px] text-secondary">auto_mode</span>
@@ -359,64 +331,6 @@
                             type="text"
                             value="{{ $paymentRecord['keterangan'] ?? 'Pelunasan tagihan air bersih PAM Tirta bulan ' . $invoice['periode'] . ' an. ' . $invoice['customer_name'] }}"
                         />
-                    </div>
-
-                    <!-- SAK-ETAP Dual Accounting Automation Pipeline Visualizer -->
-                    <div class="p-space-md rounded-xl bg-surface-container-low space-y-space-sm">
-                        <div class="flex items-center justify-between">
-                            <span class="font-title-md text-title-md text-primary font-bold flex items-center gap-2">
-                                <span class="material-symbols-outlined text-[20px] text-primary">sync_saved_locally</span>
-                                Rangkaian Otomasi Akuntansi &amp; Kas (SAK-ETAP)
-                            </span>
-                            <span class="font-caption text-caption px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-semibold">Real-Time Sync</span>
-                        </div>
-                        <p class="font-caption text-caption text-on-surface-variant">Begitu Anda menekan tombol simpan, sistem secara simultan menjalankan 5 alur tata kelola akuntansi desa:</p>
-
-                        <div class="space-y-2 pt-1 font-caption text-caption">
-                            <div class="flex items-start gap-2.5 p-2 rounded-lg bg-surface-container-lowest">
-                                <span class="material-symbols-outlined text-[18px] text-secondary shrink-0 mt-0.5">check_circle</span>
-                                <div class="flex-1">
-                                    <strong class="text-on-surface font-semibold">1. Pembaruan Status Tagihan:</strong>
-                                    <span class="text-on-surface-variant"> Status faktur {{ $invoice['invoice_no'] }} berubah menjadi <span class="text-secondary font-bold">LUNAS</span> dan sisa saldo menjadi Rp 0.</span>
-                                </div>
-                            </div>
-
-                            <div class="flex items-start gap-2.5 p-2 rounded-lg bg-surface-container-lowest">
-                                <span class="material-symbols-outlined text-[18px] text-secondary shrink-0 mt-0.5">print</span>
-                                <div class="flex-1">
-                                    <strong class="text-on-surface font-semibold">2. Penerbitan Kuitansi Resmi:</strong>
-                                    <span class="text-on-surface-variant"> Nomor serial sah <code class="bg-surface-container px-1 py-0.5 rounded font-mono text-primary font-bold">{{ $kasir['no_kuitansi'] }}</code> diterbitkan dengan stempel digital QR validasi kasir.</span>
-                                </div>
-                            </div>
-
-                            <div class="flex items-start gap-2.5 p-2 rounded-lg bg-surface-container-lowest">
-                                <span class="material-symbols-outlined text-[18px] text-secondary shrink-0 mt-0.5">account_balance_wallet</span>
-                                <div class="flex-1">
-                                    <strong class="text-on-surface font-semibold">3. Entri Buku Kas Umum (BKU Kas PAM):</strong>
-                                    <span class="text-on-surface-variant"> Transaksi kas unit air sudah dibukukan saat tagihan diterbitkan; pembayaran ini menandai pelunasan sebesar {{ $invoice['total_formatted'] }}.</span>
-                                </div>
-                            </div>
-
-                            <div class="flex items-start gap-2.5 p-2 rounded-lg bg-surface-container-lowest">
-                                <span class="material-symbols-outlined text-[18px] text-secondary shrink-0 mt-0.5">menu_book</span>
-                                <div class="flex-1">
-                                    <strong class="text-on-surface font-semibold">4. Jurnal Ganda Otomatis:</strong>
-                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-1 mt-1 text-label-sm font-label-sm bg-surface-container-high/40 p-2 rounded">
-                                        <span class="text-primary font-medium">[D] {{ $invoice['coa_debit'] }}: <strong>{{ $invoice['total_formatted'] }}</strong></span>
-                                        <span class="text-secondary font-medium">[K] {{ $invoice['coa_credit'] }}: <strong>{{ $invoice['total_formatted'] }}</strong></span>
-                                    </div>
-                                    <span class="text-on-surface-variant block mt-1">Nominal tagihan tidak diubah saat pembayaran agar tidak terjadi pencatatan ganda dengan modul transaksi keuangan.</span>
-                                </div>
-                            </div>
-
-                            <div class="flex items-start gap-2.5 p-2 rounded-lg bg-surface-container-lowest">
-                                <span class="material-symbols-outlined text-[18px] text-secondary shrink-0 mt-0.5">fingerprint</span>
-                                <div class="flex-1">
-                                    <strong class="text-on-surface font-semibold">5. Rekam Jejak Audit Log Permanen:</strong>
-                                    <span class="text-on-surface-variant"> Petugas {{ $kasir['petugas'] }} mencatat pembayaran tanggal {{ $kasir['tanggal'] }} dan menambahkan audit log pada transaksi terkait.</span>
-                                </div>
-                            </div>
-                        </div>
                     </div>
 
                     <!-- Bottom Action Buttons -->
@@ -466,7 +380,7 @@
                 </div>
                 <div class="flex justify-between">
                     <span class="text-on-surface-variant">Buku Kas &amp; Jurnal</span>
-                    <span class="text-primary font-medium">Tercatat ke BKU PAM &amp; Akun 1-101</span>
+                    <span class="text-primary font-medium">Tercatat ke kas dan akun 1-101</span>
                 </div>
             </div>
 

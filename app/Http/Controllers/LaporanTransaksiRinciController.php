@@ -223,8 +223,6 @@ class LaporanTransaksiRinciController extends Controller
                 'entri_valid' => $validCount,
                 'entri_void' => $voidCount,
             ],
-            'proporsiUnit' => $this->unitShares($start, $end, $selectedUnit),
-            'verifikator' => $this->verifikators($profile),
         ];
     }
 
@@ -304,35 +302,6 @@ class LaporanTransaksiRinciController extends Controller
             'pencatat' => $row->pencatat_nama ?: 'Sistem',
             'is_void' => $void,
             'status_label' => $void ? 'Dibatalkan (Void)' : 'Tervalidasi',
-        ];
-    }
-
-    private function unitShares(Carbon $start, Carbon $end, string $selectedUnit): array
-    {
-        $rows = DB::table('transaksi_keuangans as t')
-            ->join('unit_usahas as u', 'u.id', '=', 't.unit_usaha_id')
-            ->where('t.bumdes_code', Tenant::code())
-            ->where('t.status', 'success')
-            ->where('t.jenis_arus', 'in')
-            ->whereBetween(DB::raw('DATE(t.tanggal_transaksi)'), [$start->toDateString(), $end->toDateString()])
-            ->when($selectedUnit !== 'all', fn ($query) => $query->where('t.unit_usaha_id', (int) $selectedUnit))
-            ->groupBy('u.id', 'u.nama_unit')
-            ->select('u.nama_unit', DB::raw('SUM(t.nominal) as nominal'))
-            ->orderByDesc('nominal')
-            ->get();
-        $total = (float) $rows->sum('nominal');
-        $colors = ['text-primary', 'text-secondary', 'text-tertiary-fixed-dim', 'text-primary-fixed', 'text-outline'];
-        return $rows->values()->map(function ($row, $index) use ($total, $colors) {
-            return ['nama' => $row->nama_unit, 'persen' => $total > 0 ? round(((float) $row->nominal / $total) * 100) : 0, 'dot' => $colors[$index % count($colors)]];
-        })->all();
-    }
-
-    private function verifikators(?object $profile): array
-    {
-        return [
-            ['peran' => 'Disusun Oleh: Pengelola', 'icon' => 'draw', 'icon_class' => 'text-secondary', 'hash' => 'Data transaksi sah', 'hash_class' => 'text-secondary', 'nama' => auth()->user()?->name ?: ($profile?->nama_pengelola ?: 'Pengelola BUMDes'), 'jabatan' => $profile?->jabatan_pengelola ?: 'Pengelola BUMDes', 'waktu' => now()->translatedFormat('d M Y, H:i') . ' WIB'],
-            ['peran' => 'Diperiksa: Direktur', 'icon' => 'approval', 'icon_class' => 'text-primary', 'hash' => 'Menunggu pemeriksaan', 'hash_class' => 'text-primary', 'nama' => $profile?->direktur_utama ?: 'Direktur BUMDes', 'jabatan' => 'Pemeriksaan laporan', 'waktu' => 'Tahap berikutnya'],
-            ['peran' => 'Diketahui: Pemdes', 'icon' => 'domain_verification', 'icon_class' => 'text-tertiary', 'hash' => 'Menunggu pengesahan', 'hash_class' => 'text-tertiary', 'nama' => $profile?->nama_desa ?: 'Pemerintah Desa', 'jabatan' => 'Penasihat & pengawas', 'waktu' => 'Tahap akhir'],
         ];
     }
 }

@@ -71,10 +71,10 @@
             </nav>
             <div class="flex items-center gap-space-sm mt-1">
                 <h1 class="font-headline-lg text-headline-lg text-primary tracking-tight">Tambah Unit Usaha Baru</h1>
-                <span class="px-2.5 py-0.5 rounded-full text-label-sm font-label-sm bg-secondary-container text-on-secondary-container">No-Code Config</span>
+                <span class="px-2.5 py-0.5 rounded-full text-label-sm font-label-sm bg-secondary-container text-on-secondary-container">Template Layanan</span>
             </div>
             <p class="font-body-md text-body-md text-on-surface-variant max-w-2xl">
-                Daftarkan unit bisnis operasional baru di bawah naungan BUMDes Tirta Mandiri Sejahtera. Konfigurasi struktur data dan model penagihan siap pakai tanpa rekayasa kode.
+                Daftarkan unit usaha baru untuk BUMDes Tirta Mandiri Sejahtera.
             </p>
         </div>
 
@@ -117,7 +117,7 @@
         @csrf
 
         {{-- Left Column: Core Forms & Ecosystem Template (8 cols) --}}
-        <div class="lg:col-span-8 flex flex-col gap-space-lg">
+        <div class="lg:col-span-8 lg:col-start-3 flex flex-col gap-space-lg">
             {{-- Primary Configuration Card --}}
             <div class="bg-surface-container-lowest rounded-xl p-6 md:p-8 shadow-sm relative overflow-hidden">
                 <div class="flex items-center justify-between pb-5 mb-6 bg-surface-container-low/50 -mx-6 md:-mx-8 -mt-6 md:-mt-8 px-6 md:px-8 py-4">
@@ -129,10 +129,6 @@
                             <h2 class="font-title-md text-title-md text-primary">Informasi Pokok Unit Bisnis</h2>
                             <p class="font-caption text-caption text-on-surface-variant">Lengkapi atribut identitas resmi unit usaha desa</p>
                         </div>
-                    </div>
-                    <div class="flex items-center gap-2 bg-surface-container-highest/60 px-3 py-1.5 rounded-lg">
-                        <span class="font-caption text-caption text-on-surface-variant uppercase tracking-wider">KODE SISTEM</span>
-                        <span class="font-body-semibold text-body-semibold text-primary font-mono" id="system-code-badge">{{ $nextSystemCode }}</span>
                     </div>
                 </div>
 
@@ -245,7 +241,7 @@
                                         <span class="px-2 py-0.5 rounded-full font-label-sm text-label-sm bg-surface-variant text-on-surface-variant">Draft</span>
                                     </div>
                                     <span class="font-caption text-caption text-on-surface-variant mt-0.5">
-                                        Isolasi transaksi: unit tidak akan tampil di formulir kasir maupun mutasi
+                                        Unit nonaktif tidak tampil di transaksi.
                                     </span>
                                 </div>
                             </label>
@@ -280,16 +276,8 @@
                             <span class="material-symbols-outlined text-[24px]">electric_meter</span>
                         </div>
                         <div>
-                            <div class="flex items-center gap-2">
-                                <span class="px-2 py-0.5 rounded text-[11px] font-semibold tracking-wider bg-tertiary-container text-tertiary-fixed uppercase">
-                                    Fitur Ekosistem
-                                </span>
-                                <span class="flex items-center gap-1 font-caption text-caption text-tertiary font-medium">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span> Otomatisasi
-                                </span>
-                            </div>
                             <h3 class="font-headline-sm text-headline-sm text-tertiary mt-1">
-                                Template Layanan Berlangganan Terotomatisasi
+                                Template Layanan Berlangganan
                             </h3>
                         </div>
                     </div>
@@ -308,7 +296,7 @@
                 </div>
 
                 <p class="font-body-md text-body-md text-on-tertiary-fixed-variant leading-relaxed mb-5 relative z-10">
-                    Dirancang untuk unit usaha berbasis langganan (Air Bersih/HIPPAM/Sampah Bulanan). Sistem akan otomatis menambahkan data pelanggan, golongan tarif (R1, R2, Niaga), pencatatan angka meter, dan penerbitan tagihan jatuh tempo berulang.
+                    Aktifkan untuk unit dengan tagihan berulang seperti air atau sampah.
                 </p>
 
                 {{-- Dynamic Extended Configuration (Activated with Template) --}}
@@ -326,7 +314,7 @@
                                 Pasang pencatatan meteran &amp; tarif kelompok air otomatis
                             </label>
                             <span class="font-caption text-caption text-on-surface-variant">
-                                Mengintegrasikan skema tarif progresif (0-10 m&sup3;, 11-20 m&sup3;, &gt;20 m&sup3;), denda keterlambatan tanggal 20, dan pengingat tagihan WhatsApp.
+                                Aktifkan pencatatan meter, tarif, dan tagihan bulanan.
                             </span>
                         </div>
                     </div>
@@ -338,7 +326,7 @@
                         </div>
                         <div class="bg-surface-container-low p-3 rounded-lg flex flex-col">
                             <span class="font-caption text-caption text-on-surface-variant">Metode Catat Meter</span>
-                            <span class="font-body-semibold text-body-semibold text-primary mt-0.5">Mobile App Petugas</span>
+                            <span class="font-body-semibold text-body-semibold text-primary mt-0.5">Petugas lapangan</span>
                         </div>
                         <div class="bg-surface-container-low p-3 rounded-lg flex flex-col">
                             <span class="font-caption text-caption text-on-surface-variant">Status Modul</span>
@@ -351,115 +339,11 @@
             </div>
         </div>
 
-        {{-- Right Column: Visual Verification & Tenant Meta (4 cols) --}}
-        <div class="lg:col-span-4 flex flex-col gap-space-lg">
-            {{-- Card: Tenant Context & Bound Institutional Meta --}}
-            <div class="bg-surface-container-lowest rounded-xl p-6 shadow-sm">
-                <div class="flex items-center gap-3 mb-4">
-                    <div class="w-10 h-10 rounded-lg bg-surface-container text-primary flex items-center justify-center">
-                        <span class="material-symbols-outlined text-[22px]">corporate_fare</span>
-                    </div>
-                    <div>
-                        <h3 class="font-title-md text-title-md text-on-surface font-semibold">Lembaga Terikat</h3>
-                        <span class="font-caption text-caption text-on-surface-variant">Konteks BUMDes</span>
-                    </div>
-                </div>
-
-                <div class="space-y-3.5 pt-1">
-                    <div class="flex items-center justify-between pb-2">
-                        <span class="font-caption text-caption text-on-surface-variant">Nama Lembaga</span>
-                        <span class="font-body-semibold text-body-semibold text-primary text-right">BUMDes Tirta Mandiri</span>
-                    </div>
-                    <div class="flex items-center justify-between pb-2">
-                        <span class="font-caption text-caption text-on-surface-variant">ID BUMDes / Registrasi</span>
-                        <span class="font-body-semibold text-body-semibold text-on-surface font-mono bg-surface-container-high px-2 py-0.5 rounded">#BD-2025-089</span>
-                    </div>
-                    <div class="flex items-center justify-between pb-2">
-                        <span class="font-caption text-caption text-on-surface-variant">Status Verifikasi</span>
-                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-secondary-container text-on-secondary-container">
-                            <span class="material-symbols-outlined text-[14px]">verified</span> Terverifikasi
-                        </span>
-                    </div>
-
-                    {{-- Quota Indicator --}}
-                    <div class="bg-surface-container-low rounded-xl p-4 mt-2">
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="font-label-md text-label-md text-on-surface font-medium">Kapasitas Slot Unit Usaha</span>
-                            <span class="font-body-semibold text-body-semibold text-primary" id="quota-text">{{ $totalUnits }} / {{ $maxCapacity }} Terpakai</span>
-                        </div>
-                        <div class="w-full h-2.5 rounded-full bg-surface-container-highest overflow-hidden">
-                            <div class="h-full bg-primary rounded-full transition-all duration-500" style="width: {{ $capacityPercentage }}%;"></div>
-                        </div>
-                        <p class="font-caption text-caption text-on-surface-variant mt-2">
-                            Sisa {{ $remainingSlots }} alokasi unit usaha baru dapat didaftarkan pada paket registrasi BUMDes aktif Anda.
-                        </p>
-                    </div>
-                </div>
-            </div>
-
-            {{-- Card: Realtime System Validation Checklist --}}
-            <div class="bg-surface-container-lowest rounded-xl p-6 shadow-sm">
-                <div class="flex items-center justify-between mb-4">
-                    <h3 class="font-title-md text-title-md text-on-surface font-semibold flex items-center gap-2">
-                        <span class="material-symbols-outlined text-primary text-[20px]">fact_check</span>
-                        Integritas Data Sistem
-                    </h3>
-                    <span class="px-2 py-0.5 rounded-full font-label-sm text-label-sm bg-surface-container text-on-surface-variant font-mono" id="validation-score">2/4</span>
-                </div>
-                <p class="font-caption text-caption text-on-surface-variant mb-4">
-                    Validasi otomatis diterapkan guna mencegah fragmentasi pencatatan pembukuan desa:
-                </p>
-                <ul class="space-y-3 font-caption text-caption">
-                    <li class="flex items-start gap-2.5" id="rule-name">
-                        <span class="material-symbols-outlined text-[18px] text-outline-variant shrink-0 mt-0.5" id="icon-rule-name">radio_button_unchecked</span>
-                        <div>
-                            <span class="font-body-semibold text-body-semibold text-on-surface block">Nama Unit Wajib Diisi</span>
-                            <span class="text-on-surface-variant">Minimal 4 karakter alfanumerik tanpa karakter terlarang.</span>
-                        </div>
-                    </li>
-                    <li class="flex items-start gap-2.5" id="rule-category">
-                        <span class="material-symbols-outlined text-[18px] text-primary shrink-0 mt-0.5" id="icon-rule-category">check_circle</span>
-                        <div>
-                            <span class="font-body-semibold text-body-semibold text-on-surface block">Kategori Jenis Usaha Terpilih</span>
-                            <span class="text-on-surface-variant">Kategori menentukan format pelaporan standar Kemendesa.</span>
-                        </div>
-                    </li>
-                    <li class="flex items-start gap-2.5" id="rule-unique">
-                        <span class="material-symbols-outlined text-[18px] text-outline-variant shrink-0 mt-0.5" id="icon-rule-unique">radio_button_unchecked</span>
-                        <div>
-                            <span class="font-body-semibold text-body-semibold text-on-surface block">Anti-Duplikasi per BUMDes</span>
-                            <span class="text-on-surface-variant">Tidak boleh sama dengan unit eksisting dalam BUMDes ini.</span>
-                        </div>
-                    </li>
-                    <li class="flex items-start gap-2.5" id="rule-isolation">
-                        <span class="material-symbols-outlined text-[18px] text-primary shrink-0 mt-0.5">check_circle</span>
-                        <div>
-                            <span class="font-body-semibold text-body-semibold text-on-surface block">Isolasi Transaksi Keuangan</span>
-                            <span class="text-on-surface-variant" id="text-isolation-preview">
-                                {{ $selectedStatus === 'aktif'
-                                    ? 'Unit operasional berstatus Aktif akan otomatis diregistrasikan ke modul POS.'
-                                    : 'Unit dinonaktifkan: Disembunyikan dari modul transaksi kasir dan mutasi bank.' }}
-                            </span>
-                        </div>
-                    </li>
-                </ul>
-            </div>
-
-            {{-- Quick Action Summary Banner --}}
-            <div class="bg-surface-container p-5 rounded-xl flex items-center gap-3">
-                <span class="material-symbols-outlined text-primary text-[26px]">tips_and_updates</span>
-                <div class="flex flex-col">
-                    <span class="font-body-semibold text-body-semibold text-primary">Butuh Pendampingan?</span>
-                    <span class="font-caption text-caption text-on-surface-variant">Pusat bantuan SOP konfigurasi Kemendesa tersedia 24/7 untuk perangkat desa.</span>
-                </div>
-            </div>
-        </div>
-
         {{-- Bottom Full-Width Action Deck --}}
         <div class="lg:col-span-12 bg-surface-container-lowest rounded-xl p-5 shadow-sm mt-2 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div class="flex items-center gap-2 text-on-surface-variant font-caption text-caption">
                 <span class="material-symbols-outlined text-[18px] text-secondary">shield</span>
-                <span>Perubahan konfigurasi tersimpan dengan audit log ID pengguna: <strong>{{ auth()->user()->name ?? 'Bpk. Hartono' }}</strong></span>
+                <span>Perubahan konfigurasi akan disimpan.</span>
             </div>
             <div class="flex items-center gap-3 w-full sm:w-auto">
                 <a class="flex-1 sm:flex-initial inline-flex items-center justify-center h-11 px-5 rounded-lg bg-surface-container text-on-surface font-body-semibold text-body-semibold hover:bg-surface-container-high transition-colors"

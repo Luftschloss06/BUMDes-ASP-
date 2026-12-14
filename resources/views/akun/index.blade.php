@@ -1,6 +1,6 @@
 @extends('layouts.app-akun')
 
-@section('title', 'Daftar Akun Keuangan (Chart of Accounts)')
+@section('title', 'Daftar Akun Keuangan')
 @section('header_breadcrumb', 'Tata Kelola Keuangan')
 
 @section('content')
@@ -31,17 +31,16 @@
                 <span class="text-primary font-body-semibold">Daftar Akun</span>
             </div>
             <div class="flex items-baseline gap-space-sm mt-1 flex-wrap">
-                <h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Daftar Akun Keuangan (Chart of Accounts)</h1>
-                <span class="font-caption text-caption px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container uppercase font-label-sm">SAK-ETAP Ready</span>
+                <h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Daftar Akun Keuangan</h1>
             </div>
             <p class="font-body-md text-body-md text-on-surface-variant max-w-3xl">
-                Kelola bagan akun standar BUMDes sesuai ketentuan SAK-ETAP dan regulasi Kemendesa untuk otomatisasi pembukuan jurnal dan konsolidasi unit usaha Tirta Mandiri Sejahtera.
+                Kelola daftar akun keuangan BUMDes.
             </p>
         </div>
 
         <!-- Top Action Buttons -->
         <div class="flex items-center gap-space-sm shrink-0">
-            <a class="h-11 px-4 rounded-lg bg-surface-container-lowest text-on-surface font-body-semibold text-body-semibold shadow-sm hover:bg-surface-container-high transition-all flex items-center gap-2" href="{{ route('daftar-akun.export') }}" onclick="showToast('Mengekspor bagan akun SAK-ETAP (.xlsx) untuk Tirta Mandiri...')">
+            <a class="h-11 px-4 rounded-lg bg-surface-container-lowest text-on-surface font-body-semibold text-body-semibold shadow-sm hover:bg-surface-container-high transition-all flex items-center gap-2" href="{{ route('daftar-akun.export') }}" onclick="showToast('Mengekspor daftar akun (.xlsx)...')">
                 <span class="material-symbols-outlined text-[19px] text-secondary">download</span>
                 <span>Ekspor Daftar Akun (.xlsx)</span>
             </a>
@@ -71,30 +70,8 @@
         </div>
     @endif
 
-    <!-- Compliance Banner & Tenant Isolation Indicator -->
-    <div class="rounded-xl bg-surface-container-low p-space-md flex flex-col md:flex-row md:items-center justify-between gap-space-md shadow-sm">
-        <div class="flex items-start gap-space-sm">
-            <div class="w-10 h-10 rounded-lg bg-primary-container text-inverse-primary flex items-center justify-center shrink-0 mt-0.5">
-                <span class="material-symbols-outlined text-[22px]">policy</span>
-            </div>
-            <div class="flex flex-col">
-                <div class="flex items-center gap-2 flex-wrap">
-                    <span class="font-title-md text-title-md text-primary">Kebijakan Data Permanen &amp; Terpisah per BUMDes</span>
-                    <span class="text-caption font-caption px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm">SAK Kemendesa v2.4</span>
-                </div>
-                <p class="font-body-md text-body-md text-on-surface-variant text-xs mt-0.5">
-                    Akun dengan riwayat mutasi jurnal otomatis terkunci dari penghapusan permanen guna menjamin jejak audit keuangan. Akun ini hanya dapat dialihkan status menjadi nonaktif.
-                </p>
-            </div>
-        </div>
-        <div class="flex items-center gap-2 shrink-0 bg-surface-container-lowest px-space-md py-2 rounded-lg">
-            <span class="w-2.5 h-2.5 rounded-full bg-secondary"></span>
-            <span class="font-caption text-caption text-on-surface-variant">BUMDes ID: <strong class="text-on-surface font-body-semibold">{{ $bumdesCode }}</strong></span>
-        </div>
-    </div>
-
     <!-- Metric Summary Cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter">
         <!-- Card 1: Total Accounts -->
         <div class="rounded-xl bg-surface-container-lowest p-space-md shadow-sm flex flex-col justify-between">
             <div class="flex items-center justify-between">
@@ -146,22 +123,6 @@
             </div>
         </div>
 
-        <!-- Card 4: Kemendesa Standard Compliance -->
-        <div class="rounded-xl bg-surface-container-lowest p-space-md shadow-sm flex flex-col justify-between">
-            <div class="flex items-center justify-between">
-                <span class="font-title-md text-title-md text-on-surface-variant">Kepatuhan Kemendesa</span>
-                <div class="w-8 h-8 rounded-lg bg-secondary-container flex items-center justify-center text-on-secondary-container">
-                    <span class="material-symbols-outlined text-[18px]">verified</span>
-                </div>
-            </div>
-            <div class="mt-4 flex items-baseline justify-between">
-                <span class="font-metric-lg text-metric-lg text-on-surface">{{ $compliancePercentage }}%</span>
-                <span class="font-caption text-caption text-secondary font-label-md">Terverifikasi Patuh</span>
-            </div>
-            <div class="mt-2 w-full bg-surface-container rounded-full h-1.5 overflow-hidden">
-                <div class="bg-secondary h-full rounded-full" style="width: {{ $compliancePercentage }}%"></div>
-            </div>
-        </div>
     </div>
 
     <!-- Interactive Data Management Area -->
@@ -360,36 +321,6 @@
         </div>
     </div>
 
-    <!-- Educational System Reference Cards -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
-        <div class="rounded-xl bg-surface-container-low p-space-md flex flex-col gap-2">
-            <div class="flex items-center gap-2 text-primary font-title-md">
-                <span class="material-symbols-outlined text-[20px]">account_tree</span>
-                <span>Struktur Penomoran Akun</span>
-            </div>
-            <p class="font-body-md text-caption text-on-surface-variant">
-                Standarisasi prefix memudahkan rekonsiliasi bulanan: <strong>1-XXX</strong> (Aset), <strong>2-XXX</strong> (Kewajiban), <strong>3-XXX</strong> (Modal/Ekuitas), <strong>4-XXX</strong> (Pendapatan Unit), dan <strong>5-XXX</strong> (Beban Operasional).
-            </p>
-        </div>
-        <div class="rounded-xl bg-surface-container-low p-space-md flex flex-col gap-2">
-            <div class="flex items-center gap-2 text-secondary font-title-md">
-                <span class="material-symbols-outlined text-[20px]">sync_alt</span>
-                <span>Jurnal Penutup Otomatis</span>
-            </div>
-            <p class="font-body-md text-caption text-on-surface-variant">
-                Akun nominal kelompok 4 dan 5 akan ditutup ke Ikhtisar Laba Rugi (3-200) pada akhir periode pembukuan tahun anggaran berjalan desa.
-            </p>
-        </div>
-        <div class="rounded-xl bg-surface-container-low p-space-md flex flex-col gap-2">
-            <div class="flex items-center gap-2 text-tertiary font-title-md">
-                <span class="material-symbols-outlined text-[20px]">verified_user</span>
-                <span>Validitas SAK-ETAP</span>
-            </div>
-            <p class="font-body-md text-caption text-on-surface-variant">
-                Setiap akun baru diverifikasi formatnya terhadap pedoman tata kelola keuangan BUMDes Peraturan Pemerintah No. 11 Tahun 2021.
-            </p>
-        </div>
-    </div>
 </div>
 
 <!-- Modal Form: Tambah / Edit Akun Baru -->

@@ -194,7 +194,7 @@
                                 </select>
                                 <span class="material-symbols-outlined text-on-surface-variant absolute right-2.5 top-3 pointer-events-none text-[20px]">account_tree</span>
                             </div>
-                            <span class="font-caption text-caption text-on-surface-variant mt-1 block">Kode bagan akun otomatis terhubung</span>
+                            <span class="font-caption text-caption text-on-surface-variant mt-1 block">Kode akun terhubung otomatis</span>
                         </div>
                     </div>
 
@@ -234,7 +234,6 @@
                             <span class="material-symbols-outlined text-secondary text-[20px]">attachment</span>
                             Entitas Terkait &amp; Dokumen Pendukung (Opsional)
                         </h2>
-                        <span class="font-caption text-caption text-on-surface-variant">Kelengkapan Audit</span>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
@@ -284,7 +283,7 @@
                                 <span class="font-caption text-caption text-on-surface-variant mt-0.5">Mendukung format JPG, PNG, atau PDF (Maksimal 5MB)</span>
                             </div>
                             <div class="mt-space-sm inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-surface-container text-on-surface-variant font-caption text-caption">
-                                <span class="material-symbols-outlined text-[14px]">receipt_long</span> OCR Otomatis aktif mendeteksi nomor serial nota
+                                <span class="material-symbols-outlined text-[14px]">receipt_long</span> Unggah foto atau PDF bukti transaksi
                             </div>
                         </div>
                     </div>
@@ -329,7 +328,7 @@
                 <!-- Receipt Box Layout -->
                 <div class="rounded-xl bg-surface-container-low p-space-md flex flex-col gap-space-sm">
                     <div class="flex items-center justify-between pb-space-sm border-b border-surface-container">
-                        <span class="font-caption text-caption text-on-surface-variant">ID Referensi Sistem</span>
+                        <span class="font-caption text-caption text-on-surface-variant">ID Referensi</span>
                         <span class="font-label-md text-label-md text-primary font-semibold font-mono bg-surface-container-lowest px-2 py-0.5 rounded" id="previewRefCode">
                             {{ $referencePreview }}
                         </span>
@@ -365,9 +364,9 @@
                             <span class="font-body-md text-body-md text-on-surface text-right truncate max-w-[220px]" id="previewCOA">{{ $selectedCoa }}</span>
                         </div>
                         <div class="flex items-center justify-between">
-                            <span class="font-caption text-caption text-on-surface-variant">Pencatat Otoritas</span>
+                            <span class="font-caption text-caption text-on-surface-variant">Pencatat</span>
                             <div class="flex items-center gap-1.5">
-                                <span class="w-5 h-5 rounded-full bg-primary text-on-primary flex items-center justify-center font-caption text-[10px]">
+                                <span class="w-5 h-5 rounded-full bg-primary text-on-primary flex items-center justify-center font-caption text-caption">
                                     {{ strtoupper(substr(preg_replace('/^Bpk\.\s*/i', '', $operatorName), 0, 1)) }}
                                 </span>
                                 <span class="font-body-semibold text-body-semibold text-on-surface">{{ $operatorName }}</span>
@@ -386,7 +385,7 @@
 
                 <div class="mt-space-md flex items-center gap-space-xs text-on-surface-variant font-caption text-caption">
                     <span class="material-symbols-outlined text-[16px] text-secondary">verified</span>
-                    <span>Nomor nota resmi akan dibuat permanen setelah tombol simpan ditekan.</span>
+                    <span>Nomor nota dibuat setelah disimpan.</span>
                 </div>
             </div>
 
@@ -398,11 +397,11 @@
                         <h3 class="font-title-md text-title-md text-on-surface">Simulasi Jurnal Otomatis</h3>
                     </div>
                     <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-secondary-container text-on-secondary-container font-semibold" id="journalStatusPill">
-                        <span class="material-symbols-outlined text-[14px]">check</span> Seimbang (Balanced)
+                        <span class="material-symbols-outlined text-[14px]">check</span> Seimbang
                     </span>
                 </div>
                 <p class="font-caption text-caption text-on-surface-variant mb-space-md">
-                    Sistem pembukuan berpasangan otomatis menetapkan akun debit dan kredit sesuai standar akuntansi BUMDes.
+                    Akun debit dan kredit otomatis.
                 </p>
 
                 <!-- Mini Ledger Accounting Table -->
@@ -453,50 +452,6 @@
                 </div>
             </div>
 
-            <!-- Card 3: Kepatuhan Sistem & Audit Trail -->
-            <div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-sm">
-                <div class="flex items-center gap-space-xs">
-                    <span class="material-symbols-outlined text-secondary text-[20px]">policy</span>
-                    <h3 class="font-title-md text-title-md text-on-surface">Kepatuhan Sistem &amp; Riwayat Audit</h3>
-                </div>
-                <p class="font-caption text-caption text-on-surface-variant">
-                    Pemeriksaan integritas tata kelola otomatis sebelum transaksi dicatat permanen dalam buku induk desa:
-                </p>
-
-                <div class="space-y-2 mt-1">
-                    <div class="flex items-center gap-space-sm p-2 rounded-lg bg-surface-container-low">
-                        <span class="material-symbols-outlined text-primary text-[18px]" id="auditAmountIcon" style="font-variation-settings: 'FILL' 1;">check_circle</span>
-                        <div class="flex flex-col">
-                            <span class="font-body-semibold text-body-semibold text-on-surface">Validasi Nominal Positif</span>
-                            <span class="font-caption text-caption text-on-surface-variant" id="auditAmountDesc">Angka &gt; 0 terverifikasi secara matematis tanpa anomali.</span>
-                        </div>
-                    </div>
-
-                    <div class="flex items-center gap-space-sm p-2 rounded-lg bg-surface-container-low">
-                        <span class="material-symbols-outlined text-primary text-[18px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
-                        <div class="flex flex-col">
-                            <span class="font-body-semibold text-body-semibold text-on-surface">Status Unit Usaha Aktif</span>
-                            <span class="font-caption text-caption text-on-surface-variant">SK BUMDes Unit PAM berlaku hingga Des 2026.</span>
-                        </div>
-                    </div>
-
-                    <div class="flex items-center gap-space-sm p-2 rounded-lg bg-surface-container-low">
-                        <span class="material-symbols-outlined text-primary text-[18px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
-                        <div class="flex flex-col">
-                            <span class="font-body-semibold text-body-semibold text-on-surface">Sinkronisasi Laporan Real-Time</span>
-                            <span class="font-caption text-caption text-on-surface-variant">Buku besar, neraca saldo, &amp; laba rugi ter-update otomatis.</span>
-                        </div>
-                    </div>
-
-                    <div class="flex items-center gap-space-sm p-2 rounded-lg bg-surface-container-low">
-                        <span class="material-symbols-outlined text-primary text-[18px]" style="font-variation-settings: 'FILL' 1;">history_edu</span>
-                        <div class="flex flex-col">
-                            <span class="font-body-semibold text-body-semibold text-on-surface">Audit Log Timestamp</span>
-                            <span class="font-caption text-caption text-on-surface-variant">Pengguna: {{ $operatorName }} | IP Desa: {{ request()->ip() ?? '182.253.114.28' }}</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
         </div>
     </div>
 
@@ -683,18 +638,6 @@
         document.getElementById('totalDebitCell').innerText = 'Rp ' + formatted;
         document.getElementById('totalCreditCell').innerText = 'Rp ' + formatted;
         document.getElementById('terbilangText').innerText = 'Terbilang: ' + numberToTerbilang(numericVal);
-
-        const auditAmountIcon = document.getElementById('auditAmountIcon');
-        const auditAmountDesc = document.getElementById('auditAmountDesc');
-        if (numericVal > 0) {
-            auditAmountIcon.innerText = 'check_circle';
-            auditAmountIcon.className = 'material-symbols-outlined text-primary text-[18px]';
-            auditAmountDesc.innerText = 'Angka > 0 terverifikasi secara matematis tanpa anomali.';
-        } else {
-            auditAmountIcon.innerText = 'warning';
-            auditAmountIcon.className = 'material-symbols-outlined text-error text-[18px]';
-            auditAmountDesc.innerText = 'Nominal Rp 0 tidak valid untuk posting transaksi kas.';
-        }
     }
 
     function updateUnitUsaha(select) {

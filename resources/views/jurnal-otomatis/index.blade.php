@@ -28,10 +28,6 @@
                 <span>Laporan BUMDes</span>
                 <span class="text-outline-variant">/</span>
                 <span class="text-primary font-body-semibold">Jurnal Otomatis</span>
-                <span class="ml-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm">
-                    <span class="material-symbols-outlined text-[14px]">bolt</span>
-                    Mesin Jurnal Otomatis (SAK-ETAP)
-                </span>
             </div>
 
             <!-- Title & Narrative -->
@@ -42,7 +38,7 @@
                 </span>
             </div>
             <p class="font-body-md text-body-md text-on-surface-variant max-w-3xl mt-1">
-                Rekapitulasi pencatatan pembukuan berpasangan yang dibentuk otomatis oleh sistem. Menjamin keseimbangan mutasi debit dan kredit secara langsung sesuai standar akuntansi BUMDes.
+                Rekap jurnal yang dibentuk otomatis dari transaksi.
             </p>
         </div>
 
@@ -116,7 +112,7 @@
                 <div class="font-metric-lg text-metric-lg text-primary">{{ $totalJournals }} <span class="font-body-md text-body-md text-on-surface-variant font-normal">Entri</span></div>
                 <div class="flex items-center gap-1.5 mt-1 font-caption text-caption text-secondary">
                     <span class="material-symbols-outlined text-[14px]">verified</span>
-                    Otomasi sistem 100%
+                    Otomatis
                 </div>
             </div>
             <div class="absolute -right-6 -bottom-6 w-20 h-20 bg-secondary-container/20 rounded-full blur-xl group-hover:scale-125 transition-transform pointer-events-none"></div>
@@ -189,25 +185,6 @@
                     Pembatalan via Reversing Journal
                 </div>
             </div>
-        </div>
-    </div>
-
-    <!-- Operational Infographic Strip & Status Banner -->
-    <div class="bg-surface-container rounded-xl p-4 mb-space-lg flex flex-col sm:flex-row items-center justify-between gap-space-md shadow-sm">
-        <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-on-primary shrink-0 shadow-sm">
-                <span class="material-symbols-outlined text-[20px]">verified_user</span>
-            </div>
-            <div>
-                <div class="font-body-semibold text-body-semibold text-primary">Integritas Audit Otomatis Aktif</div>
-                <div class="font-caption text-caption text-on-surface-variant">Setiap transaksi valid langsung mengikat dua sisi akun (Debit &amp; Kredit) secara mutlak tanpa celah intervensi manual.</div>
-            </div>
-        </div>
-        <div class="flex items-center gap-2 shrink-0">
-            <span class="px-3 py-1 rounded-full bg-surface-container-lowest text-secondary font-label-sm text-label-sm shadow-sm flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-secondary"></span>
-                Sinkronisasi: SAK-ETAP v2.4
-            </span>
         </div>
     </div>
 
@@ -416,7 +393,7 @@
                                             <thead>
                                                 <tr class="font-label-md text-label-md text-on-surface-variant bg-surface">
                                                     <th class="py-2 px-3 rounded-l-md">Kode Akun</th>
-                                                    <th class="py-2 px-3">Nama Akun Standar SAK-ETAP</th>
+                                                    <th class="py-2 px-3">Nama Akun</th>
                                                     <th class="py-2 px-3">Klasifikasi</th>
                                                     <th class="py-2 px-3 text-right">Debit (Rp)</th>
                                                     <th class="py-2 px-3 text-right rounded-r-md">Kredit (Rp)</th>
@@ -550,47 +527,6 @@
         </div>
     </div>
 
-    <!-- F. Kotak Kebijakan Kepatuhan Akuntansi BUMDes (Bottom Compliance Card) -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-space-md mb-space-lg">
-        <!-- Card Kebijakan 1: Anti-Manipulasi (No Manual Input) -->
-        <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex items-start gap-3.5">
-            <div class="w-10 h-10 rounded-lg bg-primary-container text-on-primary flex items-center justify-center shrink-0">
-                <span class="material-symbols-outlined text-[22px]">lock_reset</span>
-            </div>
-            <div>
-                <h2 class="font-title-md text-title-md text-primary">Integritas Jurnal Otomatis</h2>
-                <p class="font-body-md text-body-md text-on-surface-variant mt-1">
-                    Pengguna dilarang menambahkan jurnal umum secara manual. Seluruh pembukuan dibentuk otomatis dari modul kas kasir &amp; pembayaran invoice untuk mencegah fraud atau pergeseran angka silang.
-                </p>
-            </div>
-        </div>
-
-        <!-- Card Kebijakan 2: Prinsip Immutability & Reversing Journal -->
-        <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex items-start gap-3.5">
-            <div class="w-10 h-10 rounded-lg bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0">
-                <span class="material-symbols-outlined text-[22px]">history_edu</span>
-            </div>
-            <div>
-                <h2 class="font-title-md text-title-md text-secondary">Prinsip Immutability (SAK-ETAP)</h2>
-                <p class="font-body-md text-body-md text-on-surface-variant mt-1">
-                    Jurnal yang telah dibukukan tidak dapat diedit atau dihapus. Koreksi hanya dapat diproses melalui penerbitan <em class="not-italic font-body-semibold text-on-surface">Adjustment Journal</em> atau <em class="not-italic font-body-semibold text-on-surface">Reversing Journal</em> resmi berizin.
-                </p>
-            </div>
-        </div>
-
-        <!-- Card Kebijakan 3: Rekonsiliasi Otomatis & Audit Trail -->
-        <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex items-start gap-3.5">
-            <div class="w-10 h-10 rounded-lg bg-tertiary-fixed text-on-tertiary-fixed flex items-center justify-center shrink-0">
-                <span class="material-symbols-outlined text-[22px]">gavel</span>
-            </div>
-            <div>
-                <h2 class="font-title-md text-title-md text-tertiary">Kepatuhan Musdes &amp; BPD</h2>
-                <p class="font-body-md text-body-md text-on-surface-variant mt-1">
-                    Buku jurnal otomatis ini menjadi dasar validasi laporan Laba Rugi dan Neraca yang diserahkan dalam Musyawarah Desa (Musdes) dan audit Badan Permusyawaratan Desa (BPD).
-                </p>
-            </div>
-        </div>
-    </div>
 </div>
 @endsection
 
