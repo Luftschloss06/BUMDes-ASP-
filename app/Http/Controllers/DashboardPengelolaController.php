@@ -115,29 +115,14 @@ class DashboardPengelolaController extends Controller
         $end = Carbon::parse($endDate);
 
         $current = $this->totals($startDate, $endDate, $selectedUnit);
-        $previous = $this->previousTotals($startDate, $endDate, $selectedUnit);
-
         $labaBersih = $current['pemasukan'] - $current['pengeluaran'];
-        $rasioBeban = $current['pemasukan'] > 0
-            ? ($current['pengeluaran'] / $current['pemasukan']) * 100
-            : 0.0;
-        $marginBersih = $current['pemasukan'] > 0
-            ? ($labaBersih / $current['pemasukan']) * 100
-            : 0.0;
 
         $summary = [
             'pemasukan' => $current['pemasukan'],
-            'growth_pemasukan' => $this->growthLabel($current['pemasukan'], $previous['pemasukan']),
-            'kontributor_utama' => $this->topContributor($startDate, $endDate, $selectedUnit, $current['pemasukan']),
             'pengeluaran' => $current['pengeluaran'],
-            'rasio_beban' => number_format($rasioBeban, 1, ',', '.') . '%',
-            'beban_terbesar' => $this->topExpenseAccount($startDate, $endDate, $selectedUnit),
             'laba_bersih' => $labaBersih,
-            'margin_bersih' => number_format($marginBersih, 1, ',', '.') . '%',
-            'alokasi_pades' => (int) round(max(0, $labaBersih) * 0.4),
             'volume_transaksi' => $current['volume'],
             'total_transaksi' => (int) DB::table('transaksi_keuangans')->where('bumdes_code', Tenant::code())->count(),
-            'void_terkoreksi' => $current['void'],
         ];
 
         $unitPerformances = $this->unitPerformances($startDate, $endDate, $selectedUnit);
@@ -156,8 +141,6 @@ class DashboardPengelolaController extends Controller
             'startDate' => $startDate,
             'endDate' => $endDate,
             'tanggalHeader' => $anchor->copy()->translatedFormat('l, d F Y'),
-            'unitAktifCount' => DB::table('unit_usahas')->where('bumdes_code', Tenant::code())->where('status_aktif', true)->count(),
-            'unitTangguhCount' => DB::table('unit_usahas')->where('bumdes_code', Tenant::code())->where('status_aktif', false)->count(),
             'summary' => $summary,
             'unitPerformances' => $unitPerformances,
             'recentTransactions' => $recentTransactions,
@@ -186,26 +169,6 @@ class DashboardPengelolaController extends Controller
         ];
     }
 
-    /**
-     * @return array{pemasukan: float, pengeluaran: float}
-     */
-    private function previousTotals(string $startDate, string $endDate, string $selectedUnit): array
-    {
-        $start = Carbon::parse($startDate);
-        $end = Carbon::parse($endDate);
-        $days = max(1, (int) $start->diffInDays($end) + 1);
-
-        $previousEnd = $start->copy()->subDay();
-        $previousStart = $previousEnd->copy()->subDays($days - 1);
-
-        $previous = $this->totals($previousStart->toDateString(), $previousEnd->toDateString(), $selectedUnit);
-
-        return [
-            'pemasukan' => $previous['pemasukan'],
-            'pengeluaran' => $previous['pengeluaran'],
-        ];
-    }
-
     private function baseQuery(string $startDate, string $endDate, string $selectedUnit)
     {
         $query = DB::table('transaksi_keuangans as t')
@@ -218,54 +181,6 @@ class DashboardPengelolaController extends Controller
         }
 
         return $query;
-    }
-
-    private function growthLabel(float $current, float $previous): string
-    {
-        if (abs($previous) < 0.01) {
-            return $current > 0 ? '+100,0%' : '0,0%';
-        }
-
-        $growth = (($current - $previous) / abs($previous)) * 100;
-
-        return ($growth >= 0 ? '+' : '') . number_format($growth, 1, ',', '.') . '%';
-    }
-
-    private function topContributor(string $startDate, string $endDate, string $selectedUnit, float $total): string
-    {
-        if ($total <= 0) {
-            return 'Belum ada pemasukan';
-        }
-
-        $row = $this->baseQuery($startDate, $endDate, $selectedUnit)
-            ->where('t.status', 'success')
-            ->where('t.jenis_arus', 'in')
-            ->select('u.nama_unit', DB::raw('SUM(t.nominal) as nominal'))
-            ->groupBy('u.nama_unit')
-            ->orderByDesc('nominal')
-            ->first();
-
-        if (!$row) {
-            return 'Belum ada pemasukan';
-        }
-
-        $share = ((float) $row->nominal / $total) * 100;
-
-        return $row->nama_unit . ' (' . number_format($share, 0, ',', '.') . '%)';
-    }
-
-    private function topExpenseAccount(string $startDate, string $endDate, string $selectedUnit): string
-    {
-        $row = $this->baseQuery($startDate, $endDate, $selectedUnit)
-            ->join('akun_keuangans as a', 'a.id', '=', 't.akun_keuangan_id')
-            ->where('t.status', 'success')
-            ->where('t.jenis_arus', 'out')
-            ->select('a.nama_akun', DB::raw('SUM(t.nominal) as nominal'))
-            ->groupBy('a.nama_akun')
-            ->orderByDesc('nominal')
-            ->first();
-
-        return $row?->nama_akun ?? 'Tidak ada beban';
     }
 
     private function unitPerformances(string $startDate, string $endDate, string $selectedUnit): array

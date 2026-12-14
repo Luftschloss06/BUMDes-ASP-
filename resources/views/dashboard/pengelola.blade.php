@@ -10,48 +10,14 @@
         <div class="absolute -right-16 -top-20 w-80 h-80 rounded-full bg-primary/40 blur-3xl pointer-events-none"></div>
         <div class="absolute right-40 -bottom-20 w-64 h-64 rounded-full bg-secondary-container/10 blur-2xl pointer-events-none"></div>
 
-        <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
-            <!-- Title & Greeting Info -->
-            <div class="flex flex-col space-y-1.5 max-w-2xl">
-                <div class="flex items-center gap-space-sm flex-wrap">
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-secondary-container/20 text-secondary-fixed text-caption font-caption tracking-wider uppercase">
-                        <span class="w-1.5 h-1.5 rounded-full bg-secondary-container animate-pulse"></span>
-                        Mode Manajerial Operasional
-                    </span>
-                    <span class="text-caption font-caption text-on-primary-container">|</span>
-                    <span class="text-caption font-caption text-on-primary-container flex items-center gap-1">
-                        <span class="material-symbols-outlined text-[15px]">calendar_today</span>
-                        {{ $tanggalHeader }}
-                    </span>
-                </div>
-                <h1 class="text-headline-lg font-headline-lg text-on-primary tracking-tight">
-                    Selamat Datang Kembali, {{ auth()->user()->name ?? 'Bpk. Hartono' }}!
-                </h1>
-                <p class="text-body-md font-body-md text-on-primary-container">
-                    Ringkasan eksekusi kas harian dan kesehatan finansial konsolidasi BUMDes Tirta Mandiri Sejahtera. Seluruh buku jurnal siap verifikasi.
-                </p>
-            </div>
-
-            <!-- Sync Status Pill & Operational Unit Count Badges -->
-            <div class="flex flex-wrap lg:flex-col items-start lg:items-end gap-2.5 shrink-0">
-                <div class="flex items-center gap-2 bg-primary/60 px-3.5 py-1.5 rounded-lg border-0 shadow-sm">
-                    <span class="material-symbols-outlined text-secondary-fixed text-[18px]">verified_user</span>
-                    <div class="flex flex-col text-left">
-                        <span class="text-label-sm font-label-sm text-on-primary">100% Sinkron SAK-ETAP</span>
-                        <span class="text-caption font-caption text-on-primary-container leading-none">Latensi &lt; 0.8s • Cloud Terenkripsi</span>
-                    </div>
-                </div>
-                <div class="flex items-center gap-2">
-                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container-lowest/15 text-on-primary text-caption font-caption">
-                        <span class="w-2 h-2 rounded-full bg-[#3D8057]"></span>
-                        {{ $unitAktifCount }} Unit Beroperasi
-                    </span>
-                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container-lowest/10 text-on-primary-container text-caption font-caption">
-                        <span class="w-2 h-2 rounded-full bg-[#C79B58]"></span>
-                        {{ $unitTangguhCount }} Penangguhan
-                    </span>
-                </div>
-            </div>
+        <div class="relative z-10 flex flex-col gap-1.5">
+            <span class="text-caption font-caption text-on-primary-container flex items-center gap-1">
+                <span class="material-symbols-outlined text-[15px]">calendar_today</span>
+                {{ $tanggalHeader }}
+            </span>
+            <h1 class="text-headline-lg font-headline-lg text-on-primary tracking-tight">
+                Selamat Datang Kembali, {{ auth()->user()->name ?? 'Bpk. Hartono' }}!
+            </h1>
         </div>
     </div>
 
@@ -74,21 +40,9 @@
                 <span class="material-symbols-outlined text-[18px] text-secondary">query_stats</span>
                 <span>Laba Rugi</span>
             </a>
-            <a href="{{ route('laporan-transaksi-rinci') }}" class="inline-flex items-center gap-1.5 px-3.5 h-11 rounded-lg bg-surface-container-lowest hover:bg-surface-container-high text-on-surface font-body-semibold text-body-semibold shadow-sm transition-colors">
-                <span class="material-symbols-outlined text-[18px] text-secondary">receipt_long</span>
-                <span>Transaksi Rinci</span>
-            </a>
-            <a href="{{ route('audit-log.index') }}" class="inline-flex items-center gap-1.5 px-3.5 h-11 rounded-lg bg-surface-container-lowest hover:bg-surface-container-high text-on-surface font-body-semibold text-body-semibold shadow-sm transition-colors">
-                <span class="material-symbols-outlined text-[18px] text-secondary">history_edu</span>
-                <span>Audit Log</span>
-            </a>
             <a href="{{ route('catat-meter-tagihan') }}" class="inline-flex items-center gap-1.5 px-3.5 h-11 rounded-lg bg-secondary-container/60 hover:bg-secondary-container text-on-secondary-container font-body-semibold text-body-semibold shadow-sm transition-colors">
                 <span class="material-symbols-outlined text-[18px]">speed</span>
                 <span>Catat Meter Air</span>
-            </a>
-            <a href="{{ route('daftar-akun.index') }}" class="inline-flex items-center gap-1.5 px-3.5 h-11 rounded-lg bg-surface-container-lowest hover:bg-surface-container-high text-on-surface font-body-semibold text-body-semibold shadow-sm transition-colors">
-                <span class="material-symbols-outlined text-[18px] text-secondary">account_tree</span>
-                <span>Daftar Akun Desa</span>
             </a>
         </div>
 
@@ -147,95 +101,47 @@
     <!-- FINANCIAL OVERVIEW CARDS -->
     <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter">
         <!-- Card 1: Pemasukan Konsolidasi -->
-        <div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow relative overflow-hidden">
+        <div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm relative overflow-hidden">
             <div class="flex items-center justify-between mb-3">
                 <span class="text-title-md font-title-md text-on-surface-variant">Pemasukan Kas</span>
                 <div class="w-9 h-9 rounded-lg bg-[#3D8057]/10 flex items-center justify-center text-[#3D8057]">
                     <span class="material-symbols-outlined text-[20px]">trending_up</span>
                 </div>
             </div>
-            <div class="space-y-1">
-                <div class="text-metric-lg font-metric-lg text-on-surface tracking-tight">Rp {{ number_format($summary['pemasukan'], 0, ',', '.') }}</div>
-                <div class="flex items-center gap-1.5 pt-1">
-                    <span class="inline-flex items-center text-label-sm font-label-sm text-[#3D8057] bg-[#3D8057]/10 px-2 py-0.5 rounded-full">
-                        <span class="material-symbols-outlined text-[14px] mr-0.5">arrow_upward</span>{{ $summary['growth_pemasukan'] }}
-                    </span>
-                    <span class="text-caption font-caption text-outline">vs September 2024</span>
-                </div>
-            </div>
-            <div class="mt-4 pt-3 flex items-center justify-between text-caption font-caption text-on-surface-variant bg-surface-container-low px-2.5 py-1.5 rounded-lg">
-                <span>Kontributor Utama</span>
-                <span class="font-body-semibold text-primary">{{ $summary['kontributor_utama'] }}</span>
-            </div>
+            <div class="text-metric-lg font-metric-lg text-on-surface tracking-tight">Rp {{ number_format($summary['pemasukan'], 0, ',', '.') }}</div>
         </div>
 
         <!-- Card 2: Beban & Pengeluaran -->
-        <div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow relative overflow-hidden">
+        <div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm relative overflow-hidden">
             <div class="flex items-center justify-between mb-3">
                 <span class="text-title-md font-title-md text-on-surface-variant">Pengeluaran &amp; Beban</span>
                 <div class="w-9 h-9 rounded-lg bg-tertiary-container/15 flex items-center justify-center text-tertiary-container">
                     <span class="material-symbols-outlined text-[20px]">trending_down</span>
                 </div>
             </div>
-            <div class="space-y-1">
-                <div class="text-metric-lg font-metric-lg text-on-surface tracking-tight">Rp {{ number_format($summary['pengeluaran'], 0, ',', '.') }}</div>
-                <div class="flex items-center gap-1.5 pt-1">
-                    <span class="inline-flex items-center text-label-sm font-label-sm text-tertiary-container bg-tertiary-container/10 px-2 py-0.5 rounded-full">
-                        Rasio Beban {{ $summary['rasio_beban'] }}
-                    </span>
-                    <span class="text-caption font-caption text-outline">Target Aman ≤ 45%</span>
-                </div>
-            </div>
-            <div class="mt-4 pt-3 flex items-center justify-between text-caption font-caption text-on-surface-variant bg-surface-container-low px-2.5 py-1.5 rounded-lg">
-                <span>Beban Terbesar</span>
-                <span class="font-body-semibold text-tertiary">{{ $summary['beban_terbesar'] }}</span>
-            </div>
+            <div class="text-metric-lg font-metric-lg text-on-surface tracking-tight">Rp {{ number_format($summary['pengeluaran'], 0, ',', '.') }}</div>
         </div>
 
         <!-- Card 3: Laba Bersih Operasional -->
-        <div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow relative overflow-hidden">
+        <div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm relative overflow-hidden">
             <div class="flex items-center justify-between mb-3">
                 <span class="text-title-md font-title-md text-on-surface-variant">Laba Bersih Berjalan</span>
                 <div class="w-9 h-9 rounded-lg bg-secondary-container flex items-center justify-center text-on-secondary-container">
                     <span class="material-symbols-outlined text-[20px]">account_balance_wallet</span>
                 </div>
             </div>
-            <div class="space-y-1">
-                <div class="text-metric-lg font-metric-lg text-primary tracking-tight">Rp {{ number_format($summary['laba_bersih'], 0, ',', '.') }}</div>
-                <div class="flex items-center gap-1.5 pt-1">
-                    <span class="inline-flex items-center text-label-sm font-label-sm text-[#3D8057] bg-[#3D8057]/10 px-2 py-0.5 rounded-full">
-                        <span class="material-symbols-outlined text-[14px] mr-0.5">check_circle</span>Surplus Kas Aman
-                    </span>
-                    <span class="text-caption font-caption text-outline">Margin {{ $summary['margin_bersih'] }}</span>
-                </div>
-            </div>
-            <div class="mt-4 pt-3 flex items-center justify-between text-caption font-caption text-on-surface-variant bg-surface-container-low px-2.5 py-1.5 rounded-lg">
-                <span>Alokasi PADes (40%)</span>
-                <span class="font-body-semibold text-primary">Rp {{ number_format($summary['alokasi_pades'], 0, ',', '.') }}</span>
-            </div>
+            <div class="text-metric-lg font-metric-lg text-primary tracking-tight">Rp {{ number_format($summary['laba_bersih'], 0, ',', '.') }}</div>
         </div>
 
         <!-- Card 4: Volume & Integritas Entri -->
-        <div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow relative overflow-hidden">
+        <div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm relative overflow-hidden">
             <div class="flex items-center justify-between mb-3">
                 <span class="text-title-md font-title-md text-on-surface-variant">Volume Transaksi</span>
                 <div class="w-9 h-9 rounded-lg bg-primary-fixed flex items-center justify-center text-on-primary-fixed">
                     <span class="material-symbols-outlined text-[20px]">fact_check</span>
                 </div>
             </div>
-            <div class="space-y-1">
-                <div class="text-metric-lg font-metric-lg text-on-surface tracking-tight">{{ $summary['volume_transaksi'] }} <span class="text-body-md font-body-md text-on-surface-variant">Entri Buku</span></div>
-                <div class="flex items-center gap-1.5 pt-1">
-                    <span class="inline-flex items-center text-label-sm font-label-sm text-[#A37835] bg-[#C79B58]/15 px-2 py-0.5 rounded-full">
-                        {{ $summary['void_terkoreksi'] }} Pembatalan Terkoreksi
-                    </span>
-                    <span class="text-caption font-caption text-outline">Semua Berbuku</span>
-                </div>
-            </div>
-            <div class="mt-4 pt-3 flex items-center justify-between text-caption font-caption text-on-surface-variant bg-surface-container-low px-2.5 py-1.5 rounded-lg">
-                <span>Tingkat Kepatuhan</span>
-                <span class="font-body-semibold text-[#3D8057]">100% Akurat</span>
-            </div>
+            <div class="text-metric-lg font-metric-lg text-on-surface tracking-tight">{{ $summary['volume_transaksi'] }} <span class="text-body-md font-body-md text-on-surface-variant">Entri Buku</span></div>
         </div>
     </div>
 
@@ -281,11 +187,7 @@
                 </div>
             </div>
 
-            <div class="mt-3 pt-3 border-t-0 bg-surface-container-low/70 px-space-md py-2.5 rounded-lg flex items-center justify-between text-caption font-caption text-on-surface-variant">
-                <span class="flex items-center gap-1">
-                    <span class="material-symbols-outlined text-[16px] text-primary">insights</span>
-                    Margin keuntungan bersih periode ini tercatat <strong>{{ $summary['margin_bersih'] }}</strong>.
-                </span>
+            <div class="mt-3 pt-3 border-t-0 bg-surface-container-low/70 px-space-md py-2.5 rounded-lg flex items-center justify-end text-caption font-caption text-on-surface-variant">
                 <a href="{{ route('transaksi-keuangan.index') }}" class="text-primary hover:underline font-body-semibold inline-flex items-center gap-0.5">
                     Lihat Analisis Detail →
                 </a>
@@ -421,25 +323,7 @@
         </div>
     </div>
 
-    <!-- OPERATIONAL INTEGRITY & SLA AUDIT NOTIFICATION STRIP -->
-    <div class="rounded-xl bg-surface-container-high p-space-md shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3 text-on-surface">
-        <div class="flex items-start sm:items-center gap-3">
-            <div class="w-10 h-10 rounded-lg bg-surface-container-lowest flex items-center justify-center text-primary shrink-0 shadow-sm">
-                <span class="material-symbols-outlined text-[22px]">policy</span>
-            </div>
-            <div>
-                <h4 class="text-body-semibold font-body-semibold text-on-surface">Integritas Standar Akuntansi Keuangan (SAK-ETAP &amp; Kemendesa)</h4>
-                <p class="text-caption font-caption text-on-surface-variant">
-                    Setiap mutasi kas yang diinput oleh Pengelola langsung membukukan jurnal ganda (Debit/Kredit) dan merefleksikan neraca secara instan.
-                </p>
-            </div>
-        </div>
-        <div class="flex items-center gap-2 text-caption font-caption text-outline shrink-0">
-            <span class="material-symbols-outlined text-[16px] text-secondary">timer</span>
-            <span>Waktu respon buku besar &lt; 0.4 detik</span>
-        </div>
     </div>
-</div>
 @endsection
 
 @push('scripts')
