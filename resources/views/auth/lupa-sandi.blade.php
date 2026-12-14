@@ -12,25 +12,9 @@
           <div class="brand-sub">BUMDes Desa Tirta Mandiri</div>
         </div>
       </div>
-      <div class="chip"><i></i>Pemulihan Akses Terverifikasi</div>
       <h2>Pulihkan Akses<br>ke Portal BUMDes.</h2>
-      <p>Verifikasi identitas akun Anda untuk membuat kata sandi baru tanpa perlu menunggu bantuan admin.</p>
-      <div class="auth-steps">
-        <div class="auth-step on">
-          <span class="num">1</span>
-          <div><b>Verifikasi akun</b><p>Cocokkan username dengan email yang terdaftar.</p></div>
-        </div>
-        <div class="auth-step">
-          <span class="num">2</span>
-          <div><b>Buat kata sandi baru</b><p>Minimal 8 karakter dengan kombinasi huruf dan angka.</p></div>
-        </div>
-        <div class="auth-step">
-          <span class="num">3</span>
-          <div><b>Masuk kembali</b><p>Gunakan kata sandi baru untuk mengakses portal.</p></div>
-        </div>
-      </div>
+      <p>Verifikasi akun untuk membuat kata sandi baru.</p>
     </div>
-    <div class="auth-meta"><span>Bantuan: Admin Platform</span><span>Sesi Aman • SSL 256-Bit</span></div>
   </section>
 
   <section class="auth-right">
@@ -47,7 +31,7 @@
 
       <div class="eyebrow"><strong>Pemulihan Akses</strong><span>Langkah 1 dari 2</span></div>
       <h1>Lupa Kata Sandi</h1>
-      <p class="lead">Masukkan username dan email terdaftar. Kami akan mencocokkan keduanya sebelum Anda membuat kata sandi baru.</p>
+      <p class="lead">Masukkan username dan email terdaftar untuk melanjutkan.</p>
 
       <label class="lbl" for="username">Username Akun</label>
       <div class="field">
@@ -65,13 +49,7 @@
       </div>
 
       <button type="submit" class="btn-primary">Verifikasi Akun &amp; Lanjutkan →</button>
-
-      <div class="assure">🔒 <span><b>Verifikasi aman:</b> Percobaan yang gagal berulang kali dibatasi otomatis untuk mencegah penyalahgunaan akun.</span></div>
     </form>
-    <div class="foot">
-      <span>© {{ date('Y') }} Desa Tirta • BUMDes Digital Berdaya</span>
-      <span><span class="tag">Kemendesa PDTT Ready</span> <span class="tag">SSL 256-Bit</span></span>
-    </div>
   </section>
  </div>
 </div>

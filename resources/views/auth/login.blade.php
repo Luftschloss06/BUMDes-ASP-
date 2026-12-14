@@ -12,15 +12,9 @@
           <div class="brand-sub">BUMDes Desa Tirta Mandiri</div>
         </div>
       </div>
-      <div class="chip"><i></i>Portal Akuntabilitas Desa Terpadu</div>
       <h2>Transparansi Usaha &amp;<br>Kesejahteraan Warga Desa.</h2>
-      <p>Digitalisasi operasional Badan Usaha Milik Desa yang adaptif, aman, dan selaras penuh dengan tata kelola Kemendesa PDTT.</p>
-      <div class="note">
-        <b>Riwayat Audit Antar-Unit</b>
-        <p>Pencatatan langsung memvalidasi pembukuan kas, inventaris aset lumbung, dan dividen desa tanpa celah manipulasi data.</p>
-      </div>
+      <p>Pengelolaan keuangan, layanan air, dan aset BUMDes dalam satu sistem.</p>
     </div>
-    <div class="auth-meta"><span>Sistem Informasi Desa</span><span>Data Terlindungi</span></div>
   </section>
 
   <section class="auth-right">
@@ -34,7 +28,7 @@
       @endif
       <div class="eyebrow"><strong>Autentikasi Akun</strong></div>
       <h1>Selamat Datang</h1>
-      <p class="lead">Pilih tingkatan wewenang dan masukkan kredensial untuk sinkronisasi konsensus desa.</p>
+      <p class="lead">Masukkan akun dan kata sandi untuk melanjutkan.</p>
 
       <label class="lbl" id="role-label">Wewenang Akses Terverifikasi</label>
       <div class="roles" role="radiogroup" aria-labelledby="role-label">
@@ -63,13 +57,7 @@
 
       <label class="remember"><input type="checkbox" name="remember" value="1"> Ingat otentikasi di perangkat ini selama 30 hari</label>
       <button type="submit" class="btn-primary">Masuk ke Sistem Desa →</button>
-
-      <div class="assure">🔒 <span><b>Proteksi Terpusat:</b> Setiap riwayat login dienkripsi dan dipetakan ke log IP kantor desa untuk menjaga integritas keuangan publik.</span></div>
     </form>
-    <div class="foot">
-      <span>© {{ date('Y') }} Desa Tirta • BUMDes Digital Berdaya</span>
-      <span><span class="tag">Kemendesa PDTT Ready</span> <span class="tag">SSL 256-Bit</span></span>
-    </div>
   </section>
  </div>
 </div>
