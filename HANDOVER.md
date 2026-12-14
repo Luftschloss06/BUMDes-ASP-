@@ -8,7 +8,7 @@ dilakukan tim jaringan/server sebelum aplikasi dibuka untuk pengujian SUS.
 | Item | Status | Keterangan |
 |---|---|---|
 | Fitur Must (F01–F05) | Selesai | Sesuai pesan tag rilis `v1.0.0`; repo tidak memuat dokumen PRD, lampirkan matriks fitur dari laporan |
-| Bug prioritas UAT | Selesai untuk prioritas | Bug prioritas diperbaiki pada `v1.0.4`–`v1.1.4`; bug non-prioritas/known issues ada di bagian 6 |
+| Bug prioritas UAT | Selesai untuk prioritas | Bug prioritas diperbaiki pada `v1.0.4`–`v1.1.4`, termasuk BUG-01 (akses pengelola ke akun Direktur/Pemdes) dan BUG-03 (filter ekspor transaksi); bug non-prioritas/known issues ada di bagian 6 |
 | Feature freeze | Selesai | Tag `p15-feature-freeze` menunjuk rilis `v1.0.7`; perbaikan setelah freeze dirilis sebagai `v1.0.8`–`v1.1.4` tanpa perubahan arsitektur |
 | Rilis v1.0 bertag | Selesai | Tag `v1.0.0`–`v1.1.4` sudah di-push (16 tag, termasuk `p15-feature-freeze`) |
 | Change log | Selesai | `CHANGELOG.md` memuat seluruh rilis `1.0.0`–`1.1.4` |
@@ -112,9 +112,11 @@ Setelah mengubah `.env`: `php artisan config:cache`.
    produksi dengan data warga nyata.
 2. **Database berisi data dummy** 30 BUMDes. Jangan gunakan untuk data riil
    tanpa proses onboarding yang bersih.
-3. **Bug prioritas SUS sudah diperbaiki pada `v1.0.4`–`v1.1.4`.** Bug
-   non-prioritas dan known issues pada bagian ini tetap terbuka; lampirkan
-   daftarnya dalam laporan.
+3. **Bug prioritas SUS sudah diperbaiki pada `v1.0.4`–`v1.1.4`.** Revisi
+   `v1.1.4` tanggal 14 Desember 2026 juga memperbaiki BUG-01 (pengelola dapat
+   mengelola akun Direktur/Pemdes) dan BUG-03 (ekspor transaksi mengikuti
+   filter). Bug non-prioritas dan known issues pada bagian ini tetap terbuka;
+   lampirkan daftarnya dalam laporan.
 4. **Notifikasi WhatsApp masih simulasi.** Aksi "kirim WhatsApp" membuat
    antrean simulasi, belum terhubung ke gateway nyata.
 5. **Basic Auth hanya melindungi halaman dinamis.** Berkas statis di `public/`
@@ -156,6 +158,11 @@ Setelah mengubah `.env`: `php artisan config:cache`.
       tersimpan, dan login memakai sandi baru berhasil.
 - [ ] Dashboard, transaksi, jurnal, laba rugi, dan ekspor **Excel (.xlsx)**
       terbuka.
+- [ ] Login `pengelola.bd01`, buka **Pengaturan Akun & Peran**, lalu
+      tambah/ubah akun Direktur atau Pemdes. Akun dari BUMDes lain harus
+      ditolak.
+- [ ] Ekspor transaksi setelah memilih periode dan unit hanya memuat baris yang
+      sesuai filter, dan keterangan periode/unit tercantum pada berkas.
 - [ ] Catat meter/tagihan, pembayaran tagihan, dan simpan transaksi berhasil
       tanpa error `Illegal mix of collations`.
 - [ ] Daftar unit pada **Data Master** sama dengan halaman **Unit Usaha

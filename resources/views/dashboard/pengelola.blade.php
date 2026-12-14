@@ -1,0 +1,351 @@
+@extends('layouts.app-akun')
+
+@section('title', 'Dashboard Pengelola')
+
+@section('content')
+<div class="flex flex-col w-full space-y-gutter-desktop">
+    <!-- TOP WELCOME BANNER WITH METRICS STRIP -->
+    <div class="relative overflow-hidden rounded-xl bg-primary-container text-on-primary p-space-lg shadow-sm">
+        <!-- Subtle Ambient Graphic Underlay -->
+        <div class="absolute -right-16 -top-20 w-80 h-80 rounded-full bg-primary/40 blur-3xl pointer-events-none"></div>
+        <div class="absolute right-40 -bottom-20 w-64 h-64 rounded-full bg-secondary-container/10 blur-2xl pointer-events-none"></div>
+
+        <div class="relative z-10 flex flex-col gap-1.5">
+            <span class="text-caption font-caption text-on-primary-container flex items-center gap-1">
+                <span class="material-symbols-outlined text-[15px]">calendar_today</span>
+                {{ $tanggalHeader }}
+            </span>
+            <h1 class="text-headline-lg font-headline-lg text-on-primary tracking-tight">
+                Selamat Datang Kembali, {{ auth()->user()->name ?? 'Bpk. Hartono' }}!
+            </h1>
+        </div>
+    </div>
+
+    <!-- ACTION & CONTROL ROW: QUICK ACCESS TOOLBAR + LIVE FILTERS -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-space-md items-center">
+        <!-- Action Toolbar (Left 7 cols on XL) -->
+        <div class="xl:col-span-7 flex flex-wrap items-center gap-2">
+            <!-- Primary Action -->
+            <a href="{{ route('transaksi-keuangan.create') }}" class="inline-flex items-center gap-2 px-space-md h-11 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-body-semibold text-body-semibold transition-all shadow-sm active:scale-95">
+                <span class="material-symbols-outlined text-[20px]">add_circle</span>
+                <span>+ Tambah Transaksi Kas</span>
+            </a>
+
+            <!-- Secondary Quick Actions -->
+            <a href="{{ route('transaksi-keuangan.index') }}" class="inline-flex items-center gap-1.5 px-3.5 h-11 rounded-lg bg-surface-container-lowest hover:bg-surface-container-high text-on-surface font-body-semibold text-body-semibold shadow-sm transition-colors">
+                <span class="material-symbols-outlined text-[18px] text-secondary">receipt_long</span>
+                <span>Daftar Transaksi ({{ $summary['total_transaksi'] }})</span>
+            </a>
+            <a href="{{ route('laporan-laba-rugi') }}" class="inline-flex items-center gap-1.5 px-3.5 h-11 rounded-lg bg-surface-container-lowest hover:bg-surface-container-high text-on-surface font-body-semibold text-body-semibold shadow-sm transition-colors">
+                <span class="material-symbols-outlined text-[18px] text-secondary">query_stats</span>
+                <span>Laba Rugi</span>
+            </a>
+            <a href="{{ route('catat-meter-tagihan') }}" class="inline-flex items-center gap-1.5 px-3.5 h-11 rounded-lg bg-secondary-container/60 hover:bg-secondary-container text-on-secondary-container font-body-semibold text-body-semibold shadow-sm transition-colors">
+                <span class="material-symbols-outlined text-[18px]">speed</span>
+                <span>Catat Meter Air</span>
+            </a>
+        </div>
+
+        <!-- Interactive Filter Group (Right 5 cols on XL) -->
+        <form method="GET" action="{{ route('dashboard.pengelola') }}" id="dashboard-filter-form" class="xl:col-span-5 flex flex-wrap items-center justify-start xl:justify-end gap-2.5">
+            <input type="hidden" name="scope" id="scope-input" value="{{ $selectedScope }}">
+
+            <!-- Unit Usaha Dropdown -->
+            <div class="relative min-w-[190px]">
+                <select name="unit" onchange="document.getElementById('dashboard-filter-form').submit()" class="w-full h-11 appearance-none bg-surface-container-lowest text-on-surface text-body-md font-body-md pl-3.5 pr-9 rounded-lg shadow-sm focus:outline-none cursor-pointer">
+                    @foreach($units as $key => $label)
+                        <option value="{{ $key }}" {{ $selectedUnit === $key ? 'selected' : '' }}>{{ $label }}</option>
+                    @endforeach
+                </select>
+                <span class="material-symbols-outlined absolute right-2.5 top-3 pointer-events-none text-outline text-[20px]">expand_more</span>
+            </div>
+
+            <!-- Time Scope Selector Tabs -->
+            <div class="inline-flex p-1 bg-surface-container-high rounded-lg shadow-inner">
+                <button
+                    type="button"
+                    onclick="selectScope('harian')"
+                    class="px-3 py-1.5 text-caption font-body-semibold rounded-md transition-colors {{ $selectedScope === 'harian' ? 'bg-surface-container-lowest text-primary shadow-sm' : 'text-on-surface-variant hover:text-on-surface' }}"
+                >
+                    Harian
+                </button>
+                <button
+                    type="button"
+                    onclick="selectScope('okt_2024')"
+                    class="px-3 py-1.5 text-caption font-body-semibold rounded-md transition-colors {{ $selectedScope === 'okt_2024' ? 'bg-surface-container-lowest text-primary shadow-sm' : 'text-on-surface-variant hover:text-on-surface' }}"
+                >
+                    {{ $monthLabel }}
+                </button>
+                <button
+                    type="button"
+                    onclick="toggleCustomRange()"
+                    class="px-2.5 py-1.5 text-caption font-body-semibold rounded-md transition-colors flex items-center gap-1 {{ $selectedScope === 'kustom' ? 'bg-surface-container-lowest text-primary shadow-sm' : 'text-on-surface-variant hover:text-on-surface' }}"
+                >
+                    <span class="material-symbols-outlined text-[15px]">date_range</span>
+                    Kustom
+                </button>
+            </div>
+
+            <!-- Optional Custom Date Bar -->
+            <div id="custom-date-box" class="{{ $selectedScope === 'kustom' ? 'flex' : 'hidden' }} w-full xl:w-auto items-center gap-2 bg-surface-container-lowest p-1.5 rounded-lg shadow-sm">
+                <input type="date" name="start_date" value="{{ $startDate }}" class="text-caption bg-surface-container-low rounded px-2 py-1 text-on-surface focus:outline-none">
+                <span class="text-caption text-outline">s/d</span>
+                <input type="date" name="end_date" value="{{ $endDate }}" class="text-caption bg-surface-container-low rounded px-2 py-1 text-on-surface focus:outline-none">
+                <button type="submit" class="px-2.5 py-1 bg-primary text-on-primary text-caption font-body-semibold rounded hover:bg-primary-container">
+                    Terapkan
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- FINANCIAL OVERVIEW CARDS -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter">
+        <!-- Card 1: Pemasukan Konsolidasi -->
+        <div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm relative overflow-hidden">
+            <div class="flex items-center justify-between mb-3">
+                <span class="text-title-md font-title-md text-on-surface-variant">Pemasukan Kas</span>
+                <div class="w-9 h-9 rounded-lg bg-secondary/10 flex items-center justify-center text-secondary">
+                    <span class="material-symbols-outlined text-[20px]">trending_up</span>
+                </div>
+            </div>
+            <div class="text-metric-lg font-metric-lg text-on-surface tracking-tight">Rp {{ number_format($summary['pemasukan'], 0, ',', '.') }}</div>
+        </div>
+
+        <!-- Card 2: Beban & Pengeluaran -->
+        <div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm relative overflow-hidden">
+            <div class="flex items-center justify-between mb-3">
+                <span class="text-title-md font-title-md text-on-surface-variant">Pengeluaran &amp; Beban</span>
+                <div class="w-9 h-9 rounded-lg bg-tertiary-container/15 flex items-center justify-center text-tertiary-container">
+                    <span class="material-symbols-outlined text-[20px]">trending_down</span>
+                </div>
+            </div>
+            <div class="text-metric-lg font-metric-lg text-on-surface tracking-tight">Rp {{ number_format($summary['pengeluaran'], 0, ',', '.') }}</div>
+        </div>
+
+        <!-- Card 3: Laba Bersih Operasional -->
+        <div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm relative overflow-hidden">
+            <div class="flex items-center justify-between mb-3">
+                <span class="text-title-md font-title-md text-on-surface-variant">Laba Bersih Berjalan</span>
+                <div class="w-9 h-9 rounded-lg bg-secondary-container flex items-center justify-center text-on-secondary-container">
+                    <span class="material-symbols-outlined text-[20px]">account_balance_wallet</span>
+                </div>
+            </div>
+            <div class="text-metric-lg font-metric-lg text-primary tracking-tight">Rp {{ number_format($summary['laba_bersih'], 0, ',', '.') }}</div>
+        </div>
+
+        <!-- Card 4: Volume & Integritas Entri -->
+        <div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm relative overflow-hidden">
+            <div class="flex items-center justify-between mb-3">
+                <span class="text-title-md font-title-md text-on-surface-variant">Volume Transaksi</span>
+                <div class="w-9 h-9 rounded-lg bg-primary-fixed flex items-center justify-center text-on-primary-fixed">
+                    <span class="material-symbols-outlined text-[20px]">fact_check</span>
+                </div>
+            </div>
+            <div class="text-metric-lg font-metric-lg text-on-surface tracking-tight">{{ $summary['volume_transaksi'] }} <span class="text-body-md font-body-md text-on-surface-variant">Entri Buku</span></div>
+        </div>
+    </div>
+
+    <!-- VISUAL CHARTS & UNIT PERFORMANCE BENTO SECTION -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-desktop">
+        <!-- LEFT 7 COLS: LINE & BAR COMPOSITE SVG CHART (MEI - OKTOBER 2024) -->
+        <div class="lg:col-span-7 bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col justify-between">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                <div>
+                    <h2 class="text-headline-sm font-headline-sm text-on-surface">Tren Keuangan Bulanan</h2>
+                    <p class="text-caption font-caption text-outline">Komparasi Pemasukan, Beban Pengeluaran, dan Laba Bersih (6 Bulan Terakhir)</p>
+                </div>
+                <!-- Legend Strip -->
+                <div class="flex items-center gap-3">
+                    <div class="flex items-center gap-1.5 text-caption font-caption text-on-surface">
+                        <span class="w-3 h-3 rounded-sm bg-primary-container"></span>
+                        <span>Pemasukan</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 text-caption font-caption text-on-surface">
+                        <span class="w-3 h-3 rounded-sm bg-tertiary-container"></span>
+                        <span>Beban</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 text-caption font-caption text-on-surface">
+                        <span class="w-2.5 h-2.5 rounded-full bg-secondary"></span>
+                        <span>Laba Bersih</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dynamic Monthly Bar Chart -->
+            <div class="w-full h-64 relative flex items-end">
+                <div class="h-56 w-full flex items-end justify-between gap-2 px-2">
+                    @foreach($chart as $item)
+                        <div class="flex-1 flex flex-col items-center gap-1.5 {{ $item['active'] ? 'bg-surface-container-low/70 py-1 rounded-lg' : '' }}">
+                            <div class="w-full flex items-end justify-center gap-1 h-44">
+                                <div class="w-1/3 {{ $item['active'] ? 'bg-primary' : 'bg-primary-container/80' }} rounded-t" style="height: {{ $item['masuk_pct'] }}%" title="Pemasukan: {{ $item['masuk_label'] }}"></div>
+                                <div class="w-1/3 {{ $item['active'] ? 'bg-tertiary-container' : 'bg-tertiary-container/80' }} rounded-t" style="height: {{ $item['keluar_pct'] }}%" title="Beban: {{ $item['keluar_label'] }}"></div>
+                                <div class="w-1/3 bg-secondary rounded-t" style="height: {{ $item['laba_pct'] }}%" title="Laba Bersih: {{ $item['laba_label'] }}"></div>
+                            </div>
+                            <span class="{{ $item['active'] ? 'font-body-semibold text-primary' : 'font-caption text-outline' }} text-caption">{{ $item['label'] }}</span>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+
+            <div class="mt-3 pt-3 border-t-0 bg-surface-container-low/70 px-space-md py-2.5 rounded-lg flex items-center justify-end text-caption font-caption text-on-surface-variant">
+                <a href="{{ route('transaksi-keuangan.index') }}" class="text-primary hover:underline font-body-semibold inline-flex items-center gap-0.5">
+                    Lihat Analisis Detail →
+                </a>
+            </div>
+        </div>
+
+        <!-- RIGHT 5 COLS: RINGKASAN PERFORMA 4 UNIT USAHA AKTIF -->
+        <div class="lg:col-span-5 bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h2 class="text-headline-sm font-headline-sm text-on-surface">Performa Unit Usaha</h2>
+                    <p class="text-caption font-caption text-outline">Realisasi perputaran kas periode {{ $monthLabel }}</p>
+                </div>
+                <span class="material-symbols-outlined text-outline text-[22px]">storefront</span>
+            </div>
+
+            <div class="space-y-3">
+                @foreach($unitPerformances as $unitItem)
+                    <a href="{{ route('dashboard.pengelola', ['unit' => $unitItem['key'], 'scope' => $selectedScope]) }}" class="block p-3 rounded-lg bg-surface-container-low hover:bg-surface-container transition-colors {{ $selectedUnit === $unitItem['key'] ? 'ring-1 ring-primary' : '' }}">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full {{ $unitItem['dot_color'] }}"></span>
+                                <span class="text-body-semibold font-body-semibold text-on-surface">{{ $unitItem['nama'] }}</span>
+                            </div>
+                            <span class="text-label-sm font-label-sm {{ $unitItem['badge_class'] }} px-2 py-0.5 rounded-full">
+                                {{ $unitItem['margin_label'] }}
+                            </span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2 text-caption font-caption text-on-surface-variant">
+                            <div>Masuk: <span class="font-body-semibold text-on-surface">{{ $unitItem['masuk_label'] }}</span></div>
+                            <div>Beban: <span class="font-body-semibold text-tertiary">{{ $unitItem['beban_label'] }}</span></div>
+                            <div class="text-right">Laba: <span class="font-body-semibold {{ $unitItem['laba_class'] }}">{{ $unitItem['laba_label'] }}</span></div>
+                        </div>
+                        <div class="w-full bg-surface-container-highest h-1.5 rounded-full mt-2 overflow-hidden">
+                            <div class="{{ $unitItem['bar_color'] }} h-full rounded-full" style="width: {{ $unitItem['progress'] }}%"></div>
+                        </div>
+                    </a>
+                @endforeach
+            </div>
+
+            <div class="pt-3 text-center">
+                <a class="text-caption font-body-semibold text-primary hover:underline inline-flex items-center gap-1" href="{{ route('laporan-laba-rugi') }}">
+                    Buka Laporan Konsolidasi Unit Lengkap
+                    <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- AKTIVITAS TRANSAKSI TERBARU (LIVE FEED TABLE) -->
+    <div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-space-md">
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-primary-container text-on-primary flex items-center justify-center">
+                    <span class="material-symbols-outlined text-[18px]">sync_alt</span>
+                </div>
+                <div>
+                    <h2 class="text-headline-sm font-headline-sm text-on-surface">Entri Transaksi Terakhir</h2>
+                    <p class="text-caption font-caption text-outline">{{ count($recentTransactions) }} Transaksi kas tervalidasi paling mutakhir oleh operator</p>
+                </div>
+            </div>
+            <a class="inline-flex items-center gap-1 text-primary hover:text-primary-container font-body-semibold text-body-semibold transition-colors" href="{{ route('transaksi-keuangan.index') }}">
+                <span>Lihat Semua {{ $summary['total_transaksi'] }} Transaksi</span>
+                <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+            </a>
+        </div>
+
+        <!-- Data Table Container -->
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse" id="tabel-transaksi-terakhir">
+                <thead>
+                    <tr class="bg-surface-container h-11 text-on-surface text-label-sm font-title-md uppercase tracking-wider">
+                        <th class="px-space-md rounded-l-lg">No. TRX &amp; Bukti</th>
+                        <th class="px-space-md">Waktu Transaksi</th>
+                        <th class="px-space-md">Unit Usaha</th>
+                        <th class="px-space-md">Tipe Aliran</th>
+                        <th class="px-space-md">Nominal</th>
+                        <th class="px-space-md">Petugas Input</th>
+                        <th class="px-space-md text-center rounded-r-lg">Status Jurnal</th>
+                    </tr>
+                </thead>
+                <tbody class="text-body-md font-body-md divide-y-0">
+                    @forelse($recentTransactions as $index => $trx)
+                        <tr class="h-14 hover:bg-surface transition-colors cursor-pointer searchable-trx-row {{ $index % 2 === 1 ? 'bg-surface-container-low/30' : '' }}">
+                            <td class="px-space-md font-body-semibold text-primary">
+                                {{ $trx['no_trx'] }}
+                                <span class="block font-caption text-caption text-outline">{{ $trx['bukti'] }}</span>
+                            </td>
+                            <td class="px-space-md text-on-surface-variant">
+                                {{ $trx['tanggal'] }}
+                                <span class="block font-caption text-caption text-outline">{{ $trx['jam'] }}</span>
+                            </td>
+                            <td class="px-space-md text-on-surface font-body-semibold">
+                                {{ $trx['unit_nama'] }}
+                                <span class="block font-caption text-caption text-on-surface-variant">{{ $trx['keterangan'] }}</span>
+                            </td>
+                            <td class="px-space-md">
+                                @if($trx['tipe'] === 'Masuk')
+                                    <span class="inline-flex items-center gap-1 text-secondary text-label-sm font-label-sm bg-secondary/10 px-2 py-0.5 rounded-full">
+                                        <span class="material-symbols-outlined text-[14px]">arrow_downward</span> Masuk
+                                    </span>
+                                @else
+                                    <span class="inline-flex items-center gap-1 text-tertiary-container text-label-sm font-label-sm bg-tertiary-container/10 px-2 py-0.5 rounded-full">
+                                        <span class="material-symbols-outlined text-[14px]">arrow_upward</span> Keluar
+                                    </span>
+                                @endif
+                            </td>
+                            <td class="px-space-md font-body-semibold {{ $trx['tipe'] === 'Masuk' ? 'text-on-surface' : 'text-tertiary' }}">
+                                Rp {{ number_format($trx['nominal'], 0, ',', '.') }}
+                            </td>
+                            <td class="px-space-md">
+                                <div class="flex items-center gap-1.5 text-on-surface">
+                                    <span class="w-5 h-5 rounded-full {{ $trx['petugas_badge'] }} text-caption flex items-center justify-center font-bold">{{ $trx['petugas_inisial'] }}</span>
+                                    <span>{{ $trx['petugas'] }}</span>
+                                </div>
+                            </td>
+                            <td class="px-space-md text-center">
+                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-caption font-body-semibold {{ $trx['status'] === 'Dibatalkan' ? 'bg-tertiary-container/10 text-tertiary-container' : 'bg-secondary/10 text-secondary' }}">
+                                    <span class="w-1.5 h-1.5 rounded-full {{ $trx['status'] === 'Dibatalkan' ? 'bg-tertiary-container' : 'bg-secondary' }}"></span>
+                                    {{ $trx['status'] }}
+                                </span>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="7" class="px-space-md py-6 text-center text-caption text-outline">
+                                Belum ada transaksi terbaru untuk unit usaha terpilih.
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    </div>
+@endsection
+
+@push('scripts')
+<script>
+    function selectScope(scope) {
+        document.getElementById('scope-input').value = scope;
+        document.getElementById('dashboard-filter-form').submit();
+    }
+
+    function toggleCustomRange() {
+        document.getElementById('scope-input').value = 'kustom';
+        const box = document.getElementById('custom-date-box');
+        box.classList.toggle('hidden');
+        box.classList.toggle('flex');
+    }
+
+    // Pencarian cepat transaksi pada tabel feed
+    document.getElementById('global-trx-search')?.addEventListener('input', function (e) {
+        const keyword = e.target.value.toLowerCase();
+        document.querySelectorAll('#tabel-transaksi-terakhir tbody tr.searchable-trx-row').forEach(row => {
+            row.style.display = row.textContent.toLowerCase().includes(keyword) ? '' : 'none';
+        });
+    });
+</script>
+@endpush

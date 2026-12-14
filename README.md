@@ -5,8 +5,8 @@ Sistem informasi manajemen Badan Usaha Milik Desa (BUMDes) berbasis **Laravel
 usaha, pelanggan layanan air, tagihan, pembayaran, transaksi keuangan, jurnal,
 laporan, audit log, serta registrasi BUMDes multi-tenant.
 
-> Branch `main` memuat dokumen arsitektur dan halaman panduan ini. **Kode
-> sumber aplikasi Laravel ada di branch [`dev`](https://github.com/Luftschloss06/BUMDes-ASP-/tree/dev).**
+> Branch `main` memuat dokumen arsitektur dan kode sumber aplikasi Laravel.
+> Branch `dev` dipakai untuk pengembangan.
 
 ## Status rilis
 
@@ -14,10 +14,11 @@ laporan, audit log, serta registrasi BUMDes multi-tenant.
 |---|---|
 | Versi | `v1.1.4` |
 | Status | Feature freeze; demo untuk pengujian SUS |
+| Peran | `admin`, `pengelola`, `direktur`, `pemdes` |
 | Aplikasi online | [desatirta.up.railway.app](https://desatirta.up.railway.app) |
-| Kode sumber | [branch `dev`](https://github.com/Luftschloss06/BUMDes-ASP-/tree/dev) |
-| Catatan rilis | [CHANGELOG.md](https://github.com/Luftschloss06/BUMDes-ASP-/blob/dev/CHANGELOG.md) |
-| Serah terima deploy | [HANDOVER.md](https://github.com/Luftschloss06/BUMDes-ASP-/blob/dev/HANDOVER.md) |
+| Kode sumber | [branch `main`](https://github.com/Luftschloss06/BUMDes-ASP-/tree/main) |
+| Catatan rilis | [CHANGELOG.md](https://github.com/Luftschloss06/BUMDes-ASP-/blob/main/CHANGELOG.md) |
+| Serah terima deploy | [HANDOVER.md](https://github.com/Luftschloss06/BUMDes-ASP-/blob/main/HANDOVER.md) |
 
 ## Akses aplikasi
 
@@ -35,7 +36,7 @@ Semua akun memakai kata sandi **`rahasia123`**.
 | Peran | Username | Halaman setelah masuk | Kegunaan utama |
 |---|---|---|---|
 | Admin | `admin.platform1` | Registrasi BUMDes | Mendaftarkan BUMDes baru serta mengelola akun dan peran |
-| Pengelola | `pengelola.bd01` | Dashboard Pengelola | Mencatat transaksi, tagihan, pembayaran, unit usaha, dan data master |
+| Pengelola | `pengelola.bd01` | Dashboard Pengelola | Mencatat transaksi, tagihan, pembayaran, unit usaha, data master, serta akun Direktur/Pemdes |
 | Direktur | `direktur.bd01` | Dashboard Direktur BUMDes | Melihat ringkasan kinerja, laporan, tunggakan, dan transaksi (baca saja) |
 | Pemdes | `pemdes.bd01` | Dashboard Pengawasan Pemerintah Desa | Memantau keuangan desa, transaksi (baca saja), ekspor laporan, dan MUSDES |
 
@@ -57,8 +58,8 @@ menampilkan pesan "NIK/akun, kata sandi, atau wewenang tidak cocok."
 
 | Lokasi | Isi |
 |---|---|
-| `main` | Dokumen arsitektur dan panduan penggunaan (halaman ini) |
-| `dev` | Kode sumber aplikasi Laravel versi terbaru |
+| `main` | Dokumen arsitektur dan kode sumber aplikasi Laravel |
+| `dev` | Branch pengembangan aplikasi |
 | Tag `v1.1.4` | Rilis aplikasi terbaru |
 
 Dokumen arsitektur pada `main` tersusun dalam folder:
@@ -67,19 +68,22 @@ Dokumen arsitektur pada `main` tersusun dalam folder:
 - `04_Technology`, `05_Opportunities`, `06_Governance`
 - `07_Evidence`, `08_Source`, `09_Pitch`
 
+Diagram arsitektur aplikasi tersedia di `03_Application/Arsitektur Monolith.png`
+dan `03_Application/Pola MVC dan Service Layer.png`.
+
 ## Dokumentasi
 
-- [Panduan deployment](https://github.com/Luftschloss06/BUMDes-ASP-/blob/dev/DEPLOYMENT.md)
-- [Checklist deploy singkat](https://github.com/Luftschloss06/BUMDes-ASP-/blob/dev/deploy/README.md)
-- [Serah terima ke tim jaringan/server](https://github.com/Luftschloss06/BUMDes-ASP-/blob/dev/HANDOVER.md)
-- [Skema dan impor database](https://github.com/Luftschloss06/BUMDes-ASP-/blob/dev/database/mysql/README.md)
+- [Panduan deployment](https://github.com/Luftschloss06/BUMDes-ASP-/blob/main/DEPLOYMENT.md)
+- [Checklist deploy singkat](https://github.com/Luftschloss06/BUMDes-ASP-/blob/main/deploy/README.md)
+- [Serah terima ke tim jaringan/server](https://github.com/Luftschloss06/BUMDes-ASP-/blob/main/HANDOVER.md)
+- [Skema dan impor database](https://github.com/Luftschloss06/BUMDes-ASP-/blob/main/database/mysql/README.md)
 
 ## Menjalankan di lokal
 
-Jalankan dari branch `dev`, bukan `main`:
+Jalankan dari branch `main`:
 
 ```bash
-git clone --branch dev https://github.com/Luftschloss06/BUMDes-ASP-.git
+git clone --branch main https://github.com/Luftschloss06/BUMDes-ASP-.git
 cd BUMDes-ASP-
 composer install
 cp .env.example .env

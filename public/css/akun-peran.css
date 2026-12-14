@@ -1,0 +1,84 @@
+/* Base & Scrollbar sesuai code.html */
+@layer base {
+    html, body {
+        margin: 0;
+        padding: 0;
+    }
+    body {
+        overscroll-behavior: none;
+    }
+    main > :first-child {
+        margin-top: 0 !important;
+    }
+    main > :last-child {
+        margin-bottom: 0 !important;
+    }
+}
+
+::-webkit-scrollbar {
+    display: none;
+}
+
+.material-symbols-outlined {
+    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    line-height: 1;
+    user-select: none;
+}
+
+.material-symbols-filled {
+    font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+
+/* Penanda visual filter yang sedang aktif (select filter) */
+select.is-filter-active {
+    background-color: #d0e6c4 !important;
+    color: #1e3527 !important;
+    border-color: #516449 !important;
+    box-shadow: 0 0 0 1px rgba(81, 100, 73, 0.45), 0 1px 2px rgba(20, 30, 23, 0.08) !important;
+    font-weight: 600 !important;
+}
+
+select.is-filter-active option {
+    background-color: #ffffff;
+    color: #141e17;
+    font-weight: 400;
+}
+
+/* Angka tabular agar nominal Rupiah & metrik sejajar rapi */
+main,
+table,
+th,
+td,
+input[type="number"],
+.font-metric-lg,
+.font-metric-md,
+.tabular-nums {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1, "cv05" 1;
+}
+
+/* Mode Cetak Berita Acara Hak Akses */
+@media print {
+    aside,
+    header,
+    #form-filter,
+    #btn-open-modal,
+    .no-print {
+        display: none !important;
+    }
+
+    #main-shell {
+        padding-left: 0 !important;
+    }
+
+    main {
+        padding-top: 0 !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+        background: #ffffff !important;
+    }
+
+    body {
+        background: #ffffff !important;
+    }
+}
