@@ -7,7 +7,6 @@ use App\Support\Tenant;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 class DashboardDirekturController extends Controller
 {
@@ -229,87 +228,6 @@ class DashboardDirekturController extends Controller
         ), static fn ($value): bool => $value !== null);
         $averageMargin = $marginValues ? array_sum($marginValues) / count($marginValues) : 0.0;
 
-        $auditLogs = $service->auditTerbaru($unitId, 6)->map(function ($row): array {
-            $aksi = strtoupper((string) $row->aksi);
-            $sesudah = $this->decodeJson($row->nilai_sesudah);
-            $sebelum = $this->decodeJson($row->nilai_sebelum);
-
-            $ringkasan = $sesudah['alasan_pembatalan']
-                ?? $sesudah['keterangan']
-                ?? $sesudah['nomor_transaksi']
-                ?? ($row->entitas . ($row->entitas_id ? ' #' . $row->entitas_id : ''));
-
-            if (is_array($ringkasan)) {
-                $ringkasan = json_encode($ringkasan, JSON_UNESCAPED_UNICODE);
-            }
-
-            $icon = match ($aksi) {
-                'BUAT' => 'add_circle',
-                'UBAH' => 'edit_note',
-                'BATAL' => 'cancel',
-                'LOGIN' => 'login',
-                'EKSPOR' => 'download',
-                default => 'history',
-            };
-
-            $iconClass = match ($aksi) {
-                'BUAT' => 'bg-primary/10 text-primary',
-                'UBAH' => 'bg-secondary-container text-on-secondary-container',
-                'BATAL' => 'bg-tertiary-fixed text-tertiary-container',
-                default => 'bg-surface-container text-on-surface-variant',
-            };
-
-            $waktu = $row->waktu ? Carbon::parse($row->waktu) : null;
-
-            return [
-                'judul' => Str::headline(strtolower($aksi)) . ' ' . str_replace('_', ' ', (string) $row->entitas),
-                'waktu' => $waktu ? $waktu->translatedFormat('d M, H:i') . ' WIB' : '-',
-                'icon' => $icon,
-                'icon_class' => $iconClass,
-                'deskripsi' => 'Oleh ' . ($row->pengguna_nama ?: 'Sistem')
-                    . ($row->nama_unit ? ' • ' . $row->nama_unit : '')
-                    . ' • ' . Str::limit((string) $ringkasan, 120),
-            ];
-        })->all();
-
-        $auditCounters = [
-            'hari_ini' => (int) DB::table('transaksi')
-                ->where('bumdes_id', Tenant::id())
-                ->whereDate('tanggal', Carbon::now()->toDateString())
-                ->where('status', 'aktif')
-                ->count(),
-            'koreksi_valid' => (int) DB::table('audit_log')
-                ->where('bumdes_id', Tenant::id())
-                ->where('entitas', 'transaksi')
-                ->whereIn('aksi', ['UBAH', 'BATAL'])
-                ->whereBetween('waktu', [$start->toDateTimeString(), $end->toDateTimeString()])
-                ->count(),
-            'batal_audit' => (int) DB::table('transaksi')
-                ->where('bumdes_id', Tenant::id())
-                ->where('status', 'dibatalkan')
-                ->whereBetween('tanggal', [$start->toDateString(), $end->toDateString()])
-                ->count(),
-        ];
-
-        $significantTransactions = $service->transaksiSignifikan($unitId, $start, $end)->map(function ($row): array {
-            $masuk = $row->jenis === 'pemasukan';
-            $tanggal = Carbon::parse($row->tanggal)->translatedFormat('d M Y');
-
-            return [
-                'unit_key' => (string) $row->unit_usaha_id,
-                'judul' => $row->keterangan ?: 'Transaksi ' . $row->nomor_transaksi,
-                'meta' => $row->nama_unit . ' • ' . $tanggal . ' • Ref: ' . $row->nomor_transaksi,
-                'icon' => $masuk ? 'call_received' : 'payments',
-                'icon_class' => $masuk
-                    ? 'bg-secondary-container text-on-secondary-container'
-                    : 'bg-tertiary-fixed text-tertiary-container',
-                'nominal_label' => ($masuk ? '+' : '-') . 'Rp ' . number_format((float) $row->jumlah, 0, ',', '.'),
-                'nominal_class' => $masuk ? 'text-primary' : 'text-tertiary-container',
-                'status_label' => 'Tercatat Aktif',
-                'status_class' => $masuk ? 'text-secondary font-body-semibold' : 'text-on-surface-variant',
-            ];
-        })->all();
-
         $profile = DB::table('bumdes_profiles')
             ->where('bumdes_code', Tenant::code())
             ->first();
@@ -341,9 +259,6 @@ class DashboardDirekturController extends Controller
             'totalTransaksi' => $matrixTransaksi,
             'jumlahUnit' => count($unitMatrix),
             'unitAktif' => $unitAktif,
-            'auditCounters' => $auditCounters,
-            'auditLogs' => $auditLogs,
-            'significantTransactions' => $significantTransactions,
             'trendChart' => $trendChart,
             'chartTicks' => $chartTicks,
             'trendRangeLabel' => $trendRangeLabel,
@@ -491,19 +406,5 @@ class DashboardDirekturController extends Controller
         $label = ($growth >= 0 ? '+' : '') . number_format($growth, 1, ',', '.') . '%';
 
         return [$label, $growth > 0 ? 'up' : ($growth < 0 ? 'down' : 'flat')];
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function decodeJson(?string $value): array
-    {
-        if (! $value) {
-            return [];
-        }
-
-        $decoded = json_decode($value, true);
-
-        return is_array($decoded) ? $decoded : [];
     }
 }

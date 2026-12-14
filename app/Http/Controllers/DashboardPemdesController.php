@@ -194,13 +194,8 @@ class DashboardPemdesController extends Controller
         $startDate = $start->toDateString();
         $endDate = $end->toDateString();
         $current = $this->totals($startDate, $endDate, $selectedUnit);
-        $previous = $this->previousTotals($startDate, $endDate, $selectedUnit);
         $labaBersih = $current['pemasukan'] - $current['beban'];
-        $rasioBeban = $current['pemasukan'] > 0 ? ($current['beban'] / $current['pemasukan']) * 100 : 0.0;
-        $margin = $current['pemasukan'] > 0 ? ($labaBersih / $current['pemasukan']) * 100 : 0.0;
         $profile = DB::table('bumdes_profiles')->where('bumdes_code', Tenant::code())->first();
-        $growth = $this->growth($current['pemasukan'], $previous['pemasukan']);
-        $statusBeban = $rasioBeban <= 45 ? 'Rasio beban aman' : 'Perlu telaah rasio beban';
 
         return [
             'periodOptions' => $periodOptions,
@@ -211,18 +206,12 @@ class DashboardPemdesController extends Controller
                 ? trim(implode(', ', array_filter([$profile->nama_desa, $profile->kecamatan, $profile->kabupaten])))
                 : 'Data profil desa belum diisi',
             'entitasNama' => $profile->nama_bumdes ?? 'BUMDes Tirta Mandiri Sejahtera',
-            'pengawasNama' => auth()->user()?->name ?? 'Pemerintah Desa',
             'statusKunciBuku' => 'Data transaksi sah sampai ' . $end->translatedFormat('d F Y'),
             'periodRangeLabel' => $start->translatedFormat('d M Y') . ' - ' . $end->translatedFormat('d M Y'),
             'metrics' => [
                 'pemasukan' => $current['pemasukan'],
-                'growth' => $this->growthLabel($growth),
-                'growth_positive' => $growth >= 0,
                 'beban' => $current['beban'],
-                'rasio_beban' => number_format($rasioBeban, 1, ',', '.') . '% dari omzet',
-                'efisiensi_pagu' => $statusBeban,
                 'laba_bersih' => $labaBersih,
-                'marjin' => 'Margin ' . number_format($margin, 1, ',', '.') . '%',
                 'jumlah_transaksi' => $current['jumlah'],
             ],
             'dividen' => $this->dividen($labaBersih),
@@ -286,7 +275,7 @@ class DashboardPemdesController extends Controller
         return null;
     }
 
-    /** @return array{pemasukan: float, beban: float, jumlah: int, void: int} */
+    /** @return array{pemasukan: float, beban: float, jumlah: int} */
     private function totals(string $startDate, string $endDate, string $selectedUnit): array
     {
         $base = $this->baseQuery($startDate, $endDate, $selectedUnit);
@@ -295,45 +284,7 @@ class DashboardPemdesController extends Controller
             'pemasukan' => (float) (clone $base)->where('t.jenis_arus', 'in')->sum('t.nominal'),
             'beban' => (float) (clone $base)->where('t.jenis_arus', 'out')->sum('t.nominal'),
             'jumlah' => (int) (clone $base)->count('t.id'),
-            'void' => $this->voidCount($startDate, $endDate, $selectedUnit),
         ];
-    }
-
-    private function voidCount(string $startDate, string $endDate, string $selectedUnit): int
-    {
-        $query = DB::table('transaksi_keuangans as t')
-            ->where('t.bumdes_code', Tenant::code())
-            ->where('t.status', 'voided')
-            ->whereBetween(DB::raw('DATE(t.tanggal_transaksi)'), [$startDate, $endDate]);
-
-        if ($selectedUnit !== 'all' && ($unitId = $this->unitId($selectedUnit)) !== null) {
-            $query->where('t.unit_usaha_id', $unitId);
-        }
-
-        return (int) $query->count('t.id');
-    }
-
-    /** @return array{pemasukan: float, beban: float} */
-    private function previousTotals(string $startDate, string $endDate, string $selectedUnit): array
-    {
-        $start = Carbon::parse($startDate);
-        $end = Carbon::parse($endDate);
-        $days = max(1, $start->diffInDays($end) + 1);
-        $previousEnd = $start->copy()->subDay();
-        $previousStart = $previousEnd->copy()->subDays($days - 1);
-        $previous = $this->totals($previousStart->toDateString(), $previousEnd->toDateString(), $selectedUnit);
-
-        return ['pemasukan' => $previous['pemasukan'], 'beban' => $previous['beban']];
-    }
-
-    private function growth(float $current, float $previous): float
-    {
-        return abs($previous) < 0.01 ? ($current > 0 ? 100.0 : 0.0) : (($current - $previous) / abs($previous)) * 100;
-    }
-
-    private function growthLabel(float $growth): string
-    {
-        return ($growth >= 0 ? '+' : '') . number_format($growth, 1, ',', '.') . '%';
     }
 
     /** @return array{pades: int, modal: int, cadangan: int, sosial: int} */

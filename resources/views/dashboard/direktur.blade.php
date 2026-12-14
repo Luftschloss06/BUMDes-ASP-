@@ -13,10 +13,6 @@
             <div class="flex flex-col min-w-0">
                 <div class="flex items-center gap-space-sm flex-wrap">
                     <span class="font-headline-sm text-headline-sm text-on-surface">Dashboard Eksekutif Direktur BUMDes</span>
-                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm">
-                        <span class="material-symbols-outlined text-[14px]">lock</span>
-                        Mode Peninjauan Strategis
-                    </span>
                 </div>
                 <p class="font-caption text-caption text-on-surface-variant mt-0.5 truncate">
                     {{ $bumdesNama }} • Direktur: {{ $direkturNama }}
@@ -32,10 +28,6 @@
                 </div>
             </div>
             <div class="h-8 w-px bg-surface-variant hidden lg:block mx-1"></div>
-            <button type="button" onclick="openComplianceModal()" class="flex items-center gap-1.5 px-space-md py-2 rounded-lg bg-surface-container-lowest text-primary hover:bg-surface-container transition-colors shadow-sm font-label-md text-label-md">
-                <span class="material-symbols-outlined text-[18px]">verified_user</span>
-                <span>Kepatuhan Kemendesa</span>
-            </button>
             <a href="{{ route('laporan-laba-rugi') }}" class="flex items-center gap-1.5 px-space-md py-2 rounded-lg bg-primary text-on-primary hover:bg-primary-container transition-colors shadow-sm font-label-md text-label-md">
                 <span class="material-symbols-outlined text-[18px]">bar_chart</span>
                 <span>Ikhtisar Direksi</span>
@@ -85,7 +77,7 @@
     </form>
 
     <!-- Primary Executive KPI Bento Grid -->
-    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-gutter-desktop mb-space-xl">
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-gutter-desktop mb-space-xl">
         <!-- KPI 1: Total Pemasukan -->
         <div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
             <div class="absolute -right-3 -bottom-3 w-20 h-20 bg-secondary-container/40 rounded-full blur-xl group-hover:scale-125 transition-transform pointer-events-none"></div>
@@ -95,32 +87,8 @@
                     <span class="material-symbols-outlined text-[20px]">trending_up</span>
                 </div>
             </div>
-            <div class="font-metric-lg text-metric-lg text-primary tracking-tight mb-space-xs">
+            <div class="font-metric-lg text-metric-lg text-primary tracking-tight">
                 Rp {{ number_format($kpi['pemasukan'], 0, ',', '.') }}
-            </div>
-            <div class="flex items-center gap-space-xs font-caption text-caption">
-                <span class="inline-flex items-center {{ $kpi['growth_mom_arah'] === 'down' ? 'text-tertiary-container' : 'text-secondary' }} font-body-semibold">
-                    @if($kpi['growth_mom_arah'] === 'flat')
-                        <span class="material-symbols-outlined text-[16px]">remove</span>
-                    @else
-                        <span class="material-symbols-outlined text-[16px]">{{ $kpi['growth_mom_arah'] === 'down' ? 'arrow_downward' : 'arrow_upward' }}</span>
-                    @endif
-                    {{ $kpi['growth_mom'] }}
-                </span>
-                <span class="text-on-surface-variant">vs periode sebelumnya (MoM)</span>
-            </div>
-            <div class="mt-space-md pt-space-xs flex justify-between items-center text-caption font-caption text-outline">
-                <span>{{ $kpi['target'] > 0 ? 'Target Bulanan: Rp ' . number_format($kpi['target'], 0, ',', '.') : 'Target bulanan belum ditetapkan' }}</span>
-                @if($kpi['target'] > 0)
-                    <span class="text-primary font-body-semibold">{{ number_format($kpi['target_achievement'], 1) }}%</span>
-                @endif
-            </div>
-            <div class="w-full h-1.5 bg-surface-container rounded-full mt-1.5 overflow-hidden">
-                <div class="h-full bg-primary rounded-full" style="width: {{ $kpi['target_bar'] }}%;"></div>
-            </div>
-            <div class="mt-space-xs flex justify-between items-center text-caption font-caption text-outline">
-                <span>Jumlah Transaksi Aktif</span>
-                <span class="text-on-surface font-body-semibold">{{ number_format($kpi['jumlah_transaksi'], 0, ',', '.') }}</span>
             </div>
         </div>
 
@@ -133,21 +101,8 @@
                     <span class="material-symbols-outlined text-[20px]">payments</span>
                 </div>
             </div>
-            <div class="font-metric-lg text-metric-lg text-tertiary-container tracking-tight mb-space-xs">
+            <div class="font-metric-lg text-metric-lg text-tertiary-container tracking-tight">
                 Rp {{ number_format($kpi['beban'], 0, ',', '.') }}
-            </div>
-            <div class="flex items-center gap-space-xs font-caption text-caption">
-                <span class="inline-flex items-center text-secondary font-body-semibold">
-                    <span class="material-symbols-outlined text-[16px]">check_circle</span> Rasio Beban {{ $kpi['rasio_beban'] }}
-                </span>
-                <span class="text-on-surface-variant">dari omzet (Batas aman &lt;45%)</span>
-            </div>
-            <div class="mt-space-md pt-space-xs flex justify-between items-center text-caption font-caption text-outline">
-                <span>Beban per Transaksi Aktif</span>
-                <span class="text-on-surface font-body-semibold">Rp {{ number_format($kpi['jumlah_transaksi'] > 0 ? $kpi['beban'] / $kpi['jumlah_transaksi'] : 0, 0, ',', '.') }}</span>
-            </div>
-            <div class="w-full h-1.5 bg-surface-container rounded-full mt-1.5 overflow-hidden">
-                <div class="h-full bg-tertiary-fixed-dim rounded-full" style="width: {{ $kpi['rasio_beban_bar'] }}%;"></div>
             </div>
         </div>
 
@@ -160,45 +115,8 @@
                     <span class="material-symbols-outlined text-[20px]">account_balance_wallet</span>
                 </div>
             </div>
-            <div class="font-metric-lg text-metric-lg text-primary tracking-tight mb-space-xs">
+            <div class="font-metric-lg text-metric-lg text-primary tracking-tight">
                 Rp {{ number_format($kpi['laba_bersih'], 0, ',', '.') }}
-            </div>
-            <div class="flex items-center gap-space-xs font-caption text-caption">
-                <span class="inline-flex items-center {{ $kpi['laba_bersih'] < 0 ? 'text-tertiary-container' : 'text-primary' }} font-body-semibold">
-                    <span class="material-symbols-outlined text-[16px]">show_chart</span> Net Margin {{ $kpi['net_margin'] }}
-                </span>
-                <span class="text-on-surface-variant">{{ $kpi['laba_bersih'] >= 0 ? 'Surplus periode berjalan' : 'Defisit periode berjalan' }}</span>
-            </div>
-            <div class="mt-space-md pt-space-xs flex justify-between items-center text-caption font-caption text-outline">
-                <span>Estimasi Alokasi PADes (40%)</span>
-                <span class="text-primary font-body-semibold">Rp {{ number_format($kpi['alokasi_pades'], 0, ',', '.') }}</span>
-            </div>
-            <div class="w-full h-1.5 bg-surface-container rounded-full mt-1.5 overflow-hidden">
-                <div class="h-full bg-primary rounded-full" style="width: {{ $kpi['net_margin_bar'] }}%;"></div>
-            </div>
-        </div>
-
-        <!-- KPI 4: Indeks Kesehatan & Tata Kelola -->
-        <div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
-            <div class="flex items-center justify-between mb-space-sm">
-                <span class="font-title-md text-title-md text-on-surface-variant">Kesehatan BUMDes</span>
-                <div class="w-9 h-9 rounded-lg bg-surface-container-high text-primary flex items-center justify-center">
-                    <span class="material-symbols-outlined text-[20px]">health_and_safety</span>
-                </div>
-            </div>
-            <div class="flex items-baseline gap-2 mb-space-xs">
-                <span class="font-metric-lg text-metric-lg text-secondary">{{ $kpi['kesehatan_skor'] }}</span>
-                <span class="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-body-semibold">{{ $kpi['kesehatan_label'] }}</span>
-            </div>
-            <div class="flex items-center gap-space-xs font-caption text-caption text-on-surface-variant">
-                <span>Keseimbangan jurnal debit-kredit periode berjalan</span>
-            </div>
-            <div class="mt-space-md pt-space-xs flex justify-between items-center text-caption font-caption text-outline">
-                <span>Status Buku Besar</span>
-                <span class="{{ $kpi['kesehatan_bar'] >= 100 ? 'text-secondary' : 'text-tertiary-container' }} font-body-semibold">{{ $kpi['kesehatan_label'] }}</span>
-            </div>
-            <div class="w-full h-1.5 bg-surface-container rounded-full mt-1.5 overflow-hidden">
-                <div class="h-full bg-secondary rounded-full" style="width: {{ $kpi['kesehatan_bar'] }}%;"></div>
             </div>
         </div>
     </div>
@@ -275,20 +193,20 @@
                 <p class="font-caption text-caption text-on-surface-variant mb-space-md">Pangsa pembentukan laba bersih total Rp {{ number_format($totalLaba, 0, ',', '.') }}</p>
 
                 <!-- Donut Visualization -->
-                <div class="relative w-44 h-44 mx-auto my-2 flex items-center justify-center">
+                <div class="relative w-56 h-56 mx-auto my-2 flex items-center justify-center">
                     <svg class="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
                         <circle class="text-surface-container" cx="50" cy="50" fill="transparent" r="38" stroke="currentColor" stroke-width="14"></circle>
                         @foreach($donutSegments as $segment)
                             <circle class="{{ $segment['stroke_class'] }}" cx="50" cy="50" fill="transparent" r="38" stroke="currentColor" stroke-dasharray="{{ $segment['dash'] }} 238.76" stroke-dashoffset="{{ $segment['offset'] }}" stroke-width="14"></circle>
                         @endforeach
                     </svg>
-                    <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                    <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-4">
                         <span class="font-caption text-caption text-on-surface-variant">Penopang Utama</span>
                         @if($donutTop)
-                            <span class="font-metric-md text-metric-md text-primary leading-tight">{{ $donutTop['persen'] }}</span>
-                            <span class="font-label-sm text-label-sm text-secondary font-body-semibold">{{ \Illuminate\Support\Str::limit($donutTop['nama'], 18) }}</span>
+                            <span class="font-metric-lg text-metric-lg text-primary leading-tight">{{ $donutTop['persen'] }}</span>
+                            <span class="font-label-sm text-label-sm text-secondary font-body-semibold leading-tight break-words max-w-[150px]">{{ \Illuminate\Support\Str::limit($donutTop['nama'], 30) }}</span>
                         @else
-                            <span class="font-metric-md text-metric-md text-outline leading-tight">0,0%</span>
+                            <span class="font-metric-lg text-metric-lg text-outline leading-tight">0,0%</span>
                             <span class="font-label-sm text-label-sm text-outline font-body-semibold">Belum ada data</span>
                         @endif
                     </div>
@@ -318,16 +236,9 @@
         <div class="p-space-lg bg-surface-container-low flex flex-col md:flex-row md:items-center justify-between gap-space-md">
             <div>
                 <div class="flex items-center gap-2">
-                    <h3 class="font-headline-sm text-headline-sm text-on-surface">Matriks Performa Komparatif Seluruh Unit Usaha</h3>
+                    <h3 class="font-headline-sm text-headline-sm text-on-surface">Matriks Performa Seluruh Unit Usaha</h3>
                     <span class="font-caption text-caption px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-body-semibold">{{ $jumlahUnit }} Unit Terdata</span>
                 </div>
-                <p class="font-caption text-caption text-on-surface-variant mt-0.5">Penetapan akuntabilitas finansial, beban operasional, dan kepatuhan audit per unit usaha.</p>
-            </div>
-            <div class="flex items-center gap-space-sm">
-                <span class="font-caption text-caption text-on-surface-variant flex items-center gap-1 bg-surface-container-lowest px-3 py-1.5 rounded-lg shadow-sm">
-                    <span class="material-symbols-outlined text-[16px] text-primary">info</span>
-                    Data terenkripsi dan tersinkronisasi otomatis dengan Buku Besar Pengelola.
-                </span>
             </div>
         </div>
 
@@ -427,141 +338,14 @@
         </div>
     </div>
 
-    <!-- Dual Column: Governance/Audit Monitoring & Significant Transactions Watchlist -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-desktop mb-space-xl">
-        <!-- Governance & Risk Oversight (Audit Log Feed) -->
-        <div class="lg:col-span-6 bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col justify-between">
-            <div>
-                <div class="flex items-center justify-between mb-space-sm">
-                    <div class="flex items-center gap-2">
-                        <div class="w-8 h-8 rounded-lg bg-primary text-on-primary flex items-center justify-center shrink-0">
-                            <span class="material-symbols-outlined text-[18px]">verified</span>
-                        </div>
-                        <div>
-                            <h3 class="font-headline-sm text-headline-sm text-on-surface">Integritas &amp; Audit Log Harian</h3>
-                            <p class="font-caption text-caption text-on-surface-variant">Pengawasan tata kelola entri akuntansi (SOP Pengelola Operasional)</p>
-                        </div>
-                    </div>
-                    <span class="font-caption text-caption px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container font-body-semibold">
-                        Status: Tertib
-                    </span>
-                </div>
-
-                <!-- Activity Metric Counters -->
-                <div class="grid grid-cols-3 gap-space-sm my-space-md">
-                    <div class="p-space-sm rounded-lg bg-surface-container text-center">
-                        <div class="font-metric-md text-metric-md text-primary">{{ $auditCounters['hari_ini'] }}</div>
-                        <div class="font-caption text-caption text-on-surface-variant">Transaksi Hari Ini</div>
-                    </div>
-                    <div class="p-space-sm rounded-lg bg-surface-container text-center">
-                        <div class="font-metric-md text-metric-md text-secondary">{{ $auditCounters['koreksi_valid'] }}</div>
-                        <div class="font-caption text-caption text-on-surface-variant">Koreksi Valid</div>
-                    </div>
-                    <div class="p-space-sm rounded-lg bg-surface-container text-center">
-                        <div class="font-metric-md text-metric-md text-tertiary-container">{{ $auditCounters['batal_audit'] }}</div>
-                        <div class="font-caption text-caption text-on-surface-variant">Batal &amp; Catat Audit</div>
-                    </div>
-                </div>
-
-                <!-- Recent Audit Log Entries List -->
-                <div class="space-y-space-sm">
-                    @forelse($auditLogs as $log)
-                        <div class="p-3 rounded-lg bg-surface-container-low flex items-start gap-3 searchable-executive-item">
-                            <div class="w-7 h-7 rounded-full {{ $log['icon_class'] }} flex items-center justify-center shrink-0 mt-0.5">
-                                <span class="material-symbols-outlined text-[16px]">{{ $log['icon'] }}</span>
-                            </div>
-                            <div class="flex-1 min-w-0">
-                                <div class="flex items-center justify-between">
-                                    <span class="font-body-semibold text-body-semibold text-on-surface truncate">{{ $log['judul'] }}</span>
-                                    <span class="font-caption text-caption text-outline">{{ $log['waktu'] }}</span>
-                                </div>
-                                <p class="font-caption text-caption text-on-surface-variant">
-                                    {{ $log['deskripsi'] }}
-                                </p>
-                            </div>
-                        </div>
-                    @empty
-                        <div class="p-6 rounded-lg bg-surface-container-low text-center font-caption text-caption text-outline">
-                            Belum ada aktivitas audit pada lingkup unit dan periode ini.
-                        </div>
-                    @endforelse
-                </div>
-            </div>
-
-            <div class="mt-space-md pt-space-sm border-t-0 flex items-center justify-between">
-                <span class="font-caption text-caption text-outline">Log tersimpan permanen dan tidak dapat dihapus.</span>
-                <a href="{{ route('audit-log.index') }}" class="font-label-md text-label-md text-primary font-body-semibold hover:underline flex items-center gap-1">
-                    Buka Seluruh Audit Log
-                    <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
-                </a>
-            </div>
-        </div>
-
-        <!-- Significant Transactions Watchlist (> Rp 3.000.000) -->
-        <div class="lg:col-span-6 bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col justify-between">
-            <div>
-                <div class="flex items-center justify-between mb-space-sm">
-                    <div class="flex items-center gap-2">
-                        <div class="w-8 h-8 rounded-lg bg-tertiary-fixed text-tertiary-container flex items-center justify-center shrink-0">
-                            <span class="material-symbols-outlined text-[18px]">policy</span>
-                        </div>
-                        <div>
-                            <h3 class="font-headline-sm text-headline-sm text-on-surface">Peninjauan Transaksi Signifikan</h3>
-                            <p class="font-caption text-caption text-on-surface-variant">Pencairan &amp; penerimaan dana nominal besar (&gt; Rp 3.000.000)</p>
-                        </div>
-                    </div>
-                    <span class="font-caption text-caption px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant">
-                        {{ $periodLabels[$selectedPeriod] ?? '-' }}
-                    </span>
-                </div>
-
-                <div class="space-y-space-sm mt-space-md">
-                    @forelse($significantTransactions as $trx)
-                        <div class="p-3.5 rounded-lg bg-surface-container-low flex items-center justify-between gap-space-md searchable-executive-item">
-                            <div class="flex items-center gap-3 min-w-0">
-                                <div class="w-9 h-9 rounded-lg {{ $trx['icon_class'] }} flex items-center justify-center shrink-0">
-                                    <span class="material-symbols-outlined text-[20px]">{{ $trx['icon'] }}</span>
-                                </div>
-                                <div class="min-w-0">
-                                    <div class="font-body-semibold text-body-semibold text-on-surface truncate">{{ $trx['judul'] }}</div>
-                                    <div class="font-caption text-caption text-on-surface-variant">{{ $trx['meta'] }}</div>
-                                </div>
-                            </div>
-                            <div class="text-right shrink-0">
-                                <div class="font-body-semibold text-body-semibold {{ $trx['nominal_class'] }}">{{ $trx['nominal_label'] }}</div>
-                                <span class="font-label-sm text-label-sm {{ $trx['status_class'] }}">{{ $trx['status_label'] }}</span>
-                            </div>
-                        </div>
-                    @empty
-                        <div class="p-6 rounded-lg bg-surface-container-low text-center font-caption text-caption text-outline">
-                            Tidak ada transaksi di atas Rp 3.000.000 pada lingkup unit terpilih.
-                        </div>
-                    @endforelse
-                </div>
-            </div>
-
-            <div class="mt-space-md pt-space-sm border-t-0 flex items-center justify-between">
-                <span class="font-caption text-caption text-on-surface-variant">Menampilkan {{ count($significantTransactions) }} transaksi bernilai di atas ambang batas pengawasan.</span>
-                <a href="{{ route('transaksi-keuangan.index') }}" class="font-label-md text-label-md text-primary font-body-semibold hover:underline flex items-center gap-1">
-                    Pantau Transaksi Lengkap
-                    <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
-                </a>
-            </div>
-        </div>
-    </div>
-
     <!-- Executive Fast Access & Operational Governance Notice -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-desktop mb-space-lg">
         <!-- Quick Access Hub for Director (Read-Only) -->
-        <div class="lg:col-span-8 bg-surface-container-lowest rounded-xl p-space-lg shadow-sm">
+        <div class="lg:col-span-12 bg-surface-container-lowest rounded-xl p-space-lg shadow-sm">
             <div class="flex items-center justify-between mb-space-md">
                 <div>
-                    <h3 class="font-headline-sm text-headline-sm text-on-surface">Pusat Navigasi &amp; Penelusuran Direksi</h3>
-                    <p class="font-caption text-caption text-on-surface-variant">Akses instan modul pengawasan, audit, serta perancangan kebijakan fiskal desa</p>
+                    <h3 class="font-headline-sm text-headline-sm text-on-surface">Akses Cepat</h3>
                 </div>
-                <span class="font-label-sm text-label-sm text-on-primary-fixed-variant bg-primary-fixed px-3 py-1 rounded-full font-body-semibold">
-                    Hak Akses: Penelaah
-                </span>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-space-md">
@@ -581,7 +365,7 @@
                     </div>
                     <div>
                         <div class="font-body-semibold text-body-semibold text-on-surface leading-tight">Laba Rugi Komprehensif</div>
-                        <div class="font-caption text-caption text-on-surface-variant mt-0.5">Laporan standar SAK ETAP/EP</div>
+                        <div class="font-caption text-caption text-on-surface-variant mt-0.5">Laporan laba rugi</div>
                     </div>
                 </a>
 
@@ -607,64 +391,6 @@
             </div>
         </div>
 
-        <!-- Governance Policy Callout Box -->
-        <div class="lg:col-span-4 bg-primary-container text-on-primary rounded-xl p-space-lg shadow-sm flex flex-col justify-between">
-            <div>
-                <div class="flex items-center gap-2 mb-space-sm">
-                    <span class="material-symbols-outlined text-on-primary text-[24px]">gavel</span>
-                    <h4 class="font-title-md text-title-md text-on-primary">SOP Tata Kelola Keuangan</h4>
-                </div>
-                <p class="font-caption text-caption text-on-primary-container leading-relaxed">
-                    Sesuai AD/ART dan SOP Tata Kelola {{ $bumdesNama }}:
-                </p>
-                <ul class="font-caption text-caption text-on-primary-container space-y-2 mt-space-sm">
-                    <li class="flex items-start gap-2">
-                        <span class="material-symbols-outlined text-[16px] text-secondary-container shrink-0 mt-0.5">check</span>
-                        <span>Penambahan, revisi, dan pembatalan jurnal transaksi operasional adalah wewenang <strong>Pengelola Keuangan</strong>.</span>
-                    </li>
-                    <li class="flex items-start gap-2">
-                        <span class="material-symbols-outlined text-[16px] text-secondary-container shrink-0 mt-0.5">check</span>
-                        <span>Direktur BUMDes memegang hak periksa dan pengawasan menyeluruh guna menjaga independensi audit.</span>
-                    </li>
-                </ul>
-            </div>
-
-            <div class="mt-space-md pt-space-sm border-t border-primary/40 flex items-center justify-between text-on-primary-container font-caption text-caption">
-                <span>Klarifikasi Akun? Hubungi Pengelola:</span>
-                <span class="text-on-primary font-body-semibold flex items-center gap-1">
-                    <span class="material-symbols-outlined text-[16px]">contact_support</span>
-                    Pengelola BUMDes
-                </span>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Modal Status Kepatuhan Kemendesa -->
-<div id="compliance-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 p-4">
-    <div class="bg-surface-container-lowest rounded-xl max-w-md w-full p-space-lg shadow-xl">
-        <div class="flex items-center justify-between mb-3">
-            <div class="flex items-center gap-2 text-primary font-headline-sm text-headline-sm">
-                <span class="material-symbols-outlined">verified_user</span>
-                <span>Kepatuhan Regulasi Kemendesa</span>
-            </div>
-            <button type="button" onclick="closeComplianceModal()" class="p-1 rounded-lg hover:bg-surface-container text-outline">
-                <span class="material-symbols-outlined text-[20px]">close</span>
-            </button>
-        </div>
-        <p class="font-body-md text-body-md text-on-surface-variant mb-4">
-            Pelaporan keuangan {{ $bumdesNama }} disusun mengikuti struktur baku <strong>Permendesa PDTT No. 3 Tahun 2021</strong> dan standar akuntansi <strong>SAK-ETAP</strong> berdasarkan jurnal resmi.
-        </p>
-        <div class="bg-surface-container-low rounded-lg p-3 space-y-2 text-caption font-caption text-on-surface mb-4">
-            <div class="flex justify-between"><span>Status Buku Besar:</span><strong class="{{ $kpi['kesehatan_bar'] >= 100 ? 'text-secondary' : 'text-tertiary-container' }}">{{ $kpi['kesehatan_label'] }}</strong></div>
-            <div class="flex justify-between"><span>Estimasi Alokasi PADes (40%):</span><strong class="text-primary">Rp {{ number_format($kpi['alokasi_pades'], 0, ',', '.') }}</strong></div>
-            <div class="flex justify-between"><span>Keseimbangan Debit-Kredit:</span><strong class="text-secondary">{{ $kpi['kesehatan_skor'] }} Terverifikasi</strong></div>
-        </div>
-        <div class="flex justify-end">
-            <button type="button" onclick="closeComplianceModal()" class="px-4 py-2 rounded-lg bg-primary text-on-primary font-label-md text-label-md hover:bg-primary-container">
-                Tutup
-            </button>
-        </div>
     </div>
 </div>
 @endsection
@@ -679,18 +405,6 @@
     function applyPeriodFilter(periodKey) {
         document.getElementById('filter-period-input').value = periodKey;
         document.getElementById('executive-filter-form').submit();
-    }
-
-    function openComplianceModal() {
-        const modal = document.getElementById('compliance-modal');
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-    }
-
-    function closeComplianceModal() {
-        const modal = document.getElementById('compliance-modal');
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
     }
 
     // Pencarian cepat pada tabel matriks unit, audit log, dan transaksi signifikan
