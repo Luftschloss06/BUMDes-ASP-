@@ -384,43 +384,29 @@
     function validateUnitName(val) {
         const trimmed = val.trim();
         const len = trimmed.length;
-        document.getElementById('char-counter').textContent = `${len} / 60 Karakter`;
+        const counter = document.getElementById('char-counter');
+        if (counter) counter.textContent = `${len} / 60 Karakter`;
 
         const icon = document.getElementById('name-status-icon');
-        const iconRuleName = document.getElementById('icon-rule-name');
-        const iconRuleUnique = document.getElementById('icon-rule-unique');
 
-        // Rule 1: Min length 4
-        if (len >= 4) {
-            isNameValid = true;
-            iconRuleName.textContent = 'check_circle';
-            iconRuleName.className = 'material-symbols-outlined text-[18px] text-primary shrink-0 mt-0.5';
-        } else {
-            isNameValid = false;
-            iconRuleName.textContent = 'radio_button_unchecked';
-            iconRuleName.className = 'material-symbols-outlined text-[18px] text-outline-variant shrink-0 mt-0.5';
-        }
+        // Rule 1: minimal 4 karakter
+        isNameValid = len >= 4;
 
-        // Rule 2: Duplicate check per-tenant
+        // Rule 2: nama unik di BUMDes ini
         const isDup = existingUnits.includes(trimmed.toLowerCase());
-        if (len >= 4 && !isDup) {
-            isNameUnique = true;
-            iconRuleUnique.textContent = 'check_circle';
-            iconRuleUnique.className = 'material-symbols-outlined text-[18px] text-primary shrink-0 mt-0.5';
-            icon.textContent = 'check_circle';
-            icon.className = 'material-symbols-outlined absolute right-3.5 top-2.5 text-[20px] text-secondary';
-        } else if (isDup) {
-            isNameUnique = false;
-            iconRuleUnique.textContent = 'error';
-            iconRuleUnique.className = 'material-symbols-outlined text-[18px] text-error shrink-0 mt-0.5';
-            icon.textContent = 'error';
-            icon.className = 'material-symbols-outlined absolute right-3.5 top-2.5 text-[20px] text-error';
-        } else {
-            isNameUnique = false;
-            iconRuleUnique.textContent = 'radio_button_unchecked';
-            iconRuleUnique.className = 'material-symbols-outlined text-[18px] text-outline-variant shrink-0 mt-0.5';
-            icon.textContent = 'help_outline';
-            icon.className = 'material-symbols-outlined absolute right-3.5 top-2.5 text-[20px] text-outline-variant';
+        isNameUnique = isNameValid && !isDup;
+
+        if (icon) {
+            if (isNameValid && isNameUnique) {
+                icon.textContent = 'check_circle';
+                icon.className = 'material-symbols-outlined absolute right-3.5 top-2.5 text-[20px] text-secondary';
+            } else if (isDup) {
+                icon.textContent = 'error';
+                icon.className = 'material-symbols-outlined absolute right-3.5 top-2.5 text-[20px] text-error';
+            } else {
+                icon.textContent = 'help_outline';
+                icon.className = 'material-symbols-outlined absolute right-3.5 top-2.5 text-[20px] text-outline-variant';
+            }
         }
 
         updateScore();
@@ -493,7 +479,8 @@
         let score = 2; // Category & Isolation default active
         if (isNameValid) score++;
         if (isNameUnique) score++;
-        document.getElementById('validation-score').textContent = `${score}/4`;
+        const scoreEl = document.getElementById('validation-score');
+        if (scoreEl) scoreEl.textContent = `${score}/4`;
     }
 
     function handleFormSubmit(event) {
@@ -506,6 +493,9 @@
             nameInput.focus();
             return false;
         }
+
+        // Hitung ulang saat submit agar tidak bergantung pada event input.
+        validateUnitName(nameVal);
 
         if (!isNameUnique) {
             event.preventDefault();

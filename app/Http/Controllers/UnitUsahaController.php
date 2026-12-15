@@ -113,8 +113,8 @@ class UnitUsahaController extends Controller
             'nama_unit' => [
                 'required',
                 'string',
-                'min:3',
-                'max:150',
+                'min:4',
+                'max:120',
                 Rule::unique('unit_usahas', 'nama_unit')->where('bumdes_kode', Tenant::code()),
             ],
             'kategori' => ['nullable', 'string'],
@@ -127,6 +127,7 @@ class UnitUsahaController extends Controller
             'pasang_struktur_meteran' => ['nullable'],
         ], [
             'nama_unit.required' => 'Nama unit usaha wajib diisi.',
+            'nama_unit.min' => 'Nama unit usaha minimal 4 karakter.',
             'nama_unit.unique' => 'Nama unit usaha sudah terdaftar pada BUMDes ini.',
         ]);
 
@@ -173,7 +174,8 @@ class UnitUsahaController extends Controller
             'nama_unit' => [
                 'required',
                 'string',
-                'max:150',
+                'min:4',
+                'max:120',
                 Rule::unique('unit_usahas', 'nama_unit')
                     ->where('bumdes_kode', Tenant::code())
                     ->ignore($unitUsaha),
@@ -190,6 +192,7 @@ class UnitUsahaController extends Controller
             'is_active' => ['nullable'],
         ], [
             'nama_unit.required' => 'Nama unit usaha wajib diisi.',
+            'nama_unit.min' => 'Nama unit usaha minimal 4 karakter.',
             'nama_unit.unique' => 'Nama unit usaha sudah digunakan oleh unit lain dalam BUMDes ini.',
             'kategori.required' => 'Jenis klasifikasi usaha wajib dipilih.',
             'penanggung_jawab.required' => 'Nama penanggung jawab unit wajib diisi.',
