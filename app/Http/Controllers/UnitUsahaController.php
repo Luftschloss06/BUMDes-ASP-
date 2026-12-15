@@ -6,6 +6,7 @@ use App\Models\JenisUsaha;
 use App\Models\UnitUsaha;
 use App\Support\AuditTrail;
 use App\Support\Tenant;
+use App\Support\UnitUsahaAwal;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -152,6 +153,10 @@ class UnitUsahaController extends Controller
                 'created_at' => now(),
             ], 'unit_usaha_id');
 
+            if ($kategoriLabel === 'Air Bersih') {
+                UnitUsahaAwal::pastikanKategoriDanTarif($unitId);
+            }
+
             AuditTrail::created('unit_usaha', $unitId, [
                 'nama_unit' => $namaUnit,
                 'jenis_usaha' => $kategoriLabel ?: 'Lainnya',
@@ -222,6 +227,10 @@ class UnitUsahaController extends Controller
                     'jenis_usaha_id' => $this->jenisUsahaId($validated['kategori']),
                     'status' => $status,
                 ]);
+
+            if ($validated['kategori'] === 'Air Bersih') {
+                UnitUsahaAwal::pastikanKategoriDanTarif($unitUsaha);
+            }
 
             AuditTrail::updated('unit_usaha', $unitUsaha, $before, [
                 'nama_unit' => $validated['nama_unit'],

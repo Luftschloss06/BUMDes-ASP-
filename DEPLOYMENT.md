@@ -274,8 +274,9 @@ Deployment demo yang sudah diterapkan: **https://desatirta.up.railway.app**
    `php artisan db:perbaiki-notifikasi --force`,
    `php artisan db:perbaiki-collation --force --soft`, dan
    `php artisan db:buat-unit-awal --force --soft`. Keempatnya tidak
-   menghapus data; `db:buat-unit-awal` hanya menambahkan unit Air Bersih untuk
-   BUMDes yang belum memiliki unit usaha.
+   menghapus data; `db:buat-unit-awal` menambahkan unit Air Bersih untuk
+   BUMDes yang belum memiliki unit usaha, serta melengkapi kategori pelanggan
+   dan tarif standar pada unit Air Bersih yang belum memilikinya.
 4. Pastikan image PHP menyediakan ekstensi `zip` agar ekspor laporan menjadi
    `.xlsx`.
 5. Bila memakai **fork**, jalankan **Sync fork** pada branch `dev` lebih dulu,
@@ -518,16 +519,18 @@ juga dijalankan otomatis lewat `railway.toml` sebelum deploy.
 
 BUMDes hasil registrasi sebelum pembaruan ini belum memiliki unit usaha,
 sehingga halaman pengelola yang membutuhkan unit Air Bersih menampilkan 404.
-Registrasi baru sudah otomatis membuat satu unit Air Bersih aktif. Untuk
-BUMDes lama, jalankan:
+Registrasi baru sudah otomatis membuat satu unit Air Bersih aktif beserta 4
+kategori pelanggan dan 8 tarif standar. Untuk BUMDes lama, jalankan:
 
 ```bash
 php artisan db:buat-unit-awal --force
 ```
 
-Perintah ini hanya menambahkan unit pada BUMDes yang belum memiliki unit dan
-aman dijalankan berulang. Pada deployment Railway, perintah ini berjalan
-otomatis lewat `railway.toml` sebelum container menerima trafik.
+Perintah ini menambahkan unit pada BUMDes yang belum memiliki unit dan
+melengkapi kategori pelanggan serta tarif standar pada unit Air Bersih yang
+belum memilikinya. Perintah aman dijalankan berulang. Pada deployment Railway,
+perintah ini berjalan otomatis lewat `railway.toml` sebelum container menerima
+trafik.
 
 ---
 

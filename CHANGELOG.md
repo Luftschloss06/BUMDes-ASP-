@@ -42,9 +42,11 @@ serta penyiapan unit awal untuk BUMDes baru.
   "sudah terdaftar". Validasi duplikat kini berjalan benar di browser dan di
   server, dengan batas minimal 4 karakter dan maksimal 120 karakter.
 - **BUMDes baru:** registrasi BUMDes otomatis membuat satu unit Air Bersih
-  aktif sehingga seluruh fitur pengelola dapat langsung dibuka untuk demo.
-  BUMDes lama yang belum punya unit dilengkapi lewat
-  `php artisan db:buat-unit-awal` (juga dijalankan saat pre-deploy Railway).
+  aktif beserta 4 kategori pelanggan dan 8 tarif standar, sehingga seluruh
+  fitur pengelola, pencatatan meter, penerbitan tagihan, dan pembayaran dapat
+  langsung dipakai untuk demo. BUMDes lama yang belum punya unit atau belum
+  punya kategori/tarif dilengkapi lewat `php artisan db:buat-unit-awal` (juga
+  dijalankan saat pre-deploy Railway).
 - **Catat Meter & Tagihan:** bila unit belum memiliki pelanggan aktif, halaman
   mengarahkan ke Pelanggan Layanan dengan pesan yang jelas, bukan 404.
 - **Akun oleh admin:** admin wajib memilih BUMDes saat membuat atau mengubah
