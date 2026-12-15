@@ -11,4 +11,5 @@ preDeployCommand = [
   "php artisan db:perbaiki-kecamatan --force --soft",
   "php artisan db:perbaiki-notifikasi --force",
   "php artisan db:perbaiki-collation --force --soft",
+  "php artisan db:buat-unit-awal --force --soft",
 ]

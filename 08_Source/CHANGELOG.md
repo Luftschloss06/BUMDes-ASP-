@@ -4,11 +4,12 @@ Semua perubahan penting pada aplikasi BUMDes Desa Tirta. Format mengikuti
 [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 [Semantic Versioning](https://semver.org/lang/id/).
 
-## [1.1.4] - 2026-12-14
+## [1.1.4] - 2026-12-15
 
 Perbaikan registrasi BUMDes, kompatibilitas collation database, ekspor Excel,
 navigasi antarmuka, konsistensi data master dengan unit usaha, akses pengelola
-ke akun Direktur/Pemdes, serta filter ekspor transaksi.
+ke akun Direktur/Pemdes, filter ekspor transaksi, validasi nama unit usaha,
+serta penyiapan unit awal untuk BUMDes baru.
 
 ### Ditambahkan
 
@@ -37,6 +38,17 @@ ke akun Direktur/Pemdes, serta filter ekspor transaksi.
 
 ### Diperbaiki
 
+- **Pendaftaran unit usaha:** nama unit baru tidak lagi selalu ditolak sebagai
+  "sudah terdaftar". Validasi duplikat kini berjalan benar di browser dan di
+  server, dengan batas minimal 4 karakter dan maksimal 120 karakter.
+- **BUMDes baru:** registrasi BUMDes otomatis membuat satu unit Air Bersih
+  aktif sehingga seluruh fitur pengelola dapat langsung dibuka untuk demo.
+  BUMDes lama yang belum punya unit dilengkapi lewat
+  `php artisan db:buat-unit-awal` (juga dijalankan saat pre-deploy Railway).
+- **Catat Meter & Tagihan:** bila unit belum memiliki pelanggan aktif, halaman
+  mengarahkan ke Pelanggan Layanan dengan pesan yang jelas, bukan 404.
+- **Akun oleh admin:** admin wajib memilih BUMDes saat membuat atau mengubah
+  akun pengelola/direktur/pemdes; batas kapasitas akun dihitung per BUMDes.
 - **BUG-01:** Pengelola kini dapat membuka **Pengaturan Akun & Peran** dan
   mengelola akun Direktur serta Pemerintah Desa pada BUMDes-nya. Akun dari
   BUMDes lain, akun Pengelola, dan akun Admin tetap tidak dapat diubah (403).

@@ -3,7 +3,7 @@
 - Repository: <https://github.com/Luftschloss06/BUMDes-ASP->
 - Branch rilis: `dev`
 - Tag rilis: `v1.1.4`
-- Commit terakhir saat pengumpulan: `7cf9024`
+- Commit terakhir saat pengumpulan: `da3e0b6`
 - Demo: <https://desatirta.up.railway.app>
 
 ## Isi folder
