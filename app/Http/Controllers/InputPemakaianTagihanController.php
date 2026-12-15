@@ -10,6 +10,7 @@ use App\Models\UnitUsaha;
 use App\Services\TagihanService;
 use App\Support\Tenant;
 use Carbon\Carbon;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -18,11 +19,16 @@ use Throwable;
 
 class InputPemakaianTagihanController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request): View|RedirectResponse
     {
         $unit = $this->selectedUnit($request);
         $customers = $this->customers($unit);
-        abort_if($customers->isEmpty(), 404, 'Belum ada pelanggan layanan aktif pada unit ini.');
+
+        if ($customers->isEmpty()) {
+            return redirect()
+                ->route('pelanggan-layanan.index', ['unit_id' => $unit->id])
+                ->with('error', 'Belum ada pelanggan aktif pada unit ini. Tambahkan pelanggan layanan terlebih dahulu.');
+        }
 
         $config = $this->config($unit);
         $period = $this->period($request->input('periode'), $config);

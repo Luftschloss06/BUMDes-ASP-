@@ -100,11 +100,14 @@ Setelah mengubah `.env`: `php artisan config:cache`.
 
 > **Deploy Railway:** `railway.toml` menjalankan
 > `php artisan db:perbaiki-kecamatan --force --soft`,
-> `php artisan db:perbaiki-notifikasi --force`, dan
-> `php artisan db:perbaiki-collation --force --soft` sebagai pre-deploy, lalu
-> container baru menerima trafik. Ketiga perintah tidak menghapus data. Pada
+> `php artisan db:perbaiki-notifikasi --force`,
+> `php artisan db:perbaiki-collation --force --soft`, dan
+> `php artisan db:buat-unit-awal --force --soft` sebagai pre-deploy, lalu
+> container baru menerima trafik. Keempat perintah tidak menghapus data. Pada
 > database MySQL 8 dengan default `utf8mb4_0900_ai_ci`, ini mencegah error 1267
-> saat menyimpan transaksi, meter, atau pembayaran.
+> saat menyimpan transaksi, meter, atau pembayaran. `db:buat-unit-awal`
+> melengkapi BUMDes yang belum memiliki unit usaha dengan satu unit Air Bersih
+> aktif.
 
 ## 6. Masalah yang diketahui (known issues)
 
@@ -115,8 +118,10 @@ Setelah mengubah `.env`: `php artisan config:cache`.
 3. **Bug prioritas SUS sudah diperbaiki pada `v1.0.4`–`v1.1.4`.** Revisi
    `v1.1.4` tanggal 14 Desember 2026 juga memperbaiki BUG-01 (pengelola dapat
    mengelola akun Direktur/Pemdes) dan BUG-03 (ekspor transaksi mengikuti
-   filter). Bug non-prioritas dan known issues pada bagian ini tetap terbuka;
-   lampirkan daftarnya dalam laporan.
+   filter). Revisi 15 Desember 2026 menambahkan unit Air Bersih awal untuk
+   BUMDes baru, memperbaiki validasi nama unit usaha, dan mengikat akun yang
+   dibuat admin ke BUMDes yang dipilih. Bug non-prioritas dan known issues pada
+   bagian ini tetap terbuka; lampirkan daftarnya dalam laporan.
 4. **Notifikasi WhatsApp masih simulasi.** Aksi "kirim WhatsApp" membuat
    antrean simulasi, belum terhubung ke gateway nyata.
 5. **Basic Auth hanya melindungi halaman dinamis.** Berkas statis di `public/`
@@ -163,6 +168,10 @@ Setelah mengubah `.env`: `php artisan config:cache`.
       ditolak.
 - [ ] Ekspor transaksi setelah memilih periode dan unit hanya memuat baris yang
       sesuai filter, dan keterangan periode/unit tercantum pada berkas.
+- [ ] Registrasi BUMDes baru membuat unit Air Bersih aktif; seluruh menu
+      pengelola terbuka tanpa 404.
+- [ ] Tambah unit usaha dengan nama baru berhasil; nama yang sudah dipakai
+      ditolak.
 - [ ] Catat meter/tagihan, pembayaran tagihan, dan simpan transaksi berhasil
       tanpa error `Illegal mix of collations`.
 - [ ] Daftar unit pada **Data Master** sama dengan halaman **Unit Usaha

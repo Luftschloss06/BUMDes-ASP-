@@ -99,6 +99,7 @@
                                         data-peran="{{ $p->role }}"
                                         data-label-peran="{{ $p->label_peran }}"
                                         data-jabatan="{{ $p->jabatan }}"
+                                        data-bumdes-id="{{ $p->bumdes_id }}"
                                         data-status="{{ $p->status }}"
                                         class="w-8 h-8 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-primary transition-colors flex items-center justify-center"
                                         title="Edit Data Pengguna">
@@ -116,6 +117,7 @@
                                         data-peran="{{ $p->role }}"
                                         data-label-peran="{{ $p->label_peran }}"
                                         data-jabatan="{{ $p->jabatan }}"
+                                        data-bumdes-id="{{ $p->bumdes_id }}"
                                         data-status="{{ $p->status }}"
                                         class="w-8 h-8 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-secondary transition-colors flex items-center justify-center"
                                         title="Kelola Peran &amp; Hak">

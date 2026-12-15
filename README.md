@@ -54,6 +54,13 @@ Semua akun memakai kata sandi **`rahasia123`**.
 Role harus sama dengan akun yang dipakai. Jika tidak cocok, aplikasi
 menampilkan pesan "NIK/akun, kata sandi, atau wewenang tidak cocok."
 
+## Registrasi BUMDes baru
+
+Registrasi BUMDes baru dari akun admin otomatis membuat tiga akun pengguna,
+32 akun keuangan standar, dan satu unit Air Bersih aktif. Admin yang menambah
+akun Direktur/Pemdes lewat **Pengaturan Akun & Peran** wajib memilih BUMDes
+tujuan.
+
 ## Struktur repositori
 
 | Lokasi | Isi |
