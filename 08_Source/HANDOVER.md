@@ -107,7 +107,8 @@ Setelah mengubah `.env`: `php artisan config:cache`.
 > database MySQL 8 dengan default `utf8mb4_0900_ai_ci`, ini mencegah error 1267
 > saat menyimpan transaksi, meter, atau pembayaran. `db:buat-unit-awal`
 > melengkapi BUMDes yang belum memiliki unit usaha dengan satu unit Air Bersih
-> aktif.
+> aktif, serta membuat 4 kategori pelanggan dan 8 tarif standar pada unit Air
+> Bersih yang belum memilikinya.
 
 ## 6. Masalah yang diketahui (known issues)
 
