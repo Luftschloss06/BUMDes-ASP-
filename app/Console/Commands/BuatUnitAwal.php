@@ -30,7 +30,7 @@ class BuatUnitAwal extends Command
         }
 
         try {
-            foreach (['bumdes', 'unit_usaha', 'jenis_usaha', 'pengguna'] as $table) {
+            foreach (['bumdes', 'unit_usaha', 'jenis_usaha', 'pengguna', 'kategori_pelanggan', 'tarif'] as $table) {
                 if (! Schema::hasTable($table)) {
                     $this->warn("Tabel {$table} belum ada; perbaikan dilewati.");
 
@@ -82,7 +82,26 @@ class BuatUnitAwal extends Command
                 $dibuat++;
             }
 
-            $this->info("Selesai. {$dibuat} unit Air Bersih awal dibuat untuk BUMDes yang belum memiliki unit.");
+            $unitTanpaKategori = DB::table('unit_usaha as u')
+                ->join('jenis_usaha as j', 'j.jenis_usaha_id', '=', 'u.jenis_usaha_id')
+                ->where('j.nama_jenis', 'Air Bersih')
+                ->whereNotExists(function ($query) {
+                    $query->select(DB::raw(1))
+                        ->from('kategori_pelanggan as k')
+                        ->whereColumn('k.unit_usaha_id', 'u.unit_usaha_id');
+                })
+                ->orderBy('u.unit_usaha_id')
+                ->pluck('u.unit_usaha_id');
+
+            $kategoriDibuat = 0;
+
+            foreach ($unitTanpaKategori as $unitId) {
+                if (UnitUsahaAwal::pastikanKategoriDanTarif((int) $unitId)) {
+                    $kategoriDibuat++;
+                }
+            }
+
+            $this->info("Selesai. {$dibuat} unit Air Bersih awal dibuat dan {$kategoriDibuat} unit dilengkapi kategori pelanggan serta tarif standar.");
         } catch (Throwable $e) {
             if ($this->option('soft')) {
                 $this->warn('Pembuatan unit awal gagal, deployment tetap dilanjutkan: ' . $e->getMessage());
