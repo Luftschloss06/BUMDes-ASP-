@@ -16,6 +16,18 @@
         </div>
     @endif
 
+    @if(session('error'))
+        <div class="mb-space-md p-3.5 rounded-xl bg-error-container text-on-error-container font-body-semibold text-body-semibold flex items-center justify-between shadow-sm">
+            <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-[20px]">error</span>
+                <span>{{ session('error') }}</span>
+            </div>
+            <button type="button" onclick="this.parentElement.remove()" class="text-on-error-container hover:opacity-75">
+                <span class="material-symbols-outlined text-[18px]">close</span>
+            </button>
+        </div>
+    @endif
+
     <!-- Page Header & Action Bar -->
     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-space-md mb-space-lg">
         <div class="flex flex-col space-y-1">

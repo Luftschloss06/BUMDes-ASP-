@@ -269,11 +269,13 @@ Deployment demo yang sudah diterapkan: **https://desatirta.up.railway.app**
    `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`, `APP_KEY`,
    `DB_*` dari layanan MySQL, `SESSION_DRIVER=file`, `CACHE_STORE=file`,
    `QUEUE_CONNECTION=sync`, dan `LOG_CHANNEL=daily`.
-3. `railway.toml` menjalankan tiga perintah sebelum container menerima trafik:
+3. `railway.toml` menjalankan empat perintah sebelum container menerima trafik:
    `php artisan db:perbaiki-kecamatan --force --soft`,
-   `php artisan db:perbaiki-notifikasi --force`, dan
-   `php artisan db:perbaiki-collation --force --soft`. Ketiganya tidak
-   menghapus data.
+   `php artisan db:perbaiki-notifikasi --force`,
+   `php artisan db:perbaiki-collation --force --soft`, dan
+   `php artisan db:buat-unit-awal --force --soft`. Keempatnya tidak
+   menghapus data; `db:buat-unit-awal` hanya menambahkan unit Air Bersih untuk
+   BUMDes yang belum memiliki unit usaha.
 4. Pastikan image PHP menyediakan ekstensi `zip` agar ekspor laporan menjadi
    `.xlsx`.
 5. Bila memakai **fork**, jalankan **Sync fork** pada branch `dev` lebih dulu,
@@ -393,6 +395,10 @@ identik.
      akun Direktur atau Pemdes. Akun dari BUMDes lain harus ditolak.
    - Ekspor transaksi setelah memilih periode dan unit hanya memuat baris yang
      sesuai filter, dan keterangan periode/unit tercantum pada berkas.
+   - Registrasi BUMDes baru membuat unit Air Bersih aktif dan seluruh menu
+     pengelola terbuka.
+   - Tambah unit usaha dengan nama baru berhasil; nama yang sudah dipakai
+     ditolak.
 4. Registrasi BUMDes baru dari akun admin:
    - 3 akun dibuat: `pengelola.bdXX`, `direktur.bdXX`, `pemdes.bdXX`;
    - 32 akun standar disalin;
@@ -507,6 +513,21 @@ Perintah ini menambahkan kolom `bumdes.kecamatan` bila belum ada, lalu
 menyegarkan view `bumdes_profiles`. Untuk instalasi baru, kolom tersebut sudah
 ada di `database/mysql/01_ddl_mysql.sql`. Pada deployment Railway, perintah ini
 juga dijalankan otomatis lewat `railway.toml` sebelum deploy.
+
+### Jika BUMDes baru belum memiliki unit usaha
+
+BUMDes hasil registrasi sebelum pembaruan ini belum memiliki unit usaha,
+sehingga halaman pengelola yang membutuhkan unit Air Bersih menampilkan 404.
+Registrasi baru sudah otomatis membuat satu unit Air Bersih aktif. Untuk
+BUMDes lama, jalankan:
+
+```bash
+php artisan db:buat-unit-awal --force
+```
+
+Perintah ini hanya menambahkan unit pada BUMDes yang belum memiliki unit dan
+aman dijalankan berulang. Pada deployment Railway, perintah ini berjalan
+otomatis lewat `railway.toml` sebelum container menerima trafik.
 
 ---
 

@@ -6,6 +6,7 @@ use App\Mail\RegistrasiBumdesMail;
 use App\Models\AuditLog;
 use App\Models\Bumdes;
 use App\Models\Pengguna;
+use App\Support\UnitUsahaAwal;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -197,6 +198,12 @@ class BumdesController extends Controller
                     ]);
                 }
 
+                UnitUsahaAwal::buatUntukBumdes(
+                    (int) $bumdes->bumdes_id,
+                    (string) $bumdes->nama_bumdes,
+                    auth()->id() ? (int) auth()->id() : null
+                );
+
                 return [$bumdes, $accounts];
             });
         } catch (ValidationException $e) {
@@ -238,7 +245,7 @@ class BumdesController extends Controller
             ->implode(', ');
 
         $pesan = "BUMDes {$bumdes->nama_bumdes} ({$bumdes->kode_bumdes}) berhasil didaftarkan. "
-            . "Tiga akun dibuat ({$ringkasanAkun}) dan 32 akun standar telah disalin.";
+            . "Tiga akun dibuat ({$ringkasanAkun}), 32 akun standar telah disalin, dan unit Air Bersih awal telah disiapkan.";
 
         if ($mailSent) {
             if (config('mail.default') === 'log') {

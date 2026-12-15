@@ -50,6 +50,11 @@ document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('edit-label-peran').value = btn.dataset.labelPeran || '';
             document.getElementById('edit-jabatan').value = btn.dataset.jabatan || '';
 
+            const editBumdes = document.getElementById('edit-bumdes');
+            if (editBumdes) {
+                editBumdes.value = btn.dataset.bumdesId || '';
+            }
+
             const peran = btn.dataset.peran || 'pengelola';
             formEdit.querySelectorAll('input[name="peran"]').forEach((r) => {
                 r.checked = r.value === peran;

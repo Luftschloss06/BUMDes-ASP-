@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\UnduhanXlsx;
+use App\Models\Bumdes;
 use App\Models\Pengguna;
 use App\Support\AuditTrail;
 use App\Support\Tenant;
@@ -48,12 +49,17 @@ class AkunPeranController extends Controller
             'stat' => $stat,
             'distribusi' => $distribusi,
             'filter' => $request->only(['q', 'peran', 'status']),
+            'bumdesList' => $this->isPengelola()
+                ? collect()
+                : Bumdes::query()->orderBy('nama_bumdes')->get(['bumdes_id', 'kode_bumdes', 'nama_bumdes']),
         ]);
     }
 
     public function store(Request $request)
     {
-        $jumlahAkun = $this->isPengelola() ? $this->scopedUsers()->count() : Pengguna::count();
+        $jumlahAkun = $this->isPengelola()
+            ? $this->scopedUsers()->count()
+            : Pengguna::query()->where('bumdes_id', (int) $request->input('bumdes_id'))->count();
 
         if ($jumlahAkun >= self::KAPASITAS_TENANCY) {
             return back()->withErrors(['kapasitas' => 'Jumlah akun pengguna sudah mencapai batas maksimum (' . self::KAPASITAS_TENANCY . ' akun).']);
@@ -70,16 +76,21 @@ class AkunPeranController extends Controller
             'username' => ['required', 'regex:/^[a-zA-Z0-9._-]+$/', 'max:40', 'unique:pengguna,username'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
             'peran' => ['required', Rule::in($this->peranYangBoleh())],
+            'bumdes_id' => $this->isPengelola()
+                ? ['nullable']
+                : ['required', 'integer', 'exists:bumdes,bumdes_id'],
             'status' => ['nullable', Rule::in(['aktif', 'nonaktif'])],
         ], [
             'username.regex' => 'Username hanya boleh berisi huruf, angka, titik, garis bawah, atau tanda hubung.',
             'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
+            'bumdes_id.required' => 'Pilih BUMDes untuk akun ini.',
+            'bumdes_id.exists' => 'BUMDes yang dipilih tidak ditemukan.',
         ]);
 
         $peranId = $this->peranId($data['peran']);
 
         $penggunaBaru = Pengguna::create([
-            'bumdes_id' => $this->isPengelola() ? Tenant::id() : auth()->user()?->bumdes_id,
+            'bumdes_id' => $this->isPengelola() ? Tenant::id() : (int) $data['bumdes_id'],
             'peran_id' => $peranId,
             'nama_lengkap' => $data['nama'],
             'username' => $data['username'],
@@ -112,7 +123,13 @@ class AkunPeranController extends Controller
             'username' => ['required', 'regex:/^[a-zA-Z0-9._-]+$/', 'max:40', Rule::unique('pengguna', 'username')->ignore($pengguna->pengguna_id, 'pengguna_id')],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
             'peran' => ['required', Rule::in($this->peranYangBoleh())],
+            'bumdes_id' => $this->isPengelola()
+                ? ['nullable']
+                : ['required', 'integer', 'exists:bumdes,bumdes_id'],
             'status' => ['required', Rule::in(['aktif', 'nonaktif'])],
+        ], [
+            'bumdes_id.required' => 'Pilih BUMDes untuk akun ini.',
+            'bumdes_id.exists' => 'BUMDes yang dipilih tidak ditemukan.',
         ]);
 
         $payload = [
@@ -121,6 +138,10 @@ class AkunPeranController extends Controller
             'peran_id' => $this->peranId($data['peran']),
             'status' => $data['status'],
         ];
+
+        if (! $this->isPengelola()) {
+            $payload['bumdes_id'] = (int) $data['bumdes_id'];
+        }
 
         if (!empty($data['password'])) {
             $payload['password_hash'] = Hash::make($data['password']);

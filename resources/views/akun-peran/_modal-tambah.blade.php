@@ -75,6 +75,21 @@
                 </div>
             </div>
 
+            @if(auth()->user()->role === 'admin')
+            <div class="space-y-1.5">
+                <label class="block font-label-md text-label-md text-on-surface" for="tambah-bumdes">BUMDes <span class="text-error">*</span></label>
+                <select id="tambah-bumdes" name="bumdes_id" required class="w-full h-[46px] px-4 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none">
+                    <option value="">Pilih BUMDes</option>
+                    @foreach($bumdesList as $bumdes)
+                        <option value="{{ $bumdes->bumdes_id }}" @selected((string) old('bumdes_id') === (string) $bumdes->bumdes_id)>{{ $bumdes->kode_bumdes }} - {{ $bumdes->nama_bumdes }}</option>
+                    @endforeach
+                </select>
+                @if (old('_form') === 'tambah')
+                    @error('bumdes_id') <p class="font-caption text-caption text-error">{{ $message }}</p> @enderror
+                @endif
+            </div>
+            @endif
+
             <!-- Role Selector Option Cards -->
             <div class="space-y-2">
                 <label class="block font-label-md text-label-md text-on-surface">Pilih Peran &amp; Hak Otoritas <span class="text-error">*</span></label>

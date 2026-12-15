@@ -53,6 +53,18 @@
                 </div>
             </div>
 
+            @if(auth()->user()->role === 'admin')
+            <div class="space-y-1.5">
+                <label class="block font-label-md text-label-md text-on-surface" for="edit-bumdes">BUMDes <span class="text-error">*</span></label>
+                <select id="edit-bumdes" name="bumdes_id" required class="w-full h-[46px] px-4 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none">
+                    <option value="">Pilih BUMDes</option>
+                    @foreach($bumdesList as $bumdes)
+                        <option value="{{ $bumdes->bumdes_id }}">{{ $bumdes->kode_bumdes }} - {{ $bumdes->nama_bumdes }}</option>
+                    @endforeach
+                </select>
+            </div>
+            @endif
+
             <div class="space-y-2">
                 <label class="block font-label-md text-label-md text-on-surface">Tingkat Peran &amp; Hak Otoritas <span class="text-error">*</span></label>
                 <div class="grid grid-cols-1 gap-2">
